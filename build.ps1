@@ -1,4 +1,4 @@
-# Builds dist\SilverPalace\SilverPalace.exe (one folder; zip it for a release).
+﻿# Builds dist\SilverPalace\SilverPalace.exe (one folder; zip it for a release).
 # Needs: pip install pyinstaller rapidocr_onnxruntime opencv-python numpy pillow mss
 param([switch]$Public)
 $d = $PSScriptRoot
@@ -17,7 +17,7 @@ python -m PyInstaller --noconfirm --windowed --name SilverPalace --distpath $dis
 # -Public also makes one shareable file: dist_public\SilverPalace-v<ver>.exe = launcher.py (onefile) + the program zip appended.
 # First run unpacks to %LOCALAPPDATA%\SilverPalace\<ver>, later runs start at once. Bump VER in launcher.py per release.
 if ($Public) {
-  $ver = (Select-String "$d\launcher.py" "^VER = '(.+)'").Matches[0].Groups[1].Value
+  $ver = python -c "import re,sys; print(re.search(r'VER = .([0-9.]+)', open(sys.argv[1], encoding='utf-8').read())[1])" "$d\launcher.py"
   python -m PyInstaller --noconfirm --onefile --windowed --name SilverPalace --icon "$d\icon_public.ico" `
     --distpath "$d\build\launch" --workpath "$d\build\lwork" --specpath "$d\build" "$d\launcher.py"
   python -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip',sys.argv[2],'SilverPalace')" "$d\build\payload" $dist
