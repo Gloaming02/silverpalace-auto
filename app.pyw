@@ -16,7 +16,9 @@ def sub(mode):
     if FROZEN: return [sys.executable, mode]
     return [str(PY), '-I', '-X', 'utf8', str({'card': ROOT / 'campaign.py', 'clicker': ROOT / 'clicker.py'}[mode])]
 COFFEE_LOG = COFFEE_DIR / 'coffee.log'
-ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # real pixels: sit beside the game, not on it
+ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+# own taskbar identity, so Windows shows our icon instead of grouping the window under Python's
+ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('SilverPalace.AutoHelper')  # real pixels: sit beside the game, not on it
 
 # ---------- palette ----------
 BG, PANEL, CARD, LINE = '#14161c', '#1c1f27', '#242833', '#2f3442'
