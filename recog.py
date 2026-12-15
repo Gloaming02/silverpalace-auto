@@ -8,6 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 TPL = os.path.join(HERE, 'templates'); os.makedirs(TPL, exist_ok=True)
 CW = 110  # card width px
 GLYPH, GLYPH_FRAME = (40, 36), (1080, 1920)  # rank glyph h, w (every template's size); frame h, w
+RANKS = 'A23456789TJQK'  # templates() stops unless every rank has a usable template
 
 def imwrite(path, img):
     """cv2.imwrite fails silently on non-ASCII paths on Windows; encode then write bytes."""
@@ -52,7 +53,9 @@ def card_top(g, l):
     return 808
 
 def glyph(a, l, t):
-    g = cv2.cvtColor(a[t + 6:t + 46, l + 6:l + 42], cv2.COLOR_RGB2GRAY)
+    c = a[t + 6:t + 46, l + 6:l + 42]
+    if c.shape[:2] != GLYPH: return np.zeros(c.shape[:2], np.uint8)  # cut off (cvtColor asserts on empty): callers check the shape
+    g = cv2.cvtColor(c, cv2.COLOR_RGB2GRAY)
     return (g < 110).astype(np.uint8) * 255
 
 def suit(a, l, t):
@@ -74,8 +77,11 @@ def templates():
             # which later fails matchTemplate with (-215) !_templ.empty(); decode from bytes instead.
             buf = np.fromfile(os.path.join(TPL, f), np.uint8)
             t = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE) if buf.size else None  # imdecode raises on 0 bytes
-            if t is not None and t.shape == GLYPH: out.setdefault(f.split('_')[0], []).append(t)
-    if not out: raise SystemExit(f'模板缺失：{TPL} 里没有可用的点数模板，请重新下载安装')
+            # A one-colour template has no features and TM_CCOEFF_NORMED scores it 1.0 against anything.
+            if t is not None and t.shape == GLYPH and t.min() < t.max(): out.setdefault(f.split('_')[0], []).append(t)
+    # A missing rank is never reported as '?': its cards match the nearest other rank with high confidence.
+    missing = [r for r in RANKS if r not in out]
+    if missing: raise SystemExit(f'模板缺失：缺少点数 {" ".join(missing)} 的可用模板（{TPL}），请重新下载安装')
     return out
 
 def rank(gl, tpls):

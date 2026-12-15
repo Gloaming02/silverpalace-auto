@@ -54,12 +54,34 @@ class RecogTests(unittest.TestCase):
         with patch.object(recog, 'cards', return_value=[(500, 800), (610, 1060)]):  # 2nd card runs off the bottom
             self.assertEqual(recog.read_hand(a), [])
 
-    def test_templates_skip_bad_and_stop_when_none(self):
-        self.assertTrue(all(t.shape == recog.GLYPH for lst in recog.templates().values() for t in lst))
-        with tempfile.TemporaryDirectory() as d, patch.object(recog, 'TPL', d):
-            recog.imwrite(os.path.join(d, 'A_0.png'), np.zeros((20, 36), np.uint8))
+    def test_shipped_templates_cover_every_rank(self):
+        t = recog.templates()
+        self.assertEqual(set(t), set(recog.RANKS))
+        self.assertTrue(all(x.shape == recog.GLYPH for lst in t.values() for x in lst))
+
+    def test_glyph_fully_off_frame(self):  # empty crop: no cvtColor assertion, a shape callers reject
+        self.assertNotEqual(recog.glyph(np.zeros((1080, 1920, 3), np.uint8), 500, 1075).shape, recog.GLYPH)
+
+    def damaged(self, five):
+        """Copy the shipped templates, replacing every 5 template by `five` (None = delete it)."""
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        for f in os.listdir(recog.TPL):
+            src = np.fromfile(os.path.join(recog.TPL, f), np.uint8)
+            if f.startswith('5_'):
+                if five is not None: recog.imwrite(os.path.join(d.name, f), five)
+            else: src.tofile(os.path.join(d.name, f))
+        return d.name
+
+    def assert_stops_missing_5(self, five):
+        with patch.object(recog, 'TPL', self.damaged(five)):
             with self.assertRaises(SystemExit) as e: recog.templates()
-            self.assertTrue(str(e.exception).startswith('模板缺失'))
+        self.assertTrue(str(e.exception).startswith('模板缺失'))
+        self.assertIn('5', str(e.exception).split('（')[0])
+
+    def test_missing_rank_stops(self): self.assert_stops_missing_5(None)
+    def test_black_template_stops(self): self.assert_stops_missing_5(np.zeros(recog.GLYPH, np.uint8))
+    def test_white_template_stops(self): self.assert_stops_missing_5(np.full(recog.GLYPH, 255, np.uint8))
+    def test_wrong_size_template_stops(self): self.assert_stops_missing_5(np.zeros((20, 36), np.uint8))
 
 
 class CampaignStopTests(unittest.TestCase):
