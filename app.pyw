@@ -660,7 +660,7 @@ class App(tk.Tk):
                         <= 32
                     ):
                         raise OSError("没有启动：管理员权限被取消。点击助手需要管理员权限，弹窗时请点「是」")
-                    self.note("正在启动点击助手（需要管理员权限）…")
+                    self.toast("正在启动点击助手…")
                     self.until = time.monotonic() + 18
                     self.after(350, self.wait_helper)
                     return
