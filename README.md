@@ -1,6 +1,6 @@
 <p align="center"><img src="icon_public.png" width="160" alt="SilverPalace 自动助手图标"></p>
 
-<h1 align="center">SilverPalace 自动助手</h1>
+<h1 align="center">SilverPalace 白银之城自动助手</h1>
 
 一个窗口管两个活动脚本：
 
