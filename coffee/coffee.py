@@ -30,15 +30,17 @@ STOP = ROOT / "stop.flag"      # the GUI creates this file to stop the script
 RUNNING = ROOT / "running.flag"  # exists while the script runs, so the GUI can show its state
 
 
-def check():
+def check_stop():
     if STOP.exists():
         raise SystemExit("已停止（界面上点了停止）")
-    if (
-        u.GetAsyncKeyState(0x77) & 0x8001
-        or u.GetForegroundWindow() != h
-        or u.IsIconic(h)
-    ):
-        raise SystemExit("已停止，按下 F8 或游戏失去焦点")
+    if u.GetAsyncKeyState(0x77) & 0x8001:
+        raise SystemExit("已停止，按下 F8")
+
+
+def check():
+    check_stop()
+    if u.GetForegroundWindow() != h or u.IsIconic(h):
+        raise SystemExit("已停止，游戏失去焦点")
 
 
 def screen():
@@ -234,6 +236,7 @@ def run():
     u.SetForegroundWindow(h)
     # Windows 可能拒绝把别的进程窗口切到前台：模拟按一下 Alt 再试，最多等 15 秒（期间也可以手动点一下游戏）
     for i in range(60):
+        check_stop()
         if u.GetForegroundWindow() == h:
             break
         if i == 4:
@@ -265,7 +268,7 @@ def run():
         target = int(sys.argv[1]) - 1
         stage = "play"
     rounds = 0  # 峰值营业：已开局数
-    claims = 0  # 峰值营业：领奖次数
+    claims = 0  # 循环模式：确认领奖次数
     finished = 0  # 峰值营业：出现「营业完成」的局数
     fails = 0  # 峰值营业：连续失败局数
     started = claim_at = 0.0
@@ -288,10 +291,10 @@ def run():
             if match(a, "refill") > 0.8:
                 save(a, "peak_state" if peak else "state")
                 click(788, 763)
-                raise SystemExit(
-                    f"体力不足（弹出空闲行程补充，已点取消），已停止。"
-                    + (f"峰值营业完成 {finished} 局" if peak else f"共领奖 {claims} 次")
-                )
+                summary = f"峰值营业完成 {finished} 局，" if peak else ""
+                if fast or peak:
+                    summary += f"共领奖 {claims} 次"
+                raise SystemExit("体力不足（弹出空闲行程补充，已点取消），已停止。" + summary)
         if peak:
             on_menu = match(a, "peak") > 0.85 and match(a, "peakstart") > 0.85
             if match(a, "done") > 0.8 and match(a, "rating") > 0.8:
@@ -330,17 +333,16 @@ def run():
                         rounds, stage, target = 1, "after", 7  # 从领奖页接着跑
                         continue
                     if not rounds:
-                        raise SystemExit("请打开峰值营业，检查费用为 2")
+                        raise SystemExit("请打开峰值营业页面后再启动")
                     continue  # 刚退出结算，等回到峰值营业页面
                 time.sleep(0.6)
                 a = screen()
                 if not (match(a, "peak") > 0.85 and match(a, "peakstart") > 0.85):
                     continue
+                # 仅核对开局页截图特征，不能据此推断领奖页的宝箱单价。
                 if match(a, "two") < 0.9:
                     save(a, "peak_state")
-                    if not rounds:
-                        raise SystemExit("请打开峰值营业，检查费用为 2")
-                    raise SystemExit(f"峰值营业费用不是 2 或资源不足，已停止，共完成 {finished} 局，领奖 {claims} 次")
+                    raise SystemExit(f"峰值营业开局界面与模板不符，已停止。共完成 {finished} 局，领奖 {claims} 次")
                 rounds += 1
                 log("峰值营业，第", rounds, "局")
                 click(1645, 940)
@@ -355,29 +357,15 @@ def run():
                     save(a, "peak_state")
                     raise SystemExit(f"点了开始仍停在峰值营业页面，可能资源不足，已停止，共完成 {finished} 局，领奖 {claims} 次")
                 continue
-            if stage in ("play", "after") and match(a, "claim") > 0.75:
-                time.sleep(0.85)
-                a = screen()
-                if match(a, "claim") < 0.75:
-                    continue
-                save(a, "peak_reward")
-                log("领取峰值营业奖励，第", rounds, "局")
-                click(1205, 990)
-                stage = "claim"
-                fails = 0
-                claims += 1
-                planned.clear()
-                claim_at = last = time.monotonic()
-                time.sleep(1)
-                continue
-            if stage == "claim" and match(a, "claim") > 0.75 and time.monotonic() - claim_at > 6:
-                save(a, "peak_state")
-                raise SystemExit(f"领取按钮点了没有反应，奖励无法再领取，已停止，共完成 {finished} 局，领奖 {claims - 1} 次")
-            if stage in ("play", "after") and (match(a, "failed") > 0.84 or match(a, "again") > 0.78):
+            if (
+                stage in ("play", "after")
+                and (match(a, "failed") > 0.84 or match(a, "again") > 0.78)
+                and match(a, "claim3") <= 0.75
+            ):
                 # 结算页但没有领取按钮：失败就退出重开，否则说明奖励已领不了
                 time.sleep(1.2)
                 a = screen()
-                if match(a, "claim") > 0.75:
+                if match(a, "claim3") > 0.75:
                     continue
                 save(a, "peak_state")
                 if match(a, "failed") > 0.84 and match(a, "exit") > 0.8 and fails < 2:
@@ -392,9 +380,7 @@ def run():
                 raise SystemExit(f"结算页没有可领取的奖励，已停止，共完成 {finished} 局，领奖 {claims} 次")
         if not peak and match(a, "daily") > 0.79:
             if stage == "play" and fast and quitting:
-                log("速刷：退出后回到列表（没有领奖页）")
-                stage, target = "menu", None
-                continue
+                raise SystemExit(f"退出后没有领奖页，已停止。共领奖 {claims} 次")
             if stage == "play":
                 save(a)
                 if fast:
@@ -449,6 +435,7 @@ def run():
             not peak
             and stage == "play"
             and match(a, "failed") > 0.84
+            and (not fast or match(a, "claim3") <= 0.75)
             and match(a, "again") > 0.84
         ):
             if retries >= 2:
@@ -456,15 +443,18 @@ def run():
             retries += 1
             planned.clear()
             last = time.monotonic()
+            if fast:
+                cups, quitting, quits, quit_at, ending = 0, False, 0, 0.0, False
+                ops = 0
             log("重新挑战")
             click(1210, 990)
             time.sleep(2)
             continue
         if (fast or peak) and stage in ("play", "after") and match(a, "claim3") > 0.75:
-            # 领奖页：跳过并退出 / 重新挑战 / 领取奖励（速刷消耗 20；峰值营业每个宝箱 2，默认选体力够的数量）
+            # 领奖页：跳过并退出 / 重新挑战 / 领取奖励（速刷消耗 20；峰值营业按页面当前选择领取）
             time.sleep(0.6)
             a = screen()
-            if match(a, "claim3") < 0.75:
+            if match(a, "claim3") <= 0.75:
                 continue
             save(a, "reward")
             r = a[925:952, 1332:1362].astype(int)
@@ -476,32 +466,37 @@ def run():
                 )
             log("领取奖励，第", rounds if peak else fast_runs, "局")
             click(1298, 988)
-            claims += 1
             stage = "claim"
             claim_at = last = time.monotonic()
             time.sleep(1.5)
             continue
+        if (fast or peak) and stage in ("play", "after") and match(a, "claim") > 0.75:
+            save(a, "reward")
+            raise SystemExit("无法核对该领奖页的行程消耗，已停止，请手动确认")
         if (fast or peak) and stage == "claim" and match(a, "claim3") > 0.75:
             if time.monotonic() - claim_at > 5:
                 save(a)
                 raise SystemExit(
-                    f"领取奖励没有反应，可能体力不足，已停止。共领奖 {claims - 1} 次"
+                    f"领取奖励没有反应，可能体力不足，已停止。共领奖 {claims} 次"
                 )
             continue
         if (fast or peak) and stage == "claim" and match(a, "exit") > 0.8 and match(a, "again") > 0.78:
             time.sleep(0.45)
             a = screen()
-            if match(a, "exit") < 0.8 or match(a, "again") < 0.78:
+            if match(a, "exit") < 0.8 or match(a, "again") < 0.78 or match(a, "claim3") > 0.75:
                 continue
             save(a, "received")
+            claims += 1
+            fails = retries = ops = 0
+            log(f"已领取，累计 {claims} 次")
             target = 7 if peak else FAST_LEVEL
             if peak:
                 rounds += 1
                 started = time.monotonic()
-                log("已领取，重新挑战，峰值营业第", rounds, "局")
+                log("重新挑战，峰值营业第", rounds, "局")
             else:
                 fast_runs += 1
-                log("速刷：已领取，重新挑战，第", fast_runs, "局")
+                log("速刷：重新挑战，第", fast_runs, "局")
             click(1213, 988)
             stage = "play"
             cups, quitting, quits, quit_at, ending = 0, False, 0, 0.0, False
@@ -510,7 +505,7 @@ def run():
             time.sleep(2)
             continue
         if (
-            not peak
+            not (fast or peak)
             and stage == "play"
             and match(a, "claim") > 0.75
             and match(a, "cost") > 0.72
@@ -528,7 +523,7 @@ def run():
             time.sleep(1)
             last = time.monotonic()
             continue
-        if stage == "claim" and match(a, "exit") > 0.8 and match(a, "again") > 0.78:
+        if not (fast or peak) and stage == "claim" and match(a, "exit") > 0.8 and match(a, "again") > 0.78:
             time.sleep(0.45)
             a = screen()
             if match(a, "exit") < 0.8 or match(a, "again") < 0.78:
