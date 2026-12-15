@@ -71,7 +71,8 @@ def templates():
         if f.endswith('.png'):
             # cv2.imread returns None for non-ASCII paths on Windows (e.g. a folder named 桌面),
             # which later fails matchTemplate with (-215) !_templ.empty(); decode from bytes instead.
-            t = cv2.imdecode(np.fromfile(os.path.join(TPL, f), np.uint8), cv2.IMREAD_GRAYSCALE)
+            buf = np.fromfile(os.path.join(TPL, f), np.uint8)
+            t = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE) if buf.size else None  # imdecode raises on 0 bytes
             if t is not None and t.size: out.setdefault(f.split('_')[0], []).append(t)
     return out
 
