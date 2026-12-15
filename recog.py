@@ -7,6 +7,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 TPL = os.path.join(HERE, 'templates'); os.makedirs(TPL, exist_ok=True)
 CW = 110  # card width px
+GLYPH, GLYPH_FRAME = (40, 36), (1080, 1920)  # rank glyph h, w (every template's size); frame h, w
 
 def imwrite(path, img):
     """cv2.imwrite fails silently on non-ASCII paths on Windows; encode then write bytes."""
@@ -73,7 +74,8 @@ def templates():
             # which later fails matchTemplate with (-215) !_templ.empty(); decode from bytes instead.
             buf = np.fromfile(os.path.join(TPL, f), np.uint8)
             t = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE) if buf.size else None  # imdecode raises on 0 bytes
-            if t is not None and t.size: out.setdefault(f.split('_')[0], []).append(t)
+            if t is not None and t.shape == GLYPH: out.setdefault(f.split('_')[0], []).append(t)
+    if not out: raise SystemExit(f'模板缺失：{TPL} 里没有可用的点数模板，请重新下载安装')
     return out
 
 def rank(gl, tpls):
@@ -89,18 +91,23 @@ def rank(gl, tpls):
 def learn(a, labels):
     """labels like 'AM KM KS ...' -> save rank glyph templates."""
     for i, ((l, t), lab) in enumerate(zip(cards(a), labels.split())):
-        r = lab[:-1].replace('10', 'T')
-        imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), glyph(a, l, t))
+        r = lab[:-1].replace('10', 'T'); g = glyph(a, l, t)
+        if g.shape != GLYPH: continue  # cut off at the frame edge: would never match anything
+        imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), g)
 
 def read_hand(a):
+    """[] for a frame that can't be read (wrong size, card cut off): the caller grabs a new one."""
     tpls = templates(); res = []
+    if a.shape[:2] != GLYPH_FRAME: return []
     cs = cards(a); base = max(t for l, t in cs) if cs else 0
     raised = any(base - t > 15 for l, t in cs)
     if not raised: LAST_N[0] = len(cs)
     elif LAST_N[0] and LAST_N[0] != len(cs):
         cs = cards(a, LAST_N[0]); base = max(t for l, t in cs)
-    for l, t in cs:
-        r, rs = rank(glyph(a, l, t), tpls)
+    gls = [glyph(a, l, t) for l, t in cs]
+    if any(g.shape != GLYPH for g in gls): return []  # drop the whole hand, never a partial one
+    for (l, t), gl in zip(cs, gls):
+        r, rs = rank(gl, tpls)
         s, ss = suit(a, l, t)
         res.append(dict(card=r + s, rank_conf=rs, suit_conf=ss, x=l + CW // 2, y=t + 90,
                         selected=bool(base - t > 15)))
