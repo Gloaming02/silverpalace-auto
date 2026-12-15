@@ -11,9 +11,23 @@
 
 ## 下载即用（不用装 Python）
 
-到 [Releases](https://github.com/Gloaming02/silverpalace-auto/releases) 下载 `SilverPalace-*-win64.zip`，解压后双击 `SilverPalace\SilverPalace.exe`。再点一次快捷方式只会把已开的窗口调到前面，不会开第二个。
+到 [Releases](https://github.com/Gloaming02/silverpalace-auto/releases) 下载，二选一：
 
-自己打包：`powershell -ExecutionPolicy Bypass -File build.ps1`
+- `SilverPalace-*-win64.zip`：解压到一个固定文件夹，双击 `SilverPalace\SilverPalace.exe`。不要在压缩包里直接双击。进度和日志存在这个文件夹里。
+- `SilverPalace-*.exe`：单文件，双击即用。第一次会解压到 `%LOCALAPPDATA%\SilverPalace`（几秒），以后直接打开。
+
+再双击一次只会把已开的窗口调到前面，不会开第二个。界面窗口会按屏幕大小和游戏位置自动摆放，拖过的大小位置会记住。
+
+## 使用前须知
+
+1. **游戏分辨率必须是 1920×1080**（窗口化或全屏都行）。竞秘的识别按这个分辨率做，其他分辨率会直接停下并提示「游戏最小化或尺寸变化」。
+2. **只支持中文版游戏**：识别读的是中文按钮和文字。
+3. **需要管理员权限**：游戏以管理员运行，点击助手也必须是管理员。启动时弹出 UAC 点「是」。
+4. **运行时会占用鼠标**：游戏不接受后台点击，每次点击会把游戏短暂切到前台，挂机时没法正常用电脑。游戏窗口不能最小化（被别的窗口挡住没关系）。
+5. **首次打开可能弹出「Windows 已保护你的电脑」**：程序没有数字签名，点「更多信息 → 仍要运行」。
+6. 游戏放在第二块屏幕上运行未经测试。
+
+自己打包：`powershell -ExecutionPolicy Bypass -File build.ps1 -Public`（生成 zip 用的文件夹和单文件 exe）
 
 ## 从源码启动
 
