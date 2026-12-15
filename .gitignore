@@ -1,0 +1,16 @@
+# runtime output (logs and screenshots can contain the game UID)
+*.log
+*.png
+*.jpg
+!templates/*.png
+pilot_run.txt
+hang_trace.txt
+probe_*.txt
+state.json
+character.json
+losses.txt
+*.tmp
+coffee/*.flag
+__pycache__/
+# old backups
+*_backup.py

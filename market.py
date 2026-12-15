@@ -1,0 +1,43 @@
+﻿"""Shop allowlist. Never buy seals or click an unrecognised offer."""
+import re
+from strategy import names
+WEIGHTS={'双射之冠':16,'同盟':12,'苦修':13,'节俭':14,'加冕':13,'饱和集':10,'穷途之冠':12,
+'辐射':9,'同谋':10,'上流阶层':9,'孪生之冠':11,'双子之冠':8,'最后一战':10,
+'安可':7,'亲与爱':9,'顺与从':8,'跳跃':7,'偶数至上':6,'奇数至上':6,'储君之冠':8,
+'特权':9,'首秀':7,'默契之冠':8,'血亲之冠':7,'偶合之冠':7,'金月之冠':7,'霜雪之冠':7,'长风之冠':7,'血蔷之冠':7}
+LAGER={'琥珀拉格':('成对',15,2),'双料拉格':('双发',20,2),'同心拉格':('同族',15,3),
+'五月拉格':('连环',30,3),'三花拉格':('三方',20,2),'烟熏拉格':('三二互证',25,3)}
+def offers(st,ls):
+    held=names(st);slots=st.get('slots',6)-len(held);rnd=int(st['cur_round'].split('/')[0])
+    rows=[]
+    for x,y in [(857,476),(1397,476),(857,698),(1397,698)]:
+        title=[re.sub('[^一-鿿]','',l['t']) for l in ls if abs(l['cx']-(x-211))<=55 and abs(l['cy']-(y-167))<=12]
+        if len(title)!=1:continue
+        n=title[0]
+        desc=''.join(l['t'].replace(' ','') for l in ls if x-294<l['cx']<x+80 and y-150<l['cy']<y-42)
+        if n in LAGER:
+            hand,blue,red=LAGER[n]
+            if '提升' not in desc or hand not in desc:continue
+            w={'成对':7,'双发':7,'同族':6,'连环':4,'三二互证':4,'三方':4}[hand]
+            if hand in ('成对','双发') and held&{'双射之冠','孪生之冠','双子之冠','默契之冠'}:w+=4
+            if hand=='同族' and held&{'同盟','亲与爱','血亲之冠'}:w+=6
+            if hand=='连环' and held&{'跳跃','顺与从'}:w+=5
+            if st.get('played',{}).get(hand,0)>=3:w+=2
+            rec=None
+        elif n in WEIGHTS and n not in held and slots>0 and not (st.get('no_face') and n in ('加冕','上流阶层','首秀','安可')):  # these need J/Q/K in the deck
+            w=WEIGHTS[n]
+            rec=dict(id={'穷途之冠':'qiongtu','同盟':'alliance','辐射':'radiate','苦修':'kuxiu'}.get(n,'named'),name=n)
+            if re.search('恐惧[：:]',desc):rec['blue']=50;w+=5
+            if re.search('狡猾[：:]',desc):rec['red']=10;w+=3
+            if re.search('[愉怵]悦[：:]',desc):rec['joy']=1.5;w+=6
+            if '加冕' in held and n=='安可':w+=9
+            if n=='苦修' and rnd>8:w-=6
+            if n=='安可' and '上流阶层' in held:w+=5
+            if n=='亲与爱' and '同盟' in held:w+=5
+            if n in ('特权','跳跃','首秀','同盟','金月之冠','长风之冠','血蔷之冠','霜雪之冠','偶合之冠') and '双射之冠' in held:w-=3
+            if slots<=2 and w<11:w-=4
+            if '宿命' in desc and w<10:w-=3
+        else:continue
+        if w>=8:rows.append((w,n,x,y,rec))
+    return sorted(rows,key=lambda item:-item[0])
+

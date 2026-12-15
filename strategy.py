@@ -1,0 +1,61 @@
+﻿"""Route choice and draw evaluation. No GUI or persistent writes."""
+import advise,random
+from itertools import combinations
+from collections import Counter
+PAIR={'成对','双发','三方','三二互证','四家族'}
+def names(st): return {k['name'] for k in st['knowers']}
+def plan(cards,st,need):
+    disc=st['disc'];plays=st['plays'];owned=names(st)
+    choices=advise.solve(cards,st,discards=disc)
+    best=choices[0];goal=need/max(plays,1)
+    if '双射之冠' in owned:
+        pair=next((b for b in choices if b['牌型'] in PAIR),None)
+        if pair and pair['分数']>=min(need,best['分数']*.86):best=pair
+    direct=('play',best['位置'],best)
+    score=best['分数']
+    if score>=need:return direct
+    # Never waste the scoring hands required to reach the target.
+    if disc and (plays==1 or score<goal*.85 or (disc>=3 and score<goal and score<1000)):
+        if plays>1 and best['牌型'] in {'三二互证','四家族','族中秘闻'}:return direct
+        if disc==2 and '穷途之冠' in owned and plays>1 and score>=goal*.55:return direct
+        drop=draw(cards,st,need if plays==1 else goal,score)
+        if drop:return ('discard',drop,best)
+    if plays>1:
+        # Same score and same scoring cards only. Never convert a strong pair into a weaker hand.
+        def potential(b):
+            left=[c for i,c in enumerate(cards,1) if i not in b['位置']]
+            pairs=sum(n*(n-1)//2 for n in Counter(c[0] for c in left).values())
+            high=sum(c[0] in 'KQ' for c in left) if '加冕' in owned else 0
+            return 4*pairs+3*high+len(b['位置'])
+        best=max((b for b in choices if b['分数']==score and b['牌型']==best['牌型'] and b['计分牌']==best['计分牌']),key=potential)
+    return 'play',best['位置'],best
+
+def draw(cards,st,goal,score):
+    remaining=[r+s for r in advise.RANKS for s in 'MRSF' if not (st.get('no_face') and r in 'JQK')]  # 03: deck has no J/Q/K
+    for c in cards+st.get('seen',[]):
+        if c in remaining:remaining.remove(c)
+    if len(remaining)<5:return []
+    owned=names(st);counts=Counter(c[0] for c in cards)
+    candidates=set()
+    def keep(yes):
+        drop=tuple(sorted((i for i,c in enumerate(cards) if not yes(i,c)),key=lambda i:advise.val(cards[i]))[:5])
+        if drop:candidates.add(drop)
+    keep(lambda i,c:counts[c[0]]>=2 or ('加冕' in owned and c[0] in 'KQ'))
+    keep(lambda i,c:False)
+    for suit in (['MR','SF'] if '同盟' in owned else 'MRSF'):
+        if sum(c[1] in suit for c in cards)>=3:keep(lambda i,c:c[1] in suit)
+    for r in range(9):
+        runs=advise.RANKS[r:r+5]
+        if len(set(c[0] for c in cards)&set(runs))>=4:
+            keep(lambda i,c:c[0] in runs and c[0] not in [p[0] for p in cards[:i]])
+    rng=random.Random(''.join(cards)+str(st['disc']))
+    samples=[rng.sample(remaining,5) for _ in range(16)]
+    top=(-1,-1);result=[]
+    for drop in sorted(candidates):
+        left=[c for i,c in enumerate(cards) if i not in drop]
+        vals=[advise.solve(left+s[:len(drop)],st,discards=st['disc']-1)[0]['分数'] for s in samples]
+        metric=(sum(v>=goal for v in vals),sum(min(goal,v) for v in vals)/len(vals))
+        if metric>top:
+            top=metric;result=[i+1 for i in drop]
+    return result if st['plays']==1 or top[1]>score*1.06 else []
+

@@ -1,0 +1,102 @@
+﻿"""Recognise the hand from a game screenshot (1920x1080 client). Local only.
+Ranks: template match against glyphs in templates/ (learned), fallback Windows OCR.
+Suits: colour of the centre icon: gold=M moon, red=R rose, blue=S snow, green=F feather."""
+import os, sys, json
+import numpy as np, cv2
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+TPL = os.path.join(HERE, 'templates'); os.makedirs(TPL, exist_ok=True)
+CW = 110  # card width px
+
+def load(path):
+    return np.asarray(Image.open(path).convert('RGB'))
+
+LAST_N = [None]  # card count seen when no card was raised (raised cards can fool the width rule)
+def cards(a, n_fix=None):
+    """Return list of (left, top) for each hand card, left to right."""
+    g = a.min(2)
+    band = g[650:1000, 300:1700] > 215
+    col = band.sum(0)
+    xs = np.where(col > 60)[0]
+    if len(xs) == 0: return []
+    x0, x1 = xs.min() + 300, xs.max() + 300
+    span = x1 - x0 + 1
+    n = round(span / CW); pitch = CW
+    if span - n * CW > 10:  # 9+ cards overlap: same width, last card full, others closer together
+        n += 1
+    if n_fix: n = n_fix
+    if n > 1 and span - n * CW < -10 or span - n * CW > 10: pitch = (span - CW) / (n - 1)
+    out = []
+    for i in range(n):
+        l = int(round(x0 + i * pitch))
+        out.append((int(l), card_top(g, l)))
+    return out
+
+def card_top(g, l):
+    """Top edge = start of a mostly-bright stretch >=60px in the card's top margin columns."""
+    cols = (g[650:1000, l + 60:l + 100] > 215).mean(1) > 0.8  # rows where top band is white
+    run = 0
+    for y, v in enumerate(cols):
+        run = run + 1 if v else 0
+        if run >= 4:  # top margin row band found; verify card body below is mostly bright
+            y0 = y - 3
+            if (g[650 + y0:650 + y0 + 150, l + 8:l + 100] > 200).mean() > 0.5: return 650 + y0
+            run = 0
+    return 808
+
+def glyph(a, l, t):
+    g = cv2.cvtColor(a[t + 6:t + 46, l + 6:l + 42], cv2.COLOR_RGB2GRAY)
+    return (g < 110).astype(np.uint8) * 255
+
+def suit(a, l, t):
+    reg = a[t + 50:t + 135, l + 12:l + 98]
+    hsv = cv2.cvtColor(reg, cv2.COLOR_RGB2HSV)
+    m = (hsv[..., 1] > 90) & (hsv[..., 2] > 60)
+    if m.sum() < 40: return '?', 0
+    h = hsv[..., 0][m].astype(int)  # 0..179
+    votes = dict(R=((h < 8) | (h > 165)).sum(), M=((h >= 12) & (h <= 32)).sum(),
+                 F=((h >= 40) & (h <= 90)).sum(), S=((h >= 95) & (h <= 130)).sum())
+    k = max(votes, key=votes.get)
+    return k, round(votes[k] / max(1, m.sum()), 2)
+
+def templates():
+    out = {}
+    for f in os.listdir(TPL):
+        if f.endswith('.png'):
+            out.setdefault(f.split('_')[0], []).append(cv2.imread(os.path.join(TPL, f), 0))
+    return out
+
+def rank(gl, tpls):
+    """Returns (rank, confidence). Confidence is lifted to 0.85 when the winner is clearly ahead."""
+    g = cv2.copyMakeBorder(gl, 4, 4, 4, 4, cv2.BORDER_CONSTANT)
+    sc = {r: max(float(cv2.matchTemplate(g, t, cv2.TM_CCOEFF_NORMED).max()) for t in lst) for r, lst in tpls.items()}
+    if not sc: return '?', 0.0
+    top = sorted(sc.items(), key=lambda kv: -kv[1])
+    best, score = top[0]; second = top[1][1] if len(top) > 1 else 0
+    if score >= 0.65 and score - second >= 0.15: score = max(score, 0.85)
+    return best, round(score, 2)
+
+def learn(a, labels):
+    """labels like 'AM KM KS ...' -> save rank glyph templates."""
+    for i, ((l, t), lab) in enumerate(zip(cards(a), labels.split())):
+        r = lab[:-1].replace('10', 'T')
+        cv2.imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), glyph(a, l, t))
+
+def read_hand(a):
+    tpls = templates(); res = []
+    cs = cards(a); base = max(t for l, t in cs) if cs else 0
+    raised = any(base - t > 15 for l, t in cs)
+    if not raised: LAST_N[0] = len(cs)
+    elif LAST_N[0] and LAST_N[0] != len(cs):
+        cs = cards(a, LAST_N[0]); base = max(t for l, t in cs)
+    for l, t in cs:
+        r, rs = rank(glyph(a, l, t), tpls)
+        s, ss = suit(a, l, t)
+        res.append(dict(card=r + s, rank_conf=rs, suit_conf=ss, x=l + CW // 2, y=t + 90,
+                        selected=bool(base - t > 15)))
+    return res
+
+if __name__ == '__main__':
+    a = load(sys.argv[1])
+    if len(sys.argv) > 2 and sys.argv[2] == 'learn': learn(a, sys.argv[3])
+    for c in read_hand(a): print(json.dumps(c))
