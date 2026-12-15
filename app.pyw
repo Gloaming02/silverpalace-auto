@@ -307,7 +307,7 @@ def pretty(line):
         if len(s) > 3:
             return stamp, "买入", f"{s[1]}  ·  花费 {s[2]}   剩余 {s[3]}", GOLD
     for pat, name, c in [
-        ("STOP|异常|失败|出错|停止", "提示", RED),
+        ("STOP|异常|失败|出错|停止|没有启动", "提示", RED),
         ("^胜利|通关|已领取|满星", "完成", GREEN),
         ("选择|下一步|火候|打发", "制作", GOLD),
     ]:
@@ -334,6 +334,7 @@ class App(tk.Tk):
         self.log_key = None
         self.demo = "--preview" in sys.argv
         self.valid = False
+        self.started, self.started_at = time.time(), time.strftime("%H:%M:%S")
         self.link = False
         self.last_watch = 0
         self.minsize(504, 640)
@@ -569,6 +570,51 @@ class App(tk.Tk):
         self.clipboard_append("\n".join(lines[-60:]))
         self.toast("已复制最近的记录")
 
+    def note(self, msg, coffee=False):
+        """Put a failure where the user looks: a line in 运行记录 (and a toast)."""
+        msg = re.sub(r"(?i)UID\s*[:：]?\s*\d+", "UID:****", msg)
+        try:
+            with open(COFFEE_LOG if coffee else CARD_LOG, "a", encoding="utf-8") as f:
+                f.write(time.strftime("%H:%M:%S ") + msg + "\n")
+        except OSError:
+            pass
+        self.log_key = None
+        self.toast(msg.split("：")[0][:42])
+
+    def crash_text(self, mode):
+        """Last useful lines of a part's crash report, or ''."""
+        lines = []
+        for p in (ROOT / f"{mode}_error.txt",) + ((ROOT / "pilot_run.txt",) if mode == "card" else ()):
+            try:
+                if p.stat().st_mtime > self.started - 2:
+                    lines = [l.strip() for l in p.read_text("utf-8", "replace").splitlines() if l.strip()]
+                    break
+            except OSError:
+                pass
+        return " / ".join(lines[-3:])[:300]
+
+    def check_card(self):
+        """A few seconds after Start: if campaign already died, say why instead of doing nothing."""
+        if not self.proc or self.proc.poll() is None:
+            return
+        if any("自动推关开始" in l for l in tail(CARD_LOG, 30)[-30:] if l[:8] >= self.started_at):
+            return  # it ran and stopped on its own; its log says why
+        why = self.crash_text("card")
+        self.note(f"启动失败：竞秘脚本刚启动就退出了（代码 {self.proc.returncode}）。"
+                  + (f"原因：{why}" if why else "可能被杀毒软件拦截，请把本程序加入信任后重试。"))
+
+    def check_coffee(self, mtime):
+        if coffee_running():
+            return
+        try:
+            if COFFEE_LOG.stat().st_mtime != mtime:
+                return
+        except OSError:
+            pass
+        why = self.crash_text("coffee")
+        self.note("启动失败：咖啡脚本没有运行起来。"
+                  + (f"原因：{why}" if why else "可能是管理员权限没通过，或被杀毒软件拦截。"), coffee=True)
+
     def card_active(self):
         if self.proc and self.proc.poll() is None:
             return True
@@ -588,8 +634,12 @@ class App(tk.Tk):
             or self.pending > time.monotonic()
         ):
             return self.toast("请先停止正在运行的任务")
-        if not game_status()[0] or not self.valid:
+        ok, desc = game_status()
+        if not ok or not self.valid:
+            self.note("没有启动：" + ("程序所在文件夹不能写入，请解压到桌面或 D 盘等普通文件夹"
+                                    if ok else f"游戏窗口 {desc}，需要中文版游戏、画面 1920 × 1080"), self.page != "card")
             return self.inspect()
+        self.started, self.started_at = time.time(), time.strftime("%H:%M:%S")
         self.busy = True
         self.refresh()
         try:
@@ -609,7 +659,8 @@ class App(tk.Tk):
                         )
                         <= 32
                     ):
-                        raise OSError("管理员授权已取消")
+                        raise OSError("没有启动：管理员权限被取消。点击助手需要管理员权限，弹窗时请点「是」")
+                    self.note("正在启动点击助手（需要管理员权限）…")
                     self.until = time.monotonic() + 18
                     self.after(350, self.wait_helper)
                     return
@@ -631,10 +682,15 @@ class App(tk.Tk):
                     )
                     <= 32
                 ):
-                    raise OSError("管理员授权已取消")
+                    raise OSError("没有启动：管理员权限被取消。咖啡脚本需要管理员权限，弹窗时请点「是」")
                 self.pending = time.monotonic() + 6
+                try:
+                    mtime = COFFEE_LOG.stat().st_mtime
+                except OSError:
+                    mtime = None
+                self.after(12000, lambda: self.check_coffee(mtime))
         except OSError as e:
-            self.toast(str(e)[:42])
+            self.note(str(e), self.page != "card")
         self.busy = False
         self.refresh()
 
@@ -645,18 +701,23 @@ class App(tk.Tk):
             try:
                 self.launch_card()
             except OSError as e:
-                self.toast(str(e)[:42])
+                self.note(f"启动失败：{e}")
         elif time.monotonic() < self.until:
             self.after(450, self.wait_helper)
             return
         else:
-            self.toast("点击助手连接超时")
+            why = self.crash_text("clicker")
+            self.note("启动失败：点击助手 18 秒没有响应。"
+                      + (f"原因：{why}" if why else "可能被杀毒软件拦截，或本机端口 47321 被占用。请把本程序加入杀毒软件信任后重试。"))
         self.busy = False
         self.refresh()
 
     def launch_card(self):
-        if not game_status()[0] or self.card_active() or coffee_running():
-            return
+        ok, desc = game_status()
+        if not ok:
+            return self.note(f"没有启动：游戏窗口 {desc}，需要画面 1920 × 1080 且不能最小化")
+        if self.card_active() or coffee_running():
+            return self.note("没有启动：已有任务在运行，请先停止")
         args = sub("card") + (["--rewards"] if self.rewards.get() else [])
         with open(ROOT / "pilot_run.txt", "a", encoding="utf8") as out:
             self.proc = subprocess.Popen(
@@ -666,6 +727,7 @@ class App(tk.Tk):
                 stdout=out,
                 stderr=subprocess.STDOUT,
             )
+        self.after(8000, self.check_card)
 
     def stop(self):
         self.cancel_restart()
@@ -862,19 +924,27 @@ if __name__ == "__main__":
             sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
         sys.path.insert(0, str(ROOT))
         sys.path.insert(1, str(ROOT / "coffee"))
-        if mode == "card":
-            import campaign
+        crash = ROOT / f"{mode}_error.txt"  # the window shows this in 运行记录 if the part dies
+        crash.unlink(missing_ok=True)
+        try:
+            if mode == "card":
+                import campaign
 
-            campaign.main()
-        elif mode == "clicker":
-            import clicker
+                campaign.main()
+            elif mode == "clicker":
+                import clicker
 
-            clicker.main()
-        else:
-            import runpy
+                clicker.main()
+            else:
+                import runpy
 
-            sys.argv = [sys.argv[0]] + sys.argv[2:]
-            runpy.run_module("coffee", run_name="__main__")
+                sys.argv = [sys.argv[0]] + sys.argv[2:]
+                runpy.run_module("coffee", run_name="__main__")
+        except Exception:
+            import traceback
+
+            crash.write_text(traceback.format_exc(), encoding="utf-8")
+            raise
     else:
         u = (
             ctypes.windll.user32

@@ -82,7 +82,7 @@ def _main():
                 click(cancel['cx'],cancel['cy'],2);log('取消补充，不购买');continue
             if '红藤尽头' in t and btn(ls, '结算'):
                 log('通关，点结算'); last = 'win'; losses = 0; click(*FIX['结算'], 5); continue
-            if '点击空白处继续' in t and '回合' not in t:
+            if ('点击空白处继续' in t or '点击任意处继续' in t) and '回合' not in t:
                 click(*FIX['继续'], 3); continue
             if '领取奖励' in t:
                 reward=btn(ls,'领取奖励')
