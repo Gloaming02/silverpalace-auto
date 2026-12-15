@@ -16,3 +16,4 @@ __pycache__/
 *_backup.py
 build/
 dist/
+*.ico
