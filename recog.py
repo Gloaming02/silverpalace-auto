@@ -8,6 +8,12 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 TPL = os.path.join(HERE, 'templates'); os.makedirs(TPL, exist_ok=True)
 CW = 110  # card width px
 
+def imwrite(path, img):
+    """cv2.imwrite fails silently on non-ASCII paths on Windows; encode then write bytes."""
+    ok, buf = cv2.imencode(os.path.splitext(path)[1] or '.png', img)
+    if ok: buf.tofile(path)
+    return ok
+
 def load(path):
     return np.asarray(Image.open(path).convert('RGB'))
 
@@ -63,7 +69,10 @@ def templates():
     out = {}
     for f in os.listdir(TPL):
         if f.endswith('.png'):
-            out.setdefault(f.split('_')[0], []).append(cv2.imread(os.path.join(TPL, f), 0))
+            # cv2.imread returns None for non-ASCII paths on Windows (e.g. a folder named 桌面),
+            # which later fails matchTemplate with (-215) !_templ.empty(); decode from bytes instead.
+            t = cv2.imdecode(np.fromfile(os.path.join(TPL, f), np.uint8), cv2.IMREAD_GRAYSCALE)
+            if t is not None and t.size: out.setdefault(f.split('_')[0], []).append(t)
     return out
 
 def rank(gl, tpls):
@@ -80,7 +89,7 @@ def learn(a, labels):
     """labels like 'AM KM KS ...' -> save rank glyph templates."""
     for i, ((l, t), lab) in enumerate(zip(cards(a), labels.split())):
         r = lab[:-1].replace('10', 'T')
-        cv2.imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), glyph(a, l, t))
+        imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), glyph(a, l, t))
 
 def read_hand(a):
     tpls = templates(); res = []

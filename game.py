@@ -112,7 +112,7 @@ def money():
 def cmd_glyphs():
     a = recog.load(SHOT)
     g = [recog.glyph(a, l, t) for l, t in recog.cards(a)]
-    cv2.imwrite(os.path.join(tempfile.gettempdir(), 'sp_glyphs.png'),
+    recog.imwrite(os.path.join(tempfile.gettempdir(), 'sp_glyphs.png'),
                 cv2.resize(np.hstack([cv2.copyMakeBorder(x, 2, 2, 2, 2, cv2.BORDER_CONSTANT, value=128) for x in g]), None, fx=1.5, fy=1.5))
     print(os.path.join(tempfile.gettempdir(), 'sp_glyphs.png'))
 
@@ -135,5 +135,5 @@ if __name__ == '__main__':
     elif c == 'money': print('线索', money())
     elif c == 'learn':
         a_ = recog.load(SHOT); l, t = recog.cards(a_)[int(a[0]) - 1]
-        cv2.imwrite(os.path.join(recog.TPL, f"{a[1]}_{len(os.listdir(recog.TPL))}.png"), recog.glyph(a_, l, t)); print('ok')
+        recog.imwrite(os.path.join(recog.TPL, f"{a[1]}_{len(os.listdir(recog.TPL))}.png"), recog.glyph(a_, l, t)); print('ok')
 
