@@ -1,7 +1,7 @@
 """SilverPalace 自动助手 — one window for both activities.
 
 竞秘 · 红藤秘弈 : runs campaign.py (auto progression through difficulties and characters)
-咖啡工坊         : runs coffee/coffee.py elevated (日常营业 all stages, or 峰值营业 single run)
+咖啡工坊         : runs coffee/coffee.py elevated (日常营业 all stages, or 峰值营业 looped until rewards run out)
 """
 
 import ctypes, json, os, re, socket, subprocess, sys, threading, time, tkinter as tk
@@ -438,11 +438,15 @@ class App(tk.Tk):
         self.modes = tk.Frame(main, bg=BG)  # 咖啡: two big side-by-side mode tiles
         self.mode_cards = []
         for i, (val, name, sub) in enumerate(
-            [("daily", "日常营业", "打完所有未通关关卡并领奖"), ("peak", "峰值营业", "只跑一局，结算自己确认")]
+            [
+                ("daily", "日常营业", "打完所有未通关关卡并领奖"),
+                ("fast", "日常·速刷", "理论与实践做 5 杯就退，每局 20 体力"),
+                ("peak", "峰值营业", "一直循环，跑到体力不够为止"),
+            ]
         ):
             self.modes.columnconfigure(i, weight=1, uniform="mode")
             m = ModeCard(self.modes, self.mode, val, name, sub, self.refresh)
-            m.grid(row=0, column=i, sticky="ew", padx=(0, 10) if i == 0 else 0)
+            m.grid(row=0, column=i, sticky="ew", padx=(0, 10) if i < 2 else 0)
             self.mode_cards.append(m)
         self.controls = []
         self.reward = tk.Checkbutton(
@@ -713,7 +717,7 @@ class App(tk.Tk):
                 self.launch_card()
             else:
                 (COFFEE_DIR / "stop.flag").unlink(missing_ok=True)
-                suffix = " peak" if self.mode.get() == "peak" else ""
+                suffix = {"peak": " peak", "fast": " fast"}.get(self.mode.get(), "")
                 exe, args = (
                     (sys.executable, "coffee" + suffix)
                     if FROZEN
@@ -844,7 +848,7 @@ class App(tk.Tk):
         mode = (
             ("自动领奖" if self.rewards.get() else "跳过领奖")
             if card
-            else ("日常营业" if self.mode.get() == "daily" else "峰值营业")
+            else {"daily": "日常营业", "peak": "峰值营业", "fast": "日常营业·速刷"}.get(self.mode.get(), "峰值营业")
         )
         caption = (
             "逐关挑战，通关后切换角色"
@@ -852,7 +856,8 @@ class App(tk.Tk):
             else (
                 "完成未通关关卡并领取奖励"
                 if self.mode.get() == "daily"
-                else "完成一局，结算时手动核对费用"
+                else "循环开局，直到体力不够" if self.mode.get() == "peak"
+                else "理论与实践做完 5 杯就退出领奖，循环刷完体力"
             )
         )
         self.hero.refresh(not card, running, caption, mode)
