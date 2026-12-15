@@ -593,25 +593,31 @@ class App(tk.Tk):
                 pass
         return " / ".join(lines[-3:])[:300]
 
-    def check_card(self):
-        """A few seconds after Start: if campaign already died, say why instead of doing nothing."""
-        if not self.proc or self.proc.poll() is None:
+    @staticmethod
+    def log_size(path):
+        try:
+            return path.stat().st_size
+        except OSError:
+            return 0
+
+    def check_card(self, proc, pos):
+        """8 s after launching `proc`: if it already died without logging anything, say why."""
+        if proc.poll() is None:
             return
-        if any("自动推关开始" in l for l in tail(CARD_LOG, 30)[-30:] if l[:8] >= self.started_at):
-            return  # it ran and stopped on its own; its log says why
+        if self.log_size(CARD_LOG) > pos:
+            return  # it logged something itself (a STOP reason, …): that line already explains
         why = self.crash_text("card")
-        self.note(f"启动失败：竞秘脚本刚启动就退出了（代码 {self.proc.returncode}）。"
+        self.note(f"启动失败：竞秘脚本刚启动就退出了（代码 {proc.returncode}）。"
                   + (f"原因：{why}" if why else "可能被杀毒软件拦截，请把本程序加入信任后重试。"))
 
-    def check_coffee(self, mtime):
-        if coffee_running():
+    def check_coffee(self, pos, deadline):
+        """Coffee starts elevated (no process handle): wait up to ~40 s for its flag or first log line."""
+        if coffee_running() or self.log_size(COFFEE_LOG) != pos:
             return
-        try:
-            if COFFEE_LOG.stat().st_mtime != mtime:
-                return
-        except OSError:
-            pass
         why = self.crash_text("coffee")
+        if not why and time.monotonic() < deadline:
+            self.after(4000, lambda: self.check_coffee(pos, deadline))
+            return
         self.note("启动失败：咖啡脚本没有运行起来。"
                   + (f"原因：{why}" if why else "可能是管理员权限没通过，或被杀毒软件拦截。"), coffee=True)
 
@@ -684,13 +690,11 @@ class App(tk.Tk):
                 ):
                     raise OSError("没有启动：管理员权限被取消。咖啡脚本需要管理员权限，弹窗时请点「是」")
                 self.pending = time.monotonic() + 6
-                try:
-                    mtime = COFFEE_LOG.stat().st_mtime
-                except OSError:
-                    mtime = None
-                self.after(12000, lambda: self.check_coffee(mtime))
+                pos, deadline = self.log_size(COFFEE_LOG), time.monotonic() + 40
+                self.after(12000, lambda: self.check_coffee(pos, deadline))
         except OSError as e:
-            self.note(str(e), self.page != "card")
+            msg = str(e)
+            self.note(msg if msg.startswith("没有启动") else f"启动失败：{msg}", self.page != "card")
         self.busy = False
         self.refresh()
 
@@ -719,6 +723,7 @@ class App(tk.Tk):
         if self.card_active() or coffee_running():
             return self.note("没有启动：已有任务在运行，请先停止")
         args = sub("card") + (["--rewards"] if self.rewards.get() else [])
+        pos = self.log_size(CARD_LOG)
         with open(ROOT / "pilot_run.txt", "a", encoding="utf8") as out:
             self.proc = subprocess.Popen(
                 args,
@@ -727,7 +732,7 @@ class App(tk.Tk):
                 stdout=out,
                 stderr=subprocess.STDOUT,
             )
-        self.after(8000, self.check_card)
+        self.after(8000, lambda p=self.proc: self.check_card(p, pos))
 
     def stop(self):
         self.cancel_restart()
