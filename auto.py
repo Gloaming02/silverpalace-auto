@@ -1,4 +1,4 @@
-﻿"""SilverPalace 竞秘 full auto. Needs clicker.py running as admin (start_clicker.ps1).
+﻿"""SilverPalace 竞秘 full auto. Needs clicker.py running as admin (app.pyw starts it).
 Loop: read screen by local OCR -> act. Stops (exit code) on: unknown screen 3x, unknown
 rank glyph, lose, run settlement (never auto-confirms), F8 key held.
   python -X utf8 auto.py            # play until the run ends
