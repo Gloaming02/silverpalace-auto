@@ -13,3 +13,14 @@ python -m PyInstaller --noconfirm --windowed --name SilverPalace --distpath $dis
   --paths $d --paths "$d\coffee" @hidden @ex --collect-all rapidocr_onnxruntime `
   --add-data "$d\templates;templates" --add-data "$d\cards.json;." --add-data "$d\ocr.ps1;." --add-data "$d\ocr_server.ps1;." `
   --add-data "$d\coffee\ui.npz;." @icon "$d\app.pyw"
+
+# -Public also makes one shareable file: dist_public\SilverPalace-v<ver>.exe = launcher.py (onefile) + the program zip appended.
+# First run unpacks to %LOCALAPPDATA%\SilverPalace\<ver>, later runs start at once. Bump VER in launcher.py per release.
+if ($Public) {
+  $ver = (Select-String "$d\launcher.py" "^VER = '(.+)'").Matches[0].Groups[1].Value
+  python -m PyInstaller --noconfirm --onefile --windowed --name SilverPalace --icon "$d\icon_public.ico" `
+    --distpath "$d\build\launch" --workpath "$d\build\lwork" --specpath "$d\build" "$d\launcher.py"
+  python -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip',sys.argv[2],'SilverPalace')" "$d\build\payload" $dist
+  python -c "import sys; open(sys.argv[3],'wb').write(open(sys.argv[1],'rb').read()+open(sys.argv[2],'rb').read())" `
+    "$d\build\launch\SilverPalace.exe" "$d\build\payload.zip" "$dist\SilverPalace-v$ver.exe"
+}
