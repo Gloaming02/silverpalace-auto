@@ -63,13 +63,15 @@ _saved = {'hwnd': None, 'pos': None, 't': 0.0}
 def remember():
     """Called when we must steal focus: keep the user's window and cursor to give back later."""
     if _saved['hwnd'] is None:
-        _saved['hwnd'] = u.GetForegroundWindow(); _saved['pos'] = pos()
+        fg = u.GetForegroundWindow(); t = ctypes.create_unicode_buffer(200); u.GetWindowTextW(fg, t, 200)
+        if t.value != 'SilverPalace 自动助手':  # the user just pressed Start in our window: don't bounce back to it
+            _saved['hwnd'] = fg; _saved['pos'] = pos()
     touch()
 def touch(): _saved['t'] = time.time()
 def _giveback():
     while True:
         time.sleep(0.3)
-        if _saved['hwnd'] and time.time() - _saved['t'] > 1.5:
+        if _saved['hwnd'] and time.time() - _saved['t'] > 8:  # only after a real pause, not between every move
             hw, p = _saved['hwnd'], _saved['pos']; _saved['hwnd'] = None
             try:
                 u.SetCursorPos(*p); u.keybd_event(0x12, 0, 0, 0); u.SetForegroundWindow(hw); u.keybd_event(0x12, 0, 2, 0)
