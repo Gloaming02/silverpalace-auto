@@ -19,6 +19,8 @@ def load_state():
 
 def val(c): return 11 if c[0] == 'A' else min(10, RANKS.index(c[0]) + 2)
 
+suit_bonus={'金月之冠':'M','霜雪之冠':'S','血蔷之冠':'R','长风之冠':'F'}
+
 def evaluate(cards, st, joy=(), discards=4):
     ks = [k['id'] for k in st['knowers']]
     if 'alliance' in ks:  # 同盟: 月牙=蔷薇, 雪花=羽毛 for suit checks
@@ -45,12 +47,15 @@ def evaluate(cards, st, joy=(), discards=4):
         triggers=1+int('奇数至上' in names and c[0] in 'A9753')+int('偶数至上' in names and even)+int('安可' in names and face)
         for _ in range(triggers):
             blue+=val(c)
-            if '储君之冠' in names:blue+=3;red+=2
-            if '偶合之冠' in names and even:red+=4
-            if '首秀' in names and face:red+=6
-            if '上流阶层' in names and face:blue+=30
-            if {'M':'金月之冠','S':'霜雪之冠','R':'血蔷之冠','F':'长风之冠'}[c[1]] in names:red+=3
-            if '加冕' in names and c[0] in 'KQ':red*=2
+            # Per-card modifiers resolve in slot order. An earlier multiplier
+            # must not double a later flat bonus.
+            for effect in names:
+                if effect=='储君之冠':blue+=3;red+=2
+                elif effect=='偶合之冠' and even:red+=4
+                elif effect=='首秀' and face:red+=6
+                elif effect=='上流阶层' and face:blue+=30
+                elif effect=='加冕' and c[0] in 'KQ':red*=2
+                elif effect in suit_bonus and suit_bonus[effect]==c[1]:red+=3
             if c in joy:red*=1.5
     for k in st['knowers']:
         n=k.get('name','')

@@ -4,7 +4,7 @@ so logs, progress and settings persist (a plain onefile build would lose them in
 import ctypes, os, shutil, subprocess, sys, zipfile
 from pathlib import Path
 
-VER = '1.0.4'
+VER = '1.1.0'
 home = Path(os.environ.get('LOCALAPPDATA') or Path.home()) / 'SilverPalace'
 base = home / VER
 exe = base / 'SilverPalace' / 'SilverPalace.exe'
@@ -21,9 +21,6 @@ def unpack():
         z.extractall(tmp)
     shutil.rmtree(base, ignore_errors=True)
     tmp.rename(base)
-    for old in home.iterdir():  # drop older versions
-        if old.is_dir() and old.name != VER:
-            shutil.rmtree(old, ignore_errors=True)
 
 
 try:
@@ -31,4 +28,4 @@ try:
         unpack()
     subprocess.Popen([str(exe)] + sys.argv[1:], cwd=str(exe.parent))
 except Exception as e:
-    box(f'启动失败：{e}\n\n可以删掉 {home} 后重试。', 0x10)
+    box(f'启动失败：{e}\n\n请检查 {base} 的写入权限。', 0x10)

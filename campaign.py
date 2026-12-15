@@ -5,6 +5,7 @@
 - character fully cleared (已通关 3/3): stop and save char_done.png (arrow not verified yet)
 Stops on F8, 5 losses in a row, or 6 consecutive errors. Log: auto.log"""
 import ctypes, json, re, sys, time
+import os
 from pathlib import Path
 root = Path(__file__).resolve().parent; sys.path.insert(0, str(root))
 import act, look, advise, pilot
@@ -13,15 +14,14 @@ log = pilot.log
 def text(ls): return '|'.join(l['t'].replace(' ', '') for l in ls)
 def btn(ls, name): return next((l for l in ls if l['t'].replace(' ', '') == name), None)
 def click(x, y, wait=4): act.act('click', x, y); time.sleep(wait * 0.55)  # the loop re-reads the page anyway
-def f8(): return ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8001
+def f8(): return (root / "card.stop").exists() or ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8001
 
-def probe(name, t):
-    """Record a page once (screenshot + OCR text) so the stamina display can be read reliably later."""
-    import shutil, os
-    png = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'probe_{name}.png')
-    if os.path.exists(png): return
-    shutil.copyfile(look.SHOT, png)
-    with open(png.replace('.png', '.txt'), 'w', encoding='utf-8') as f: f.write(t)
+def stamina(ls):
+    for item in ls:
+        if item['cx']<1480 or item['cy']>130:continue
+        match=re.search(r'(?<!\d)(\d{1,3})[/／]300(?!\d)',item['t'].replace(' ',''))
+        if match and int(match[1])<=300:return int(match[1])
+    return None
 
 def new_run():
     old = advise.load_state()
@@ -33,7 +33,7 @@ def new_run():
 
 # fixed button centres (game client px), measured from screenshots: OCR only decides WHICH page, never where to click
 FIX = {'挑战': (1680, 950), '开始竞秘': (1666, 986), '右箭头': (1844, 530), '结算': (699, 969), '跳过': (706, 989),
-       '退出': (705, 989), '重新挑战': (1214, 989), '取消': (788, 763), '继续': (960, 900)}
+       '取消': (788, 763), '继续': (960, 900)}
 
 def watchdog():
     """If auto.log is silent for 45 s, dump every thread's stack to hang_trace.txt and kick the main loop."""
@@ -51,37 +51,70 @@ def watchdog():
     threading.Thread(target=loop, daemon=True).start()
 
 def main():
+    kernel = ctypes.windll.kernel32
+    kernel.CreateMutexW.restype = ctypes.c_void_p
+    mutex = kernel.CreateMutexW(None, False, r'Local\SilverPalaceCampaign')
+    if not mutex or kernel.GetLastError() == 183:
+        if mutex: kernel.CloseHandle(ctypes.c_void_p(mutex))
+        return log('STOP 无法独占竞秘任务')
+    pid = root / 'campaign.pid'
+    try:
+        (root / 'card.stop').unlink(missing_ok=True)
+        pid.write_text(str(os.getpid()))
+        _main()
+    finally:
+        pid.unlink(missing_ok=True)
+        kernel.CloseHandle(ctypes.c_void_p(mutex))
+
+def _main():
     losses = errors = 0; last = None
-    claim = dict(tried=0.0, block=0.0)  # stamina: claim needs >=5; the game's own '行程不足' popup tells us when it is short
+    tried=False
+    one='--one' in sys.argv
     log('自动推关开始（F8 停止）'); watchdog()
     while True:
         if f8(): return log('F8 停止')
         try:
             ls = look.look()[0]; t = text(ls)  # background capture: no need to pull the game forward
-            if '补充' in t or '行程不足' in t:
-                if time.time() - claim['tried'] < 20:  # our claim was refused: stamina < 5, stop trying for 30 min
-                    claim['block'] = time.time() + 1800; log('体力不足，跳过领奖，30 分钟后再试')
-                click(*FIX['取消'], 2); log('取消补充'); continue
+            if any(word in t for word in ('补充','行程不足','购买铁币','铁币不足')) or (tried and '购买' in t):
+                cancel=btn(ls,'取消')
+                if not cancel:return log('STOP 未识别取消，不购买')
+                tried=True
+                click(cancel['cx'],cancel['cy'],2);log('取消补充，不购买');continue
             if '红藤尽头' in t and btn(ls, '结算'):
                 log('通关，点结算'); last = 'win'; losses = 0; click(*FIX['结算'], 5); continue
             if '点击空白处继续' in t and '回合' not in t:
                 click(*FIX['继续'], 3); continue
-            if '领取奖励' in t:  # claim page: never claim (stamina-aware claiming is being learned, see probe)
-                probe('reward', t)
-                lost = '败' in t
+            if '领取奖励' in t:
+                reward=btn(ls,'领取奖励')
+                retry=btn(ls,'重新挑战')
+                skip=btn(ls,'跳过')
+                if not reward or not (retry or skip):return log('STOP 结算按钮未确认')
+                lost='失败' in t or bool(retry and not skip and last!='win')
+                if lost:last='loss'
+                energy=stamina(ls)
+                if '--rewards' in sys.argv and not tried and (energy is None or energy>=5):
+                    tried=True
+                    log('尝试领取奖励，行程',energy)
+                    click(reward['cx'],reward['cy'],5);continue
+                if one and lost:return log('单局结束，失败')
                 if lost:
-                    losses += 1; last = 'loss'; log('失败', losses, '次，重新挑战')
-                    if losses >= 5: return log('STOP 连续失败', losses)
-                    new_run(); click(*FIX['重新挑战'], 5); continue
-                b = btn(ls, '领取奖励')
-                if b and time.time() > claim['block'] and time.time() - claim['tried'] > 20:  # one attempt per reward page
-                    claim['tried'] = time.time(); log('领取奖励'); click(b['cx'], b['cy'], 4); continue
-                log('跳过领奖'); click(*FIX['跳过'], 4); continue
+                    losses+=1
+                    if losses>=5:return log('STOP 连续失败',losses)
+                    if not retry:return log('STOP 未识别重新挑战')
+                    new_run();tried=False
+                    log('失败，重新挑战');click(retry['cx'],retry['cy'],5);continue
+                if not skip:return log('STOP 未识别跳过，保留结算页')
+                log('跳过领奖');click(skip['cx'],skip['cy'],4)
+                if one:return log('单局结束')
+                continue
             if btn(ls, '重新挑战') and btn(ls, '退出'):  # after claim/skip
+                if one:return log('单局结束')
+                tried=False
                 name = '重新挑战' if last == 'loss' else '退出'
                 if last == 'loss': new_run()
-                log('点', name); click(*FIX[name], 5); continue
+                log('点', name); click(btn(ls,name)['cx'], btn(ls,name)['cy'], 5); continue
             if '开始竞秘' in t:
+                tried=False;last=None
                 new_run(); log('开新局', re.search(r'难度\S{0,4}', t)[0] if re.search(r'难度\S{0,4}', t) else ''); click(*FIX['开始竞秘'], 6); continue
             if btn(ls, '挑战'):  # character page (OCR often garbles 已通关 into 已通）)
                 if re.search(r'已通.?3[/／]3', t):  # character done: right arrow (1844,530) -> next character

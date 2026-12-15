@@ -51,14 +51,24 @@ def cmd_look():
     json.dump(h, open(os.path.join(tempfile.gettempdir(), 'sp_hand.json'), 'w'))
 
 def select(idx):
-    """Toggle cards until exactly idx (1-based) are raised; retries up to 3 times."""
-    for _ in range(4):
-        time.sleep(0.21); _, h = hand(stable=False)
-        got = {i + 1 for i, c in enumerate(h) if c['selected']}
-        diff = got ^ set(idx)
-        if not diff: return
-        for i in sorted(diff):
-            c = h[i - 1]; act('click', c['x'], c['y'] - (60 if c['selected'] else 0)); time.sleep(0.09)
+    """Wait for a stable selection before toggling again, including after the final click."""
+    desired=set(idx)
+    for attempt in range(4):
+        time.sleep(.36)
+        _,h=hand(stable=False)
+        def raised(cards):
+            return {i+1 for i,c in enumerate(cards) if c['selected']}
+        got=raised(h)
+        if attempt or got:
+            time.sleep(.22)
+            _,other=hand(stable=False)
+            if len(other)!=len(h) or raised(other)!=got:continue
+        if got==desired:return
+        if attempt==3 or not desired.issubset(range(1,len(h)+1)):break
+        for i in sorted(got ^ desired):
+            c=h[i-1]
+            act('click',c['x'],c['y']-(60 if c['selected'] else 0))
+            time.sleep(.13)
     raise SystemExit(f'选中不符: 想要 {sorted(idx)} 实际 {sorted(got)}，未出牌')
 
 def cmd_go(btn, idx, wait):

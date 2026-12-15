@@ -16,7 +16,7 @@ def save(st):
     tmp.replace(root/'state.json')
 def check():
     u=ctypes.windll.user32
-    if u.GetAsyncKeyState(119)&0x8001:raise SystemExit('F8')
+    if (root/"card.stop").exists() or u.GetAsyncKeyState(119)&0x8001:raise SystemExit('F8')
     h=capture.find_window();b=capture.client_rect(h)
     if u.IsIconic(h) or (b['width'],b['height'])!=(1920,1080):raise SystemExit('游戏最小化或尺寸变化')  # background mode: game may be covered
 def click(x,y,delay=.7):
@@ -27,6 +27,13 @@ from strategy import plan
 def hand(st,ls):
     status,_=game.status(ls);rnd=status.get('round') or st.get('banner')
     if not rnd:raise SystemExit('回合未识别')
+    if st.get('selecting'):
+        reset=next((l for l in ls if l['t'].strip()=='重置' and abs(l['cx']-350)<65 and abs(l['cy']-810)<40),None)
+        if reset:
+            log('选牌异常，重置后重新识别')
+            click(reset['cx'],reset['cy'])
+        st.pop('selecting');save(st)
+        return
     a,h=game.hand()
     if not h:return
     if len(h)<5 or any(c['rank_conf']<.8 or c['suit_conf']<.6 for c in h):
@@ -43,14 +50,18 @@ def hand(st,ls):
             st[target]=int(status[key])
     if st['plays']<1:raise SystemExit('无出牌次数')
     me=num((1576,137,1656,177))
-    opp=num((1803,137,1900,177));raw=opp
     r,n=rnd.split('/')
-    past=st.get('targets',{}).get(n,{})
-    guess=past.get(r) or int(past.get(str(int(r)-1),0)*1.45)
-    if not opp or opp<100 or (guess and not .58*guess<=opp<=1.85*guess):opp=guess
-    if not opp:raise SystemExit('目标未知')
-    if me is None:me=st.get('pred',0)
-    if me>=opp and raw and raw>me:opp=raw  # history is from another character/difficulty: trust the screen
+    box=(1803,137,1900,177)
+    opp=num(box)
+    # A boss can exceed the previous target by several times. Never synthesize a score.
+    if st.get('verified_round') != rnd or opp != st.get('verified_target'):
+        confirm=game.read_num(box,grab=True)
+        if not opp or opp<100 or confirm!=opp:raise SystemExit('目标分未确认')
+        st.update(verified_round=rnd,verified_target=opp)
+        log('目标已核对',rnd,opp)
+    if me is None or me!=st.get('pred',0):
+        check_me=game.read_num((1576,137,1656,177),grab=True)
+        if me is None or check_me!=me:raise SystemExit('我方分数未确认')
     if me>=opp:
         st['won_wait']=st.get('won_wait',0)+1  # win screen still animating in: wait, but never silently forever
         if st['won_wait']>10:raise SystemExit('分数异常（我方>=对方但没出胜利画面）')
@@ -62,7 +73,9 @@ def hand(st,ls):
     log(rnd,me,'/',opp,'出弃',st['plays'],st['disc'],' '.join(cards),best['牌型'],best['分数'],action,idx)
     check()
     if [c['card'] for c in game.hand(False)[1]]!=cards:raise SystemExit('手牌变化')
+    st['selecting']=True;save(st)
     game.select(idx)
+    st.pop('selecting')
     if action=='play':
         click(*game.PLAY_BTN,.2)
         for k in st['knowers']:
@@ -84,13 +97,14 @@ def shop(st,ls):
         money=game.money()
         count=re.search('知情者([0-9])/([0-9])',t)
         if count and int(count[1])==len(st['knowers'])+1 and st.get('pending'):  # bought, but the script was stopped before recording it
-            st['knowers'].append(st['pending']);log('补记知情者',st['pending']['name'])
+            st['knowers'].append(st['pending']);log('补记知情者',st['pending']['name']);st['pending']=None
         while count and int(count[1])>len(st['knowers']):  # unknown extra knower: keep a placeholder so play goes on
             st['knowers'].append(dict(id='named',name='未知知情者'));log('补记未知知情者')
         if count and int(count[1])<len(st['knowers']):st['knowers']=st['knowers'][:int(count[1])];log('知情者按屏幕修正',count[1])
         if count and int(count[1])!=len(st['knowers']):
             log('知情者数量不符',t);return False
         if count:st['slots']=int(count[2])
+        save(st)
         rows=market.offers(st,ls)
         log('商店',money,[l['t'] for l in ls if min(abs(l['cy']-309),abs(l['cy']-531))<10],[(r[0],r[1]) for r in rows])
         if money is None:time.sleep(.8);money=game.money()  # label sometimes unreadable right after a purchase
@@ -98,6 +112,9 @@ def shop(st,ls):
         if not money or money>150:log('停止，钱读不到',money);return False
         for w,n,x,y,rec in rows:
             cost=auto.price((x,y))
+            if cost==99:
+                log('价格未识别，跳过',n)
+                continue
             if cost>money or not 1<=cost<=18 or (money-cost<5 and w<10):continue
             if rec and not count:continue
             verify=look.look()[0]
@@ -129,11 +146,11 @@ def run():
     st=advise.load_state();idle=time.monotonic()
     while time.monotonic()-idle<24:
         check();ls=look.look()[0];t=text(ls)
-        if '补充' in t or '行程不足' in t:
+        if '购买铁币' in t or '补充' in t or '行程不足' in t:
             b=next((l for l in ls if l['t'].strip()=='取消'),None)
             if b:click(b['cx'],b['cy'])
             return log('停止，补充提示')
-        if '领取奖励' in t or '重新挑战' in t or '红藤尽头' in t or '结算' in t:
+        if '竞秘失败' in t or '领取奖励' in t or '重新挑战' in t or '红藤尽头' in t or '结算' in t:
             return log('停止，结算',t[:250])
         if '桌边服务' in t and '下一回合' in t:
             if not shop(st,ls):return

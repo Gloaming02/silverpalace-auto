@@ -159,6 +159,12 @@ def price(btn):
     im = im.point(lambda v: 0 if v > 150 else 255).resize((200, 144))
     cv = Image.new('L', (520, 180), 255); cv.paste(im, (300, 18))
     ImageDraw.Draw(cv).text((20, 60), 'Gold', fill=0, font=ImageFont.truetype('arial.ttf', 56)); cv.save(p)
+    # Avoid the button frame and currency icon. Keep enough width for two digits.
+    tight = cv.crop((375,45,489,136))
+    tight.save(p)
+    digits = ''.join(l['t'].strip() for l in look.ocr(p, 'en-US'))
+    if re.fullmatch(r'[1-9]|1[0-8]',digits):return int(digits)
+    cv.save(p)
     d = re.sub(r'\D', '', ' '.join(l['t'] for l in look.ocr(p, 'en-US')))
     return int(d) if d else 99
 

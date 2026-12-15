@@ -3,336 +3,835 @@
 竞秘 · 红藤秘弈 : runs campaign.py (auto progression through difficulties and characters)
 咖啡工坊         : runs coffee/coffee.py elevated (日常营业 all stages, or 峰值营业 single run)
 """
+
 import ctypes, json, os, re, socket, subprocess, sys, threading, time, tkinter as tk
 from ctypes import wintypes
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-PY = Path(sys.executable).with_name('python.exe')
-FROZEN = getattr(sys, 'frozen', False)  # running as SilverPalace.exe: one exe runs every part (see bottom)
-CARD_LOG, COFFEE_DIR = ROOT / 'auto.log', (ROOT if FROZEN else ROOT / 'coffee')
+sys.path.insert(0, str(ROOT))
+PY = Path(sys.executable).with_name("python.exe")
+FROZEN = getattr(
+    sys, "frozen", False
+)  # running as SilverPalace.exe: one exe runs every part (see bottom)
+CARD_LOG, COFFEE_DIR = ROOT / "auto.log", (ROOT if FROZEN else ROOT / "coffee")
+
 
 def sub(mode):
     """Command line that runs one part: the exe with a mode word, or the plain script in development."""
-    if FROZEN: return [sys.executable, mode]
-    return [str(PY), '-I', '-X', 'utf8', str({'card': ROOT / 'campaign.py', 'clicker': ROOT / 'clicker.py'}[mode])]
-COFFEE_LOG = COFFEE_DIR / 'coffee.log'
+    if FROZEN:
+        return [sys.executable, mode]
+    return [
+        str(PY),
+        "-I",
+        "-X",
+        "utf8",
+        str({"card": ROOT / "campaign.py", "clicker": ROOT / "clicker.py"}[mode]),
+    ]
+
+
+COFFEE_LOG = COFFEE_DIR / "coffee.log"
 ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
 # own taskbar identity, so Windows shows our icon instead of grouping the window under Python's
-ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('SilverPalace.AutoHelper')  # real pixels: sit beside the game, not on it
+ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(
+    "SilverPalace.AutoHelper"
+)  # real pixels: sit beside the game, not on it
 
-# ---------- palette ----------
-BG, PANEL, CARD, LINE = '#14161c', '#1c1f27', '#242833', '#2f3442'
-TEXT, MUTED, ACCENT = '#e8e6e3', '#8b90a0', '#c9a45c'          # gold accent, matches the game's UI
-GREEN, RED, BLUE, AMBER = '#5fbf7f', '#e06c6c', '#6ea8e0', '#e0b85f'
-FONT, MONO = 'Microsoft YaHei UI', 'Consolas'
+from PIL import ImageTk
+from artwork import banner
+import tempfile
+
+BG = "#10171b"
+PANEL = "#182328"
+CARD = "#223136"
+LINE = "#2b3b40"
+TEXT = "#f4f1e9"
+MUTED = "#a1b1b4"
+GOLD = "#e7c78c"
+GREEN = "#76ddbe"
+RED = "#ff9587"
+FONT = "Microsoft YaHei UI"
 
 
-# ---------- helpers ----------
-def clicker_up():
-    try: socket.create_connection(('127.0.0.1', 47321), timeout=0.5).close(); return True
-    except OSError: return False
+def font(size, bold=False, family=FONT):
+    return (family, -size, "bold" if bold else "normal")
 
-def game_found():
+
+def label(parent, txt, size=14, color=TEXT, bold=False, **kw):
+    return tk.Label(
+        parent, text=txt, font=font(size, bold), fg=color, bg=parent["bg"], bd=0, **kw
+    )
+
+
+def game_status():
     u = ctypes.windll.user32
-    return bool(u.FindWindowW(None, 'SilverPalace  ') or u.FindWindowW(None, 'SilverPalace'))
+    h = u.FindWindowW(None, "SilverPalace  ") or u.FindWindowW(None, "SilverPalace")
+    if not h:
+        return False, "未检测到游戏"
+    if u.IsIconic(h):
+        return False, "请还原游戏窗口"
+    r = wintypes.RECT()
+    u.GetClientRect(h, ctypes.byref(r))
+    return (r.right, r.bottom) == (1920, 1080), f"{r.right} × {r.bottom}"
 
-def find_card_proc():
-    """campaign.py may have been started by the old panel: find it so we can show / stop it."""
-    try:
-        out = subprocess.run(['powershell', '-NoProfile', '-Command',
-                              "Get-CimInstance Win32_Process | "
-                              "Where-Object { $_.CommandLine -match 'campaign\\.py|\\s+card\\s*$' } | % ProcessId"],
-                             capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW, timeout=8)
-        return [int(x) for x in out.stdout.split()]
-    except Exception:
-        return []
 
-def tail(path, n):
+def clicker_up():
     try:
-        with open(path, 'rb') as f:
-            f.seek(0, 2); size = f.tell(); f.seek(max(0, size - 40000))
-            return f.read().decode('utf-8', 'replace').splitlines()[-n:]
+        with socket.create_connection(("127.0.0.1", 47321), timeout=0.18) as s:
+            s.sendall(b'{"op":"ping"}')
+            return bool(json.loads(s.recv(4096)).get("ok"))
+    except (ValueError, OSError):
+        return False
+
+
+def tail(path, n=400):
+    try:
+        with path.open("rb") as f:
+            f.seek(max(0, path.stat().st_size - 100000))
+            return f.read().decode("utf8", "replace").splitlines()[-n:]
     except OSError:
         return []
 
 
-# ---------- widgets ----------
-class Btn(tk.Label):
-    """Flat rounded-feel button with hover; tk.Button can't be themed this cleanly on Windows."""
-    def __init__(self, parent, text, cmd, kind='normal', **kw):
-        colors = {'primary': (ACCENT, '#14161c', '#d8b673'), 'danger': ('#3a2326', RED, '#4a2a2e'),
-                  'normal': (CARD, TEXT, LINE)}[kind]
-        self.bg, self.fg, self.hover = colors; self.cmd = cmd; self.enabled = True
-        super().__init__(parent, text=text, bg=self.bg, fg=self.fg, font=(FONT, 11, 'bold'), padx=16, pady=9,
-                         cursor='hand2', **kw)
-        self.bind('<Enter>', lambda e: self.enabled and self.config(bg=self.hover))
-        self.bind('<Leave>', lambda e: self.config(bg=self.bg if self.enabled else PANEL))
-        self.bind('<Button-1>', lambda e: self.enabled and self.cmd())
-
-    def set(self, enabled):
-        self.enabled = enabled
-        self.config(bg=self.bg if enabled else PANEL, fg=self.fg if enabled else '#555a66',
-                    cursor='hand2' if enabled else 'arrow')
+def pid_alive(pid):
+    k = ctypes.windll.kernel32
+    if pid <= 0:
+        return False
+    k.OpenProcess.restype = wintypes.HANDLE
+    h = k.OpenProcess(0x100000, False, pid)
+    if not h:
+        return k.GetLastError() == 5
+    try:
+        return k.WaitForSingleObject(wintypes.HANDLE(h), 0) == 258
+    finally:
+        k.CloseHandle(wintypes.HANDLE(h))
 
 
-class Pill(tk.Label):
-    def __init__(self, parent):
-        super().__init__(parent, font=(FONT, 9), padx=10, pady=3, bg=CARD)
-
-    def show(self, ok, yes, no):
-        self.config(text=('●  ' + yes) if ok else ('●  ' + no), fg=GREEN if ok else RED)
-
-
-class Stat(tk.Frame):
-    def __init__(self, parent, label):
-        super().__init__(parent, bg=CARD, padx=14, pady=10)
-        self.v = tk.Label(self, text='–', bg=CARD, fg=TEXT, font=(FONT, 17, 'bold'), anchor='w')
-        self.v.pack(fill='x')
-        tk.Label(self, text=label, bg=CARD, fg=MUTED, font=(FONT, 9), anchor='w').pack(fill='x')
-
-    def set(self, v, color=TEXT): self.v.config(text=v, fg=color)
+def coffee_running():
+    try:
+        return pid_alive(int((COFFEE_DIR / "running.flag").read_text()))
+    except (OSError, ValueError):
+        return False
 
 
-class LogView(tk.Text):
-    RULES = [(r'胜利|通关|满星|已领取|领取', GREEN), (r'STOP|出错|异常|停止|卡住|失败', RED),
-             (r'买入|补记', ACCENT), (r'商店', BLUE), (r'等一下|重试|重新', AMBER)]
+class Button(tk.Canvas):
+    def __init__(self, parent, title, cmd, primary=False, w=100, height=42):
+        super().__init__(
+            parent,
+            bg=parent["bg"],
+            height=height,
+            width=w,
+            bd=0,
+            highlightthickness=0,
+            takefocus=1,
+        )
+        self.cmd = cmd
+        self.primary = primary
+        self.title = title
+        self.enabled = True
+        self.hover = False
+        self.bind("<Configure>", self.paint)
+        self.bind("<Enter>", lambda e: self.over(True))
+        self.bind("<Leave>", lambda e: self.over(False))
+        self.bind("<ButtonRelease-1>", lambda e: self.enabled and self.hover and cmd())
+        for k in ("<Return>", "<space>"):
+            self.bind(k, lambda e: self.enabled and cmd())
+        self.bind("<FocusIn>", self.paint)
+        self.bind("<FocusOut>", self.paint)
 
-    def __init__(self, parent):
-        super().__init__(parent, bg='#101217', fg='#c8cad0', font=(MONO, 9), relief='flat', wrap='none',
-                         padx=10, pady=8, highlightthickness=0, insertbackground=TEXT, state='disabled')
-        for i, (_, c) in enumerate(self.RULES): self.tag_config(f't{i}', foreground=c)
-        self.tag_config('time', foreground='#5c6170'); self.last = None
+    def over(self, v):
+        self.hover = v
+        self.paint()
 
-    def show(self, lines):
-        if lines == self.last: return
-        self.last = lines; self.config(state='normal'); self.delete('1.0', 'end')
-        for ln in lines:
-            ln = ln[:140]
-            m = re.match(r'(\d\d:\d\d:\d\d )(.*)', ln)
-            t, body = (m[1], m[2]) if m else ('', ln)
-            tag = next((f't{i}' for i, (p, _) in enumerate(self.RULES) if re.search(p, body)), None)
-            self.insert('end', t, 'time'); self.insert('end', body + '\n', tag)
-        self.config(state='disabled'); self.see('end')
+    def set(self, state, title=None):
+        if self.enabled == state and title in (None, self.title):
+            return
+        self.enabled = state
+        self.title = title or self.title
+        self.paint()
 
-
-# ---------- pages ----------
-class CardPage(tk.Frame):
-    def __init__(self, parent, app):
-        super().__init__(parent, bg=BG); self.app = app; self.proc = None; self.ext = []
-        top = tk.Frame(self, bg=BG); top.pack(fill='x', pady=(0, 12))
-        self.state = tk.Label(top, text='', bg=BG, fg=MUTED, font=(FONT, 12, 'bold')); self.state.pack(side='left')
-        bar = tk.Frame(self, bg=BG); bar.pack(fill='x', pady=(0, 14))
-        self.b_start = Btn(bar, '▶  开始 / 继续', self.start, 'primary'); self.b_start.pack(side='left')
-        self.b_stop = Btn(bar, '⏸  暂停', self.stop, 'danger'); self.b_stop.pack(side='left', padx=8)
-        Btn(bar, '↻  重启', self.restart).pack(side='left')
-        Btn(bar, '📄 日志', lambda: os.startfile(CARD_LOG)).pack(side='right')
-        grid = tk.Frame(self, bg=BG); grid.pack(fill='x', pady=(0, 14))
-        self.s_round, self.s_diff, self.s_win, self.s_loss = (Stat(grid, n) for n in ('当前回合', '今日通关难度', '今日胜利回合', '今日失败'))
-        for i, s in enumerate((self.s_round, self.s_diff, self.s_win, self.s_loss)):
-            s.grid(row=0, column=i, sticky='nsew', padx=(0 if i == 0 else 8, 0)); grid.columnconfigure(i, weight=1)
-        tk.Label(self, text='运行时不要动鼠标；游戏可以被别的窗口挡住，但不能最小化。F8 随时停止。',
-                 bg=BG, fg=MUTED, font=(FONT, 9), anchor='w').pack(fill='x', pady=(0, 6))
-        self.log = LogView(self); self.log.pack(fill='both', expand=True)
-
-    def running(self):
-        return (self.proc is not None and self.proc.poll() is None) or bool(self.ext)
-
-    def start(self):
-        if self.running(): return
-        if not clicker_up():
-            if not self.app.start_clicker(): return
-        self.proc = subprocess.Popen(sub('card'), cwd=str(ROOT),
-                                     creationflags=subprocess.CREATE_NO_WINDOW,
-                                     stdout=open(ROOT / 'pilot_run.txt', 'a', encoding='utf-8'), stderr=subprocess.STDOUT)
-
-    def stop(self):
-        if self.proc and self.proc.poll() is None: self.proc.kill(); self.proc.wait()
-        for pid in self.ext:
-            subprocess.run(['taskkill', '/PID', str(pid), '/F'], capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
-        self.proc = None; self.ext = []
-
-    def restart(self):
-        self.stop(); self.after(600, self.start)
-
-    def refresh(self):
-        run = self.running()
-        self.state.config(text='●  运行中' if run else '●  已暂停', fg=GREEN if run else MUTED)
-        self.b_start.set(not run); self.b_stop.set(run)
-        lines = tail(CARD_LOG, 400); self.log.show(lines[-60:])
-        today = [l for l in lines if l[:2].isdigit()]
-        rnd = next((m[1] for l in reversed(today) if (m := re.search(r' (\d+/\d+) ', l))), '–')
-        self.s_round.set(rnd); self.s_diff.set(str(sum('通关，点结算' in l for l in today)), ACCENT)
-        self.s_win.set(str(sum('胜利' in l for l in today)), GREEN)
-        losses = sum(('失败' in l and '次' in l) for l in today); self.s_loss.set(str(losses), RED if losses else TEXT)
+    def paint(self, *_):
+        w, h = self.winfo_width(), self.winfo_height()
+        if w < 10:
+            return
+        self.delete("all")
+        self.config(cursor="hand2" if self.enabled else "arrow")
+        hot = self.hover or self.focus_get() == self
+        bg = (
+            ("#f4d9a3" if hot else GOLD)
+            if self.primary
+            else ("#32484d" if hot else CARD)
+        )
+        fg = BG if self.primary else TEXT
+        if not self.enabled:
+            bg, fg = "#1c282d", "#7a8c90"
+        self.create_rectangle(10, 1, w - 10, h - 1, fill=bg, outline="")
+        for x in (0, w - 20):
+            for y in (1, h - 21):
+                self.create_oval(x, y, x + 20, y + 20, fill=bg, outline="")
+        self.create_rectangle(0, 11, w, h - 11, fill=bg, outline="")
+        self.create_text(
+            w / 2, h / 2, text=self.title, font=font(15, self.primary), fill=fg
+        )
 
 
-class CoffeePage(tk.Frame):
-    def __init__(self, parent, app):
-        super().__init__(parent, bg=BG); self.app = app
-        top = tk.Frame(self, bg=BG); top.pack(fill='x', pady=(0, 12))
-        self.state = tk.Label(top, text='', bg=BG, fg=MUTED, font=(FONT, 12, 'bold')); self.state.pack(side='left')
-        modes = tk.Frame(self, bg=BG); modes.pack(fill='x', pady=(0, 12)); self.mode = tk.StringVar(value='daily')
-        for val, txt, sub in (('daily', '日常营业', '自动打所有未通关关卡并领奖'), ('peak', '峰值营业 · 单局', '只跑一局，结算请自己核对费用')):
-            f = tk.Frame(modes, bg=CARD, padx=12, pady=8, cursor='hand2'); f.pack(side='left', padx=(0, 8), fill='x', expand=True)
-            rb = tk.Radiobutton(f, text=txt, value=val, variable=self.mode, bg=CARD, fg=TEXT, selectcolor=PANEL,
-                                activebackground=CARD, activeforeground=TEXT, font=(FONT, 11, 'bold'), anchor='w')
-            rb.pack(fill='x'); tk.Label(f, text=sub, bg=CARD, fg=MUTED, font=(FONT, 9), anchor='w').pack(fill='x')
-            f.bind('<Button-1>', lambda e, v=val: self.mode.set(v))
-        bar = tk.Frame(self, bg=BG); bar.pack(fill='x', pady=(0, 14))
-        self.b_start = Btn(bar, '▶  开始', self.start, 'primary'); self.b_start.pack(side='left')
-        self.b_stop = Btn(bar, '■  停止', self.stop, 'danger'); self.b_stop.pack(side='left', padx=8)
-        Btn(bar, '📄 日志', lambda: os.startfile(COFFEE_LOG) if COFFEE_LOG.exists() else None).pack(side='right')
-        tk.Label(self, text='先在游戏里打开咖啡工坊对应页面再点开始。会弹一次管理员确认（UAC）。\n'
-                            '运行时游戏必须在最前面、不要动鼠标；切出游戏或按 F8 会停。',
-                 bg=BG, fg=MUTED, font=(FONT, 9), anchor='w', justify='left').pack(fill='x', pady=(0, 6))
-        self.log = LogView(self); self.log.pack(fill='both', expand=True)
+class Hero(tk.Canvas):
+    def __init__(self, p):
+        super().__init__(p, bg=BG, height=152, highlightthickness=0, bd=0)
+        self.key = None
+        self.info = None
+        self.bind("<Configure>", self.draw)
 
-    def running(self): return (COFFEE_DIR / 'running.flag').exists()
+    def draw(self, *_):
+        w, h = self.winfo_width(), self.winfo_height()
+        if w < 50 or not self.info:
+            return
+        coffee, running, caption, mode = self.info
+        key = (w, h, coffee)
+        if key != self.key:
+            self.photo = ImageTk.PhotoImage(banner(w, h, coffee))
+            self.key = key
+        self.delete("all")
+        self.create_image(0, 0, image=self.photo, anchor="nw")
+        self.create_text(
+            22,
+            27,
+            text="C O F F E E    /    0 2" if coffee else "C A R D S    /    0 1",
+            anchor="w",
+            fill=GOLD,
+            font=font(12, True, "Georgia"),
+        )
+        self.create_text(
+            20,
+            65,
+            text="咖啡工坊" if coffee else "红藤秘弈",
+            anchor="w",
+            fill=TEXT,
+            font=font(30, True),
+        )
+        self.create_text(
+            22, 98, text=caption, anchor="w", fill="#e3ded0", font=font(14)
+        )
+        c = GREEN if running else GOLD
+        self.create_oval(23, 123, 31, 131, fill=c, outline="")
+        self.create_text(
+            40,
+            127,
+            text="正在运行" if running else "待启动",
+            anchor="w",
+            fill=c,
+            font=font(13, True),
+        )
+        self.create_text(113, 127, text=mode, anchor="w", fill="#cfdbd5", font=font(13))
 
-    def start(self):
-        if self.running(): return
-        (COFFEE_DIR / 'stop.flag').unlink(missing_ok=True)
-        if self.app.card.running():
-            self.app.toast('竞秘脚本正在运行，先暂停它再开咖啡'); return
-        peak = ' peak' if self.mode.get() == 'peak' else ''
-        exe, args = (sys.executable, 'coffee' + peak) if FROZEN else (str(PY.with_name('pythonw.exe')), f'-B "{COFFEE_DIR / "coffee.py"}"' + peak)
-        # the game runs elevated, so keyboard/mouse input must come from an elevated process
-        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(COFFEE_DIR), 1)  # 1, not minimized: see clicker.main
-
-    def stop(self):
-        (COFFEE_DIR / 'stop.flag').write_text('stop')
-
-    def refresh(self):
-        run = self.running()
-        self.state.config(text='●  运行中' if run else '●  未运行', fg=GREEN if run else MUTED)
-        self.b_start.set(not run); self.b_stop.set(run)
-        self.log.show(tail(COFFEE_LOG, 60))
+    def refresh(self, *info):
+        if info != self.info:
+            self.info = info
+            self.draw()
 
 
-# ---------- app ----------
+def pretty(line):
+    stamp = line[:8] if re.match(r"\d\d:\d\d:\d\d ", line) else ""
+    body = line[9:] if stamp else line
+    m = re.match(
+        r"(\d+/\d+) (\d+) / (\d+) 出弃 (\d+) (\d+) .*? (\S+) (\d+) (play|discard) (\[.*?\])",
+        body,
+    )
+    if m:
+        action = "出牌" if m[8] == "play" else "弃牌"
+        return (
+            stamp,
+            action,
+            f"{m[1]}  ·  {m[6]}  预计 {int(m[7]):,} 分    牌位 {m[9]}",
+            GOLD,
+        )
+    if body.startswith("商店 "):
+        return stamp, "商店", "剩余线索  " + body.split()[1], "#8fbfe2"
+    if body.startswith("买入 "):
+        s = body.split()
+        if len(s) > 3:
+            return stamp, "买入", f"{s[1]}  ·  花费 {s[2]}   剩余 {s[3]}", GOLD
+    for pat, name, c in [
+        ("STOP|异常|失败|出错|停止", "提示", RED),
+        ("^胜利|通关|已领取|满星", "完成", GREEN),
+        ("选择|下一步|火候|打发", "制作", GOLD),
+    ]:
+        if re.search(pat, body):
+            return stamp, name, body[:130], c
+    return stamp, "记录", body[:130], MUTED
+
+
 class App(tk.Tk):
+    WIN_FILE = ROOT / "window.txt"
+
     def __init__(self):
         super().__init__()
-        ico = next((p for p in (ROOT / 'icon.ico', ROOT / 'icon_public.ico') if p.exists()), None)  # personal icon.ico wins, kept local
-        if ico: self.iconbitmap(default=str(ico))
-        self.title('SilverPalace 自动助手'); self.configure(bg=BG); self.geometry(self.place()); self.minsize(460, 420)
-        try: ctypes.windll.dwmapi.DwmSetWindowAttribute(ctypes.windll.user32.GetParent(self.winfo_id()), 20,
-                                                         ctypes.byref(ctypes.c_int(1)), 4)  # dark title bar
-        except Exception: pass
-        head = tk.Frame(self, bg=PANEL, padx=20, pady=14); head.pack(fill='x')
-        tk.Label(head, text='SilverPalace', bg=PANEL, fg=ACCENT, font=('Georgia', 18, 'bold italic')).pack(side='left')
-        tk.Label(head, text='  自动助手', bg=PANEL, fg=TEXT, font=(FONT, 13)).pack(side='left', pady=(4, 0))
-        pills = tk.Frame(head, bg=PANEL); pills.pack(side='right')
-        self.p_game, self.p_click = Pill(pills), Pill(pills)
-        self.p_game.pack(side='top', anchor='e', pady=(0, 4)); self.p_click.pack(side='top', anchor='e')
-        self.p_click.bind('<Button-1>', lambda e: clicker_up() or self.start_clicker()); self.p_click.config(cursor='hand2')
+        self.title("SilverPalace 自动助手")
+        self.configure(bg=BG)
+        self.proc = None
+        self.page = "card"
+        self.busy = False
+        self.pending = 0
+        self.restart_timer = None
+        self.first = True
+        self.mode = tk.StringVar(value="daily")
+        self.rewards = tk.BooleanVar(value=True)
+        self.log_key = None
+        self.demo = "--preview" in sys.argv
+        self.valid = False
+        self.link = False
+        self.last_watch = 0
+        self.minsize(504, 640)
+        self.geometry(self.place())
+        self.protocol("WM_DELETE_WINDOW", self.close)
+        ico = next(
+            (p for p in (ROOT / "icon.ico", ROOT / "icon_public.ico") if p.exists()),
+            None,
+        )
+        if ico:
+            self.iconbitmap(default=str(ico))
+        try:
+            ctypes.windll.dwmapi.DwmSetWindowAttribute(
+                ctypes.windll.user32.GetParent(self.winfo_id()),
+                20,
+                ctypes.byref(ctypes.c_int(1)),
+                4,
+            )
+        except Exception:
+            pass
 
-        tabs = tk.Frame(self, bg=PANEL, padx=20); tabs.pack(fill='x')
-        body = tk.Frame(self, bg=BG, padx=20, pady=18); body.pack(fill='both', expand=True)
-        self.card, self.coffee = CardPage(body, self), CoffeePage(body, self)
+        def row(parent=self, bg=BG, pad=0, top=0):
+            r = tk.Frame(parent, bg=bg)
+            r.pack(fill="x", padx=pad, pady=(top, 0))
+            return r
+
+        bar = row(pad=22, top=16)
+        mark = tk.Canvas(bar, width=32, height=36, bg=BG, highlightthickness=0)
+        mark.pack(side="left")
+        mark.create_polygon(
+            15, 1, 29, 18, 15, 35, 1, 18, fill="", outline=GOLD, width=1
+        )
+        mark.create_polygon(
+            15, 5, 18, 15, 26, 18, 18, 21, 15, 31, 12, 21, 4, 18, 12, 15, fill=GOLD
+        )
+        tk.Label(
+            bar, text="SilverPalace", bg=BG, fg=TEXT, font=font(23, True, "Georgia")
+        ).pack(side="left", padx=9)
+        self.diag = label(bar, "环境检查  ›", 14, GOLD, True, cursor="hand2")
+        self.diag.pack(side="right")
+        self.diag.bind("<Button-1>", self.inspect)
+        nav = row(pad=23, top=15)
         self.tabs = {}
-        for key, txt, page in (('card', '🃏  竞秘 · 红藤秘弈', self.card), ('coffee', '☕  咖啡工坊', self.coffee)):
-            t = tk.Label(tabs, text=txt, bg=PANEL, fg=MUTED, font=(FONT, 11, 'bold'), padx=4, pady=10, cursor='hand2')
-            t.pack(side='left', padx=(0, 22)); t.bind('<Button-1>', lambda e, k=key: self.show(k))
-            line = tk.Frame(tabs, bg=PANEL, height=3); line.place(in_=t, relx=0, rely=1, relwidth=1, y=-3)
-            self.tabs[key] = (t, line, page)
-        self.toast_lbl = tk.Label(self, text='', bg=AMBER, fg='#14161c', font=(FONT, 10, 'bold'), padx=12, pady=6)
-        self.show('card'); self.protocol('WM_DELETE_WINDOW', self.close)
-        threading.Thread(target=self.watch_ext, daemon=True).start(); self.tick()
-
-    WIN_FILE = ROOT / 'window.txt'  # last size/position the user left the window at
-
-    @staticmethod
-    def _work_area():  # usable desktop (screen minus taskbar), real pixels
-        r = wintypes.RECT(); ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0)
-        return r.left, r.top, r.right, r.bottom
+        for k, n in [("card", "竞秘"), ("coffee", "咖啡工坊")]:
+            f = tk.Frame(nav, bg=BG)
+            f.pack(side="left", padx=(0, 26))
+            t = label(f, n, 16, TEXT, True, cursor="hand2")
+            t.pack(pady=(0, 9))
+            b = tk.Frame(f, bg=GOLD, height=2)
+            b.pack(fill="x")
+            t.bind("<Button-1>", lambda e, key=k: self.show(key))
+            self.tabs[k] = (t, b)
+        self.status = label(nav, "", 13, MUTED)
+        self.status.pack(side="right", pady=(0, 8))
+        tk.Frame(self, height=1, bg=LINE).pack(fill="x")
+        main = tk.Frame(self, bg=BG)
+        main.pack(fill="both", expand=True, padx=22)
+        self.hero = Hero(main)
+        self.hero.pack(fill="x", pady=(16, 0))
+        self.settings = row(main, top=11)
+        self.controls = []
+        for val, name in [("daily", "日常营业"), ("peak", "峰值营业")]:
+            self.controls.append(
+                tk.Radiobutton(
+                    self.settings,
+                    text=name,
+                    variable=self.mode,
+                    value=val,
+                    command=self.refresh,
+                )
+            )
+        self.reward = tk.Checkbutton(
+            self.settings,
+            text="自动领奖（5 行程，不购买补充）",
+            variable=self.rewards,
+            command=self.refresh,
+        )
+        for c in [self.reward, *self.controls]:
+            c.config(
+                bg=BG,
+                selectcolor=CARD,
+                fg=TEXT,
+                activebackground=BG,
+                activeforeground=GOLD,
+                font=font(14),
+                highlightthickness=0,
+                bd=0,
+                cursor="hand2",
+            )
+        self.help = label(self.settings, "操作说明", 13, MUTED, cursor="hand2")
+        self.help.pack(side="right")
+        self.help.bind("<Button-1>", self.inspect)
+        actions = row(main, top=12)
+        self.start_btn = Button(actions, "开始竞秘", self.start, True)
+        self.start_btn.pack(side="left", fill="x", expand=True)
+        self.stop_btn = Button(actions, "停止   F8", self.stop, w=115)
+        self.stop_btn.pack(side="left", padx=(10, 0))
+        self.reload = Button(actions, "重启", self.restart, w=78)
+        self.reload.pack(side="left", padx=(10, 0))
+        self.stats = row(main, PANEL, top=16)
+        self.boxes = []
+        for i in range(4):
+            self.stats.columnconfigure(i, weight=1, uniform="equal")
+            f = tk.Frame(self.stats, bg=PANEL)
+            f.grid(row=0, column=i, sticky="ew", pady=13)
+            title = label(f, "", 13, MUTED)
+            title.pack()
+            num = label(f, "", 21, GOLD if i == 0 else TEXT, True)
+            num.pack(pady=(4, 0))
+            self.boxes.append((title, num))
+        logrow = row(main, top=17)
+        label(logrow, "运行记录", 16, TEXT, True).pack(side="left")
+        for name, cmd in [("打开日志", self.open_log), ("复制", self.copy_log)]:
+            b = label(logrow, name, 13, GOLD, cursor="hand2")
+            b.pack(side="right", padx=(15, 0))
+            b.bind("<Button-1>", cmd)
+        footer = tk.Frame(self, bg=PANEL)
+        footer.pack(side="bottom", fill="x")
+        self.foot = label(footer, "", 13, MUTED)
+        self.foot.pack(side="left", padx=22, pady=10)
+        self.hint = label(footer, "F8  停止", 13, GOLD, True)
+        self.hint.pack(side="right", padx=22)
+        self.log = tk.Text(
+            main,
+            bg=BG,
+            fg=TEXT,
+            font=font(14),
+            relief="flat",
+            bd=0,
+            highlightthickness=0,
+            state="disabled",
+            wrap="word",
+            spacing1=7,
+            spacing3=6,
+            width=1,
+            height=1,
+        )
+        self.log.pack(fill="both", expand=True, pady=(9, 12))
+        self.log.tag_configure(
+            "time", foreground=MUTED, font=font(13, False, "Consolas")
+        )
+        for c in (RED, GREEN, GOLD, MUTED, "#8fbfe2"):
+            self.log.tag_configure(c, foreground=c)
+        self.toast_label = label(self, "", 14, BG, True)
+        self.toast_label.config(bg=GOLD, padx=14, pady=10)
+        self.show("card")
+        self.tick()
+        if self.demo:
+            self.title("SilverPalace 自动助手 · 只读预览")
 
     def place(self):
-        """Fit any screen: reuse the last spot if it is still on screen, else sit right of the game when there is
-        room, else at the right edge of the screen; never taller or wider than the usable desktop."""
-        L, T, R, B = self._work_area()
-        k = self.winfo_fpixels('1i') / 96  # display scaling (125 % -> 1.25); fonts already scale, the box needn't
+        r = wintypes.RECT()
+        ctypes.windll.user32.SystemParametersInfoW(48, 0, ctypes.byref(r), 0)
         try:
-            w, h, x, y = map(int, re.match(r'(\d+)x(\d+)\+(-?\d+)\+(-?\d+)', self.WIN_FILE.read_text()).groups())
-            if x >= L - 8 and y >= T - 8 and x + w <= R + 8 and y + h <= B + 8:
-                return f'{w}x{h}+{x}+{y}'
-        except Exception: pass
-        w = min(580, R - L - 16)
-        h = min(900, B - T - int(50 * k))  # leave room for the title bar
-        x = R - w - 16
-        g = ctypes.windll.user32.FindWindowW(None, 'SilverPalace'); gr = wintypes.RECT()
-        if g and ctypes.windll.user32.GetWindowRect(g, ctypes.byref(gr)) and gr.right + 8 + w <= R:
-            x = gr.right + 8
-        return f'{w}x{h}+{max(L, x)}+{T + 8}'
+            w, h, x, y = map(
+                int,
+                re.fullmatch(
+                    r"(\d+)x(\d+)\+(\d+)\+(\d+)", self.WIN_FILE.read_text()
+                ).groups(),
+            )
+            if w >= 504 and h >= 640 and x + w <= r.right and y + h <= r.bottom:
+                return f"{w}x{h}+{x}+{y}"
+        except Exception:
+            pass
+        w = min(580, r.right - 25)
+        h = min(810, r.bottom - 65)
+        return f"{w}x{h}+{r.right-w-18}+24"
 
     def close(self):
-        try:
-            if self.state() == 'normal': self.WIN_FILE.write_text(self.geometry())
-        except Exception: pass
+        if self.state() == "normal" and not self.demo:
+            try:
+                self.WIN_FILE.write_text(self.geometry())
+            except OSError:
+                pass
         self.destroy()
 
+    def cancel_restart(self):
+        if self.restart_timer is not None:
+            self.after_cancel(self.restart_timer)
+            self.restart_timer = None
+
     def show(self, key):
-        for k, (t, line, page) in self.tabs.items():
-            on = k == key; t.config(fg=TEXT if on else MUTED); line.config(bg=ACCENT if on else PANEL)
-            page.pack(fill='both', expand=True) if on else page.pack_forget()
+        if key != self.page:
+            self.cancel_restart()
+        self.page = key
+        self.log_key = None
+        for k, (lbl, line) in self.tabs.items():
+            lbl.config(fg=GOLD if key == k else MUTED)
+            line.config(bg=GOLD if key == k else BG)
+        for c in (self.reward, *self.controls):
+            c.pack_forget()
+        for c in ([self.reward] if key == "card" else self.controls):
+            c.pack(side="left", padx=(0, 13))
+        self.refresh()
 
     def toast(self, msg):
-        self.toast_lbl.config(text=msg); self.toast_lbl.place(relx=0.5, rely=0.97, anchor='s')
-        self.after(3500, self.toast_lbl.place_forget)
+        self.toast_label.config(text=msg)
+        self.toast_label.place(relx=0.5, rely=0.91, anchor="s")
+        self.after(3500, self.toast_label.place_forget)
 
-    def start_clicker(self):
-        exe, args = (sys.executable, 'clicker') if FROZEN else (str(PY.with_name('pythonw.exe')), f'-I "{ROOT / "clicker.py"}"')
-        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(ROOT), 1)  # admin for the elevated game; 1 = never minimize it
-        self.toast('正在启动点击助手，UAC 请点「是」')
-        for _ in range(40):
-            self.update(); time.sleep(0.5)
-            if clicker_up(): return True
-        self.toast('点击助手没启动起来'); return False
+    def inspect(self, event=None):
+        from tkinter import messagebox
 
-    def watch_ext(self):
-        while True:  # a campaign.py started elsewhere (old panel, a restart) still shows as running here
-            own = self.card.proc.pid if self.card.proc and self.card.proc.poll() is None else None
-            self.card.ext = [p for p in find_card_proc() if p != own]; time.sleep(4)
+        ok, desc = game_status()
+        info = (
+            "游戏窗口    " + desc + ("   ✓" if ok else "   ·  需要 1920 × 1080 客户区")
+        )
+        info += "\n点击助手    " + (
+            "已连接" if self.link else "开始竞秘时请求管理员权限"
+        )
+        info += "\n运行目录    " + ("可写" if self.valid else "请解压到可写目录")
+        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，每次需 5 行程，不购买补充。日常营业会消耗空闲行程领取奖励。"
+        messagebox.showinfo("环境检查与操作说明", info, parent=self)
+
+    def lines(self):
+        return tail(CARD_LOG if self.page == "card" else COFFEE_LOG)
+
+    def open_log(self, event):
+        path = CARD_LOG if self.page == "card" else COFFEE_LOG
+        if path.is_file():
+            os.startfile(path)
+        else:
+            self.toast("首次运行后生成日志")
+
+    def copy_log(self, event):
+        lines = self.lines()
+        if not lines:
+            return self.toast("暂无可复制的记录")
+        self.clipboard_clear()
+        self.clipboard_append("\n".join(lines[-60:]))
+        self.toast("已复制最近的记录")
+
+    def card_active(self):
+        if self.proc and self.proc.poll() is None:
+            return True
+        try:
+            return pid_alive(int((ROOT / "campaign.pid").read_text()))
+        except (OSError, ValueError):
+            return False
+
+    def start(self):
+        self.cancel_restart()
+        if self.demo:
+            return self.toast("预览模式不会操作游戏")
+        if (
+            self.busy
+            or self.card_active()
+            or coffee_running()
+            or self.pending > time.monotonic()
+        ):
+            return self.toast("请先停止正在运行的任务")
+        if not game_status()[0] or not self.valid:
+            return self.inspect()
+        self.busy = True
+        self.refresh()
+        try:
+            if self.page == "card":
+                if not clicker_up():
+                    exe, args = (
+                        (sys.executable, "clicker")
+                        if FROZEN
+                        else (
+                            str(PY.with_name("pythonw.exe")),
+                            f'-I "{ROOT / "clicker.py"}"',
+                        )
+                    )
+                    if (
+                        ctypes.windll.shell32.ShellExecuteW(
+                            None, "runas", exe, args, str(ROOT), 1
+                        )
+                        <= 32
+                    ):
+                        raise OSError("管理员授权已取消")
+                    self.until = time.monotonic() + 18
+                    self.after(350, self.wait_helper)
+                    return
+                self.launch_card()
+            else:
+                (COFFEE_DIR / "stop.flag").unlink(missing_ok=True)
+                suffix = " peak" if self.mode.get() == "peak" else ""
+                exe, args = (
+                    (sys.executable, "coffee" + suffix)
+                    if FROZEN
+                    else (
+                        str(PY.with_name("pythonw.exe")),
+                        f'-B "{COFFEE_DIR / "coffee.py"}"' + suffix,
+                    )
+                )
+                if (
+                    ctypes.windll.shell32.ShellExecuteW(
+                        None, "runas", exe, args, str(COFFEE_DIR), 1
+                    )
+                    <= 32
+                ):
+                    raise OSError("管理员授权已取消")
+                self.pending = time.monotonic() + 6
+        except OSError as e:
+            self.toast(str(e)[:42])
+        self.busy = False
+        self.refresh()
+
+    def wait_helper(self):
+        if not self.busy:
+            return
+        if clicker_up():
+            try:
+                self.launch_card()
+            except OSError as e:
+                self.toast(str(e)[:42])
+        elif time.monotonic() < self.until:
+            self.after(450, self.wait_helper)
+            return
+        else:
+            self.toast("点击助手连接超时")
+        self.busy = False
+        self.refresh()
+
+    def launch_card(self):
+        if not game_status()[0] or self.card_active() or coffee_running():
+            return
+        args = sub("card") + (["--rewards"] if self.rewards.get() else [])
+        with open(ROOT / "pilot_run.txt", "a", encoding="utf8") as out:
+            self.proc = subprocess.Popen(
+                args,
+                cwd=str(ROOT),
+                creationflags=subprocess.CREATE_NO_WINDOW,
+                stdout=out,
+                stderr=subprocess.STDOUT,
+            )
+
+    def stop(self):
+        self.cancel_restart()
+        if self.demo:
+            return
+        if self.busy:
+            self.busy = False
+            self.refresh()
+            return self.toast("已取消启动")
+        if self.page == "coffee":
+            (COFFEE_DIR / "stop.flag").write_text("stop")
+            self.pending = 0
+        else:
+            (ROOT / "card.stop").touch()
+        self.toast("已请求停止")
+        self.refresh()
+
+    def restart(self):
+        self.stop()
+
+        deadline = time.monotonic() + 15
+        def wait_stop():
+            self.restart_timer = None
+            if self.page != "card" or time.monotonic() > deadline:
+                return self.toast("重启已取消")
+            if not self.card_active():
+                self.start()
+            else:
+                self.restart_timer = self.after(400, wait_stop)
+
+        self.restart_timer = self.after(600, wait_stop)
+
+    def refresh(self):
+        card = self.page == "card"
+        active = self.card_active()
+        coffee = coffee_running() or self.pending > time.monotonic()
+        running = active if card else coffee
+        ready, desc = game_status()
+        self.status.config(
+            text=desc + ("   ·   助手在线" if self.link else ""),
+            fg=GREEN if ready else GOLD,
+        )
+        mode = (
+            ("自动领奖" if self.rewards.get() else "跳过领奖")
+            if card
+            else ("日常营业" if self.mode.get() == "daily" else "峰值营业")
+        )
+        caption = (
+            "逐关挑战，通关后切换角色"
+            if card
+            else (
+                "完成未通关关卡并领取奖励"
+                if self.mode.get() == "daily"
+                else "完成一局，结算时手动核对费用"
+            )
+        )
+        self.hero.refresh(not card, running, caption, mode)
+        self.foot.config(
+            text=(
+                "只读预览  ·  不会操作游戏"
+                if self.demo
+                else (
+                    "运行时请勿移动鼠标或最小化游戏"
+                    if ready
+                    else "请打开中文版游戏，客户区设为 1920 × 1080"
+                )
+            )
+        )
+        for c in [self.reward, *self.controls]:
+            c.config(state="disabled" if running or self.busy else "normal")
+        self.start_btn.set(
+            not (active or coffee or self.busy),
+            (
+                "正在连接…"
+                if self.busy
+                else "运行中" if running else "开始竞秘" if card else "开始营业"
+            ),
+        )
+        self.stop_btn.set(running or self.busy or self.restart_timer is not None)
+        self.reload.set(card and running)
+        if not card:
+            self.reload.pack_forget()
+        elif not self.reload.winfo_manager():
+            self.reload.pack(side="left", padx=(10, 0))
+        lines = self.lines()
+        if self.log_key == lines:
+            return
+        self.log_key = lines
+        marker = "自动推关开始" if card else "开始，F8"
+        last = max((i for i, l in enumerate(lines) if marker in l), default=0)
+        events = lines[last:]
+        if card:
+            rnd = next(
+                (m[1] for l in reversed(events) if (m := re.search(r" (\d+/\d+) ", l))),
+                "—",
+            )
+            data = [
+                ("最近回合", rnd),
+                ("通关难度", sum("通关，点结算" in l for l in events)),
+                ("胜利回合", sum(" 胜利 " in l for l in events)),
+                ("挑战失败", sum(" 失败 " in l for l in events)),
+            ]
+        else:
+            data = [
+                (key, sum(value in l for l in events))
+                for key, value in [
+                    ("完成配料", "下一步 1"),
+                    ("控制火候", "控制火候"),
+                    ("打发操作", "牛奶打发"),
+                    ("领取奖励", "已领取"),
+                ]
+            ]
+        for (t, n), (title, value) in zip(self.boxes, data):
+            t.config(text=title)
+            n.config(text=str(value) if events else "—")
+        at_end = (
+            not self.log.winfo_ismapped() or self.log.yview()[1] > 0.98 or not lines
+        )
+        self.log.config(state="normal")
+        self.log.delete("1.0", "end")
+        if not lines:
+            self.log.insert("end", "\n   等待首次运行\n\n", "time")
+            self.log.insert(
+                "end",
+                (
+                    "   出牌、商店和回合结果会显示在这里。"
+                    if card
+                    else "   配料、火候和打发进度会显示在这里。"
+                ),
+                "time",
+            )
+        for ln in lines[-80:]:
+            tm, tag, body, col = pretty(ln)
+            self.log.insert("end", tm + "   ", "time")
+            self.log.insert("end", tag + "   ", col)
+            self.log.insert("end", body + "\n")
+        self.log.config(state="disabled")
+        if at_end:
+            self.log.see("end")
 
     def tick(self):
-        self.p_game.show(game_found(), '游戏已找到', '没找到游戏窗口')
-        self.p_click.show(clicker_up(), '点击助手已连接', '点击助手未启动（点此启动）')
-        self.card.refresh(); self.coffee.refresh()
+        if self.first:
+            try:
+                with tempfile.TemporaryFile(dir=ROOT):
+                    pass
+                self.valid = True
+            except OSError:
+                self.valid = False
+            self.first = False
+        self.link = clicker_up() if game_status()[0] else False
+        self.refresh()
         self.after(1200, self.tick)
 
 
-if __name__ == '__main__':
-    mode = sys.argv[1] if len(sys.argv) > 1 else ''
-    if mode == 'selftest':  # SilverPalace.exe selftest: check every part loads and OCR works, touch nothing
+if __name__ == "__main__":
+    mode = sys.argv[1] if len(sys.argv) > 1 else ""
+    if (
+        mode == "selftest"
+    ):  # SilverPalace.exe selftest: check every part loads and OCR works, touch nothing
         out = []
         try:
-            sys.path.insert(0, str(ROOT)); sys.path.insert(1, str(ROOT / 'coffee'))
+            sys.path.insert(0, str(ROOT))
+            sys.path.insert(1, str(ROOT / "coffee"))
             import campaign, clicker, pilot, coffee, look  # noqa: F401
             from PIL import Image, ImageDraw, ImageFont
-            im = Image.new('RGB', (400, 120), 'white'); ImageDraw.Draw(im).text((20, 30), '竞秘成功 1234', fill='black', font=ImageFont.truetype('msyh.ttc', 40))
-            p = os.path.join(os.environ.get('TEMP', '.'), 'sp_selftest.png'); im.save(p)
-            out.append('ocr: ' + ' | '.join(l['t'] for l in look.ocr(p))); out.append('ok')
+
+            im = Image.new("RGB", (400, 120), "white")
+            ImageDraw.Draw(im).text(
+                (20, 30),
+                "竞秘成功 1234",
+                fill="black",
+                font=ImageFont.truetype("msyh.ttc", 40),
+            )
+            p = os.path.join(os.environ.get("TEMP", "."), "sp_selftest.png")
+            im.save(p)
+            out.append("ocr: " + " | ".join(l["t"] for l in look.ocr(p)))
+            out.append("ok")
         except Exception:
-            import traceback; out.append(traceback.format_exc())
-        (Path(os.environ.get('TEMP', '.')) / 'sp_selftest.txt').write_text('\n'.join(out), encoding='utf-8'); sys.exit()
-    if mode in ('card', 'coffee', 'clicker'):  # SilverPalace.exe <mode>: run one part without the window
-        if sys.stdout is None: sys.stdout = sys.stderr = open(os.devnull, 'w', encoding='utf-8')
-        sys.path.insert(0, str(ROOT)); sys.path.insert(1, str(ROOT / 'coffee'))
-        if mode == 'card':
-            import campaign; campaign.main()
-        elif mode == 'clicker':
-            import clicker; clicker.main()
+            import traceback
+
+            out.append(traceback.format_exc())
+        (Path(os.environ.get("TEMP", ".")) / "sp_selftest.txt").write_text(
+            "\n".join(out), encoding="utf-8"
+        )
+        sys.exit()
+    if mode in (
+        "card",
+        "coffee",
+        "clicker",
+    ):  # SilverPalace.exe <mode>: run one part without the window
+        if sys.stdout is None:
+            sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
+        sys.path.insert(0, str(ROOT))
+        sys.path.insert(1, str(ROOT / "coffee"))
+        if mode == "card":
+            import campaign
+
+            campaign.main()
+        elif mode == "clicker":
+            import clicker
+
+            clicker.main()
         else:
-            import runpy; sys.argv = [sys.argv[0]] + sys.argv[2:]; runpy.run_module('coffee', run_name='__main__')
+            import runpy
+
+            sys.argv = [sys.argv[0]] + sys.argv[2:]
+            runpy.run_module("coffee", run_name="__main__")
     else:
-        u = ctypes.windll.user32  # one window only: a second launch just brings the open one forward
-        ctypes.windll.kernel32.CreateMutexW(None, False, 'SilverPalaceAutoHelper')
+        u = (
+            ctypes.windll.user32
+        )  # one window only: a second launch just brings the open one forward
+        ctypes.windll.kernel32.CreateMutexW(None, False, "SilverPalaceAutoHelper")
         if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
-            h = u.FindWindowW(None, 'SilverPalace 自动助手')
-            if h: u.ShowWindow(h, 9); u.SetForegroundWindow(h)
+            h = u.FindWindowW(None, "SilverPalace 自动助手")
+            if h:
+                u.ShowWindow(h, 9)
+                u.SetForegroundWindow(h)
             sys.exit()
         try:
             App().mainloop()
         except Exception:  # windowed exe has no console: leave the reason in a file
-            import traceback; (Path(os.environ.get('TEMP', '.')) / 'sp_gui_error.txt').write_text(traceback.format_exc(), encoding='utf-8'); raise
+            import traceback
+
+            (Path(os.environ.get("TEMP", ".")) / "sp_gui_error.txt").write_text(
+                traceback.format_exc(), encoding="utf-8"
+            )
+            raise

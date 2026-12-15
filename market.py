@@ -1,11 +1,12 @@
 ﻿"""Shop allowlist. Never buy seals or click an unrecognised offer."""
 import re
 from strategy import names
-WEIGHTS={'双射之冠':16,'同盟':12,'苦修':13,'节俭':14,'加冕':13,'饱和集':10,'穷途之冠':12,
+WEIGHTS={'二进之冠':13,'双射之冠':16,'同盟':12,'苦修':13,'节俭':14,'加冕':13,'饱和集':10,'穷途之冠':12,
 '辐射':9,'同谋':10,'上流阶层':9,'孪生之冠':11,'双子之冠':8,'最后一战':10,
 '安可':7,'亲与爱':9,'顺与从':8,'跳跃':7,'偶数至上':6,'奇数至上':6,'储君之冠':8,
 '特权':9,'首秀':7,'默契之冠':8,'血亲之冠':7,'偶合之冠':7,'金月之冠':7,'霜雪之冠':7,'长风之冠':7,'血蔷之冠':7}
-LAGER={'琥珀拉格':('成对',15,2),'双料拉格':('双发',20,2),'同心拉格':('同族',15,3),
+LAGER={'孤独拉格':('散证',10,2),'完美拉格':('族中秘闻',40,5),'四彩拉格':('四家族',40,4),
+'琥珀拉格':('成对',15,2),'双料拉格':('双发',20,2),'同心拉格':('同族',15,3),
 '五月拉格':('连环',30,3),'三花拉格':('三方',20,2),'烟熏拉格':('三二互证',25,3)}
 def offers(st,ls):
     held=names(st);slots=st.get('slots',6)-len(held);rnd=int(st['cur_round'].split('/')[0])
@@ -18,13 +19,18 @@ def offers(st,ls):
         if n in LAGER:
             hand,blue,red=LAGER[n]
             if '提升' not in desc or hand not in desc:continue
-            w={'成对':7,'双发':7,'同族':6,'连环':4,'三二互证':4,'三方':4}[hand]
+            # A permanent upgrade consumes no knower slot. Prioritize actual usage.
+            uses=st.get('played',{}).get(hand,0)
+            w=8 if hand in ('散证','成对','双发') else 6
+            w+=min(5,2*uses)
+            if hand=='散证' and held & {'加冕','上流阶层','首秀'}:w+=2
+            if hand=='成对' and '二进之冠' in held:w+=4
             if hand in ('成对','双发') and held&{'双射之冠','孪生之冠','双子之冠','默契之冠'}:w+=4
             if hand=='同族' and held&{'同盟','亲与爱','血亲之冠'}:w+=6
             if hand=='连环' and held&{'跳跃','顺与从'}:w+=5
-            if st.get('played',{}).get(hand,0)>=3:w+=2
             rec=None
         elif n in WEIGHTS and n not in held and slots>0 and not (st.get('no_face') and n in ('加冕','上流阶层','首秀','安可')):  # these need J/Q/K in the deck
+            if n=='二进之冠' and '辐射' in held:continue
             w=WEIGHTS[n]
             rec=dict(id={'穷途之冠':'qiongtu','同盟':'alliance','辐射':'radiate','苦修':'kuxiu'}.get(n,'named'),name=n)
             if re.search('恐惧[：:]',desc):rec['blue']=50;w+=5

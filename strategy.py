@@ -2,6 +2,7 @@
 import advise,random
 from itertools import combinations
 from collections import Counter
+from functools import lru_cache
 PAIR={'成对','双发','三方','三二互证','四家族'}
 def names(st): return {k['name'] for k in st['knowers']}
 def plan(cards,st,need):
@@ -10,7 +11,9 @@ def plan(cards,st,need):
     best=choices[0];goal=need/max(plays,1)
     if '双射之冠' in owned:
         pair=next((b for b in choices if b['牌型'] in PAIR),None)
-        if pair and pair['分数']>=min(need,best['分数']*.86):best=pair
+        if pair and (pair['分数'] >= need or
+                     (plays > 1 and best['分数'] < need and pair['分数'] >= best['分数']*.86)):
+            best=pair
     direct=('play',best['位置'],best)
     score=best['分数']
     if score>=need:return direct
@@ -48,12 +51,30 @@ def draw(cards,st,goal,score):
         runs=advise.RANKS[r:r+5]
         if len(set(c[0] for c in cards)&set(runs))>=4:
             keep(lambda i,c:c[0] in runs and c[0] not in [p[0] for p in cards[:i]])
+    # Preserve a made scoring core while replacing only the kickers.
+    # Especially important for 3 of a kind with another pair already in hand.
+    if st['plays']==1 and st['disc']==1:
+        for rank, count in counts.items():
+            if count==3:
+                keep(lambda i,c:c[0]==rank)
     rng=random.Random(''.join(cards)+str(st['disc']))
     samples=[rng.sample(remaining,5) for _ in range(16)]
+    # Scope the cache to a decision: the score depends on the exact state
+    # and left-to-right order. No approximation of the scores below the cap.
+    @lru_cache(maxsize=32768)
+    def value(combo):
+        return advise.evaluate(combo, st, discards=st['disc']-1)['分数']
+    def capped(hand):
+        maximum=0
+        for size in range(min(5,len(hand)),0,-1):
+            for combo in combinations(hand,size):
+                maximum=max(maximum,value(combo))
+                if maximum>=goal:return goal
+        return maximum
     top=(-1,-1);result=[]
     for drop in sorted(candidates):
         left=[c for i,c in enumerate(cards) if i not in drop]
-        vals=[advise.solve(left+s[:len(drop)],st,discards=st['disc']-1)[0]['分数'] for s in samples]
+        vals=[capped(left+s[:len(drop)]) for s in samples]
         metric=(sum(v>=goal for v in vals),sum(min(goal,v) for v in vals)/len(vals))
         if metric>top:
             top=metric;result=[i+1 for i in drop]

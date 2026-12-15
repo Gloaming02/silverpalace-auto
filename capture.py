@@ -28,9 +28,12 @@ def bg_shot(path):
     import json, os, socket
     try:
         s = socket.create_connection(('127.0.0.1', 47321), timeout=5)
-        s.sendall(json.dumps({'op': 'shot', 'path': os.path.abspath(path)}).encode())
-        r = json.loads(s.recv(4096).decode()); s.close()
-        return bool(r.get('ok'))
+        with s, s.makefile('rb') as stream:
+            s.sendall(json.dumps({'op':'frame'}).encode())
+            data = stream.read(12000000)
+        if not data.startswith(b'\x89PNG') or data[-8:-4] != b'IEND': return False
+        with open(path,'wb') as out: out.write(data)
+        return True
     except Exception:
         return False
 
