@@ -10,8 +10,10 @@ $asTask = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
   $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
 function Await($op, [Type]$t) { $task = $asTask.MakeGenericMethod($t).Invoke($null, @($op)); $task.Wait(); $task.Result }
 $engines = @{}
+# Python writes UTF-8; Console.In would decode with the OEM code page and garble non-ASCII temp paths.
+$stdin = New-Object System.IO.StreamReader([Console]::OpenStandardInput(), (New-Object System.Text.UTF8Encoding $false))
 while ($true) {
-  $line = [Console]::In.ReadLine()
+  $line = $stdin.ReadLine()
   if ($null -eq $line) { break }
   try {
     $path, $lang = $line.Split('|'); if (-not $lang) { $lang = 'zh-Hans-CN' }
