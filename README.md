@@ -7,7 +7,13 @@
 | 竞秘 · 红藤秘弈 | `campaign.py` → `pilot.py` | 自动打完每个角色的三个难度，3/3 后切到下一个角色；输了直接重新挑战；从不点「红藤尽头」；体力够才领奖励 |
 | 咖啡工坊 | `coffee/coffee.py` | 日常营业：自动打所有未通关关卡并领奖；峰值营业：只跑一局 |
 
-## 启动
+## 下载即用（不用装 Python）
+
+到 [Releases](https://github.com/Gloaming02/silverpalace-auto/releases) 下载 `SilverPalace-*-win64.zip`，解压后双击 `SilverPalace\SilverPalace.exe`。再点一次快捷方式只会把已开的窗口调到前面，不会开第二个。
+
+自己打包：`powershell -ExecutionPolicy Bypass -File build.ps1`
+
+## 从源码启动
 
 双击桌面「SilverPalace 自动助手」，或：
 

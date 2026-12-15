@@ -8,7 +8,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PY = Path(sys.executable).with_name('python.exe')
-CARD_LOG, COFFEE_DIR = ROOT / 'auto.log', ROOT / 'coffee'
+FROZEN = getattr(sys, 'frozen', False)  # running as SilverPalace.exe: one exe runs every part (see bottom)
+CARD_LOG, COFFEE_DIR = ROOT / 'auto.log', (ROOT if FROZEN else ROOT / 'coffee')
+
+def sub(mode):
+    """Command line that runs one part: the exe with a mode word, or the plain script in development."""
+    if FROZEN: return [sys.executable, mode]
+    return [str(PY), '-I', '-X', 'utf8', str({'card': ROOT / 'campaign.py', 'clicker': ROOT / 'clicker.py'}[mode])]
 COFFEE_LOG = COFFEE_DIR / 'coffee.log'
 ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # real pixels: sit beside the game, not on it
 
@@ -32,8 +38,8 @@ def find_card_proc():
     """campaign.py may have been started by the old panel: find it so we can show / stop it."""
     try:
         out = subprocess.run(['powershell', '-NoProfile', '-Command',
-                              "Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | "
-                              "Where-Object { $_.CommandLine -match 'campaign\\.py' } | % ProcessId"],
+                              "Get-CimInstance Win32_Process | "
+                              "Where-Object { $_.CommandLine -match 'campaign\\.py|\\s+card\\s*$' } | % ProcessId"],
                              capture_output=True, text=True, creationflags=subprocess.CREATE_NO_WINDOW, timeout=8)
         return [int(x) for x in out.stdout.split()]
     except Exception:
@@ -133,7 +139,7 @@ class CardPage(tk.Frame):
         if self.running(): return
         if not clicker_up():
             if not self.app.start_clicker(): return
-        self.proc = subprocess.Popen([str(PY), '-I', '-X', 'utf8', str(ROOT / 'campaign.py')], cwd=str(ROOT),
+        self.proc = subprocess.Popen(sub('card'), cwd=str(ROOT),
                                      creationflags=subprocess.CREATE_NO_WINDOW,
                                      stdout=open(ROOT / 'pilot_run.txt', 'a', encoding='utf-8'), stderr=subprocess.STDOUT)
 
@@ -186,9 +192,10 @@ class CoffeePage(tk.Frame):
         (COFFEE_DIR / 'stop.flag').unlink(missing_ok=True)
         if self.app.card.running():
             self.app.toast('竞秘脚本正在运行，先暂停它再开咖啡'); return
-        args = f'-B "{COFFEE_DIR / "coffee.py"}"' + (' peak' if self.mode.get() == 'peak' else '')
+        peak = ' peak' if self.mode.get() == 'peak' else ''
+        exe, args = (sys.executable, 'coffee' + peak) if FROZEN else (str(PY), f'-B "{COFFEE_DIR / "coffee.py"}"' + peak)
         # the game runs elevated, so keyboard/mouse input must come from an elevated process
-        ctypes.windll.shell32.ShellExecuteW(None, 'runas', str(PY), args, str(COFFEE_DIR), 7)
+        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(COFFEE_DIR), 7)
 
     def stop(self):
         (COFFEE_DIR / 'stop.flag').write_text('stop')
@@ -239,8 +246,8 @@ class App(tk.Tk):
         self.after(3500, self.toast_lbl.place_forget)
 
     def start_clicker(self):
-        subprocess.Popen(['powershell', '-ExecutionPolicy', 'Bypass', '-File', str(ROOT / 'start_clicker.ps1')],
-                         creationflags=subprocess.CREATE_NO_WINDOW)
+        exe, args = (sys.executable, 'clicker') if FROZEN else (str(PY), f'-I "{ROOT / "clicker.py"}"')
+        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(ROOT), 7)  # clicks into the elevated game need admin
         self.toast('正在启动点击助手，UAC 请点「是」')
         for _ in range(40):
             self.update(); time.sleep(0.5)
@@ -260,4 +267,36 @@ class App(tk.Tk):
 
 
 if __name__ == '__main__':
-    App().mainloop()
+    mode = sys.argv[1] if len(sys.argv) > 1 else ''
+    if mode == 'selftest':  # SilverPalace.exe selftest: check every part loads and OCR works, touch nothing
+        out = []
+        try:
+            sys.path.insert(0, str(ROOT)); sys.path.insert(1, str(ROOT / 'coffee'))
+            import campaign, clicker, pilot, coffee, look  # noqa: F401
+            from PIL import Image, ImageDraw, ImageFont
+            im = Image.new('RGB', (400, 120), 'white'); ImageDraw.Draw(im).text((20, 30), '竞秘成功 1234', fill='black', font=ImageFont.truetype('msyh.ttc', 40))
+            p = os.path.join(os.environ.get('TEMP', '.'), 'sp_selftest.png'); im.save(p)
+            out.append('ocr: ' + ' | '.join(l['t'] for l in look.ocr(p))); out.append('ok')
+        except Exception:
+            import traceback; out.append(traceback.format_exc())
+        (Path(os.environ.get('TEMP', '.')) / 'sp_selftest.txt').write_text('\n'.join(out), encoding='utf-8'); sys.exit()
+    if mode in ('card', 'coffee', 'clicker'):  # SilverPalace.exe <mode>: run one part without the window
+        if sys.stdout is None: sys.stdout = sys.stderr = open(os.devnull, 'w', encoding='utf-8')
+        sys.path.insert(0, str(ROOT)); sys.path.insert(1, str(ROOT / 'coffee'))
+        if mode == 'card':
+            import campaign; campaign.main()
+        elif mode == 'clicker':
+            import clicker; clicker.main()
+        else:
+            import runpy; sys.argv = [sys.argv[0]] + sys.argv[2:]; runpy.run_module('coffee', run_name='__main__')
+    else:
+        u = ctypes.windll.user32  # one window only: a second launch just brings the open one forward
+        ctypes.windll.kernel32.CreateMutexW(None, False, 'SilverPalaceAutoHelper')
+        if ctypes.windll.kernel32.GetLastError() == 183:  # ERROR_ALREADY_EXISTS
+            h = u.FindWindowW(None, 'SilverPalace 自动助手')
+            if h: u.ShowWindow(h, 9); u.SetForegroundWindow(h)
+            sys.exit()
+        try:
+            App().mainloop()
+        except Exception:  # windowed exe has no console: leave the reason in a file
+            import traceback; (Path(os.environ.get('TEMP', '.')) / 'sp_gui_error.txt').write_text(traceback.format_exc(), encoding='utf-8'); raise
