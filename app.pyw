@@ -17,6 +17,31 @@ FROZEN = getattr(
 CARD_LOG, COFFEE_DIR = ROOT / "auto.log", (ROOT if FROZEN else ROOT / "coffee")
 
 
+def elevate():
+    """The game runs as administrator, so clicks and keys only reach it from an administrator process.
+    Ask once when the window opens; without it the helper does not open. Returns True if this process may go on."""
+    if ctypes.windll.shell32.IsUserAnAdmin():
+        return True
+    h = ctypes.windll.user32.FindWindowW(None, "SilverPalace 自动助手")
+    if h:  # already open (as administrator): just bring it forward
+        ctypes.windll.user32.ShowWindow(h, 9)
+        ctypes.windll.user32.SetForegroundWindow(h)
+        return False
+    if FROZEN:
+        exe, args = sys.executable, ""
+    else:
+        exe, args = str(PY.with_name("pythonw.exe")), f'-I -X utf8 "{Path(__file__).resolve()}"'
+    if ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, args, str(ROOT), 1) <= 32:
+        ctypes.windll.user32.MessageBoxW(
+            None,
+            "需要管理员权限才能使用。\n\n游戏以管理员身份运行，脚本也必须是管理员，点击和按键才能送到游戏里。\n"
+            "请重新打开本程序，弹出「是否允许此应用更改设备」时点「是」。",
+            "SilverPalace 自动助手",
+            0x30,
+        )
+    return False
+
+
 def sub(mode):
     """Command line that runs one part: the exe with a mode word, or the plain script in development."""
     if FROZEN:
@@ -997,6 +1022,8 @@ if __name__ == "__main__":
             crash.write_text(traceback.format_exc(), encoding="utf-8")
             raise
     else:
+        if "--preview" not in sys.argv and not elevate():  # not administrator: an elevated copy was started (or refused)
+            sys.exit()
         u = (
             ctypes.windll.user32
         )  # one window only: a second launch just brings the open one forward
