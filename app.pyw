@@ -4,6 +4,7 @@
 咖啡工坊         : runs coffee/coffee.py elevated (日常营业 all stages, or 峰值营业 single run)
 """
 import ctypes, json, os, re, socket, subprocess, sys, threading, time, tkinter as tk
+from ctypes import wintypes
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -215,7 +216,7 @@ class App(tk.Tk):
         super().__init__()
         ico = next((p for p in (ROOT / 'icon.ico', ROOT / 'icon_public.ico') if p.exists()), None)  # personal icon.ico wins, kept local
         if ico: self.iconbitmap(default=str(ico))
-        self.title('SilverPalace 自动助手'); self.configure(bg=BG); self.geometry('580x900+1962+40')  # right of the 1920px game client; self.minsize(520, 600)
+        self.title('SilverPalace 自动助手'); self.configure(bg=BG); self.geometry(self.place()); self.minsize(460, 420)
         try: ctypes.windll.dwmapi.DwmSetWindowAttribute(ctypes.windll.user32.GetParent(self.winfo_id()), 20,
                                                          ctypes.byref(ctypes.c_int(1)), 4)  # dark title bar
         except Exception: pass
@@ -237,8 +238,39 @@ class App(tk.Tk):
             line = tk.Frame(tabs, bg=PANEL, height=3); line.place(in_=t, relx=0, rely=1, relwidth=1, y=-3)
             self.tabs[key] = (t, line, page)
         self.toast_lbl = tk.Label(self, text='', bg=AMBER, fg='#14161c', font=(FONT, 10, 'bold'), padx=12, pady=6)
-        self.show('card'); self.protocol('WM_DELETE_WINDOW', self.destroy)
+        self.show('card'); self.protocol('WM_DELETE_WINDOW', self.close)
         threading.Thread(target=self.watch_ext, daemon=True).start(); self.tick()
+
+    WIN_FILE = ROOT / 'window.txt'  # last size/position the user left the window at
+
+    @staticmethod
+    def _work_area():  # usable desktop (screen minus taskbar), real pixels
+        r = wintypes.RECT(); ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0)
+        return r.left, r.top, r.right, r.bottom
+
+    def place(self):
+        """Fit any screen: reuse the last spot if it is still on screen, else sit right of the game when there is
+        room, else at the right edge of the screen; never taller or wider than the usable desktop."""
+        L, T, R, B = self._work_area()
+        k = self.winfo_fpixels('1i') / 96  # display scaling (125 % -> 1.25); fonts already scale, the box needn't
+        try:
+            w, h, x, y = map(int, re.match(r'(\d+)x(\d+)\+(-?\d+)\+(-?\d+)', self.WIN_FILE.read_text()).groups())
+            if x >= L - 8 and y >= T - 8 and x + w <= R + 8 and y + h <= B + 8:
+                return f'{w}x{h}+{x}+{y}'
+        except Exception: pass
+        w = min(580, R - L - 16)
+        h = min(900, B - T - int(50 * k))  # leave room for the title bar
+        x = R - w - 16
+        g = ctypes.windll.user32.FindWindowW(None, 'SilverPalace'); gr = wintypes.RECT()
+        if g and ctypes.windll.user32.GetWindowRect(g, ctypes.byref(gr)) and gr.right + 8 + w <= R:
+            x = gr.right + 8
+        return f'{w}x{h}+{max(L, x)}+{T + 8}'
+
+    def close(self):
+        try:
+            if self.state() == 'normal': self.WIN_FILE.write_text(self.geometry())
+        except Exception: pass
+        self.destroy()
 
     def show(self, key):
         for k, (t, line, page) in self.tabs.items():
