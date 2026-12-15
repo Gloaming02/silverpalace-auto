@@ -30,7 +30,9 @@ LAGER_PRI = {'同族': 8, '双发': 4, '三方': 4}
 
 def log(*a):
     s = time.strftime('%H:%M:%S ') + ' '.join(map(str, a))
-    s = re.sub(r'(?i)UID\s*[:：]?\s*\d+', 'UID:****', s); print(s, flush=True)  # never log the account UID
+    s = re.sub(r'(?i)UID\s*[:：]?\s*\d+', 'UID:****', s)
+    try: print(s, flush=True)
+    except (UnicodeError, OSError, ValueError): pass  # console code page may lack a character  # never log the account UID
     open(LOG, 'a', encoding='utf-8').write(s + '\n')
 
 def stop_key(): return ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8000  # F8

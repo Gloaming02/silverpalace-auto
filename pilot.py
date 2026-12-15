@@ -6,10 +6,14 @@ sys.path.insert(0,str(root))
 import game,look,advise,capture,recog
 from act import act
 from PIL import Image
+LAST='';CLICKS=0
 def log(*a):
+    global LAST
     msg=time.strftime('%H:%M:%S ')+' '.join(map(str,a))
     msg=re.sub(r'(?i)UID\s*[:：]?\s*\d+','UID:****',msg)  # never log the account UID
-    print(msg,flush=True)
+    LAST=msg[9:]
+    try:print(msg,flush=True)
+    except (UnicodeError,OSError,ValueError):pass  # console code page (e.g. cp950) may lack a character
     with (root/'auto.log').open('a',encoding='utf8') as f:print(msg,file=f)
 def save(st):
     tmp=root/'next.json'
@@ -21,7 +25,8 @@ def check():
     h=capture.find_window();b=capture.client_rect(h)
     if u.IsIconic(h) or (b['width'],b['height'])!=(1920,1080):raise SystemExit('游戏最小化或尺寸变化')  # background mode: game may be covered
 def click(x,y,delay=.7):
-    check();act('click',x,y);time.sleep(delay)
+    global CLICKS
+    check();act('click',x,y);CLICKS+=1;time.sleep(delay)
 def text(lines):return '|'.join(l['t'].replace(' ','').replace('／','/') for l in lines)
 def num(box):return game.read_num(box,grab=False)
 from strategy import plan
@@ -110,7 +115,7 @@ def shop(st,ls):
         log('商店',money,[l['t'] for l in ls if min(abs(l['cy']-309),abs(l['cy']-531))<10],[(r[0],r[1]) for r in rows])
         if money is None:time.sleep(.8);money=game.money()  # label sometimes unreadable right after a purchase
         if money is None and turn>0:return True  # already shopped this round: just go on to the next round
-        if not money or money>150:log('停止，钱读不到',money);return False
+        if money is None or money>150:log('停止，钱读不到',money);return False
         for w,n,x,y,rec in rows:
             cost=auto.price((x,y))
             if cost==99:

@@ -9,7 +9,7 @@ LAGER={'孤独拉格':('散证',10,2),'完美拉格':('族中秘闻',40,5),'四�
 '琥珀拉格':('成对',15,2),'双料拉格':('双发',20,2),'同心拉格':('同族',15,3),
 '五月拉格':('连环',30,3),'三花拉格':('三方',20,2),'烟熏拉格':('三二互证',25,3)}
 def offers(st,ls):
-    held=names(st);slots=st.get('slots',6)-len(held);rnd=int(st['cur_round'].split('/')[0])
+    held=names(st);slots=st.get('slots',6)-len(held);rnd=int((st.get('cur_round') or '1/1').split('/')[0])
     rows=[]
     for x,y in [(857,476),(1397,476),(857,698),(1397,698)]:
         title=[re.sub('[^一-鿿]','',l['t']) for l in ls if abs(l['cx']-(x-211))<=55 and abs(l['cy']-(y-167))<=12]

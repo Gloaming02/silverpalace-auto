@@ -63,9 +63,24 @@ def label(parent, txt, size=14, color=TEXT, bold=False, **kw):
     )
 
 
+def find_game(u):
+    """The game window. A File Explorer window on a folder named SilverPalace has the same title: skip it."""
+    for title in ("SilverPalace  ", "SilverPalace"):
+        h = 0
+        while True:
+            h = u.FindWindowExW(None, h, None, title)
+            if not h:
+                break
+            c = ctypes.create_unicode_buffer(64)
+            u.GetClassNameW(h, c, 64)
+            if c.value not in ("CabinetWClass", "ExploreWClass"):
+                return h
+    return 0
+
+
 def game_status():
     u = ctypes.windll.user32
-    h = u.FindWindowW(None, "SilverPalace  ") or u.FindWindowW(None, "SilverPalace")
+    h = find_game(u)
     if not h:
         return False, "未检测到游戏"
     if u.IsIconic(h):
@@ -731,6 +746,7 @@ class App(tk.Tk):
                 creationflags=subprocess.CREATE_NO_WINDOW,
                 stdout=out,
                 stderr=subprocess.STDOUT,
+                env={**os.environ, "PYTHONIOENCODING": "utf-8:replace", "PYTHONUTF8": "1"},
             )
         self.after(8000, lambda p=self.proc: self.check_card(p, pos))
 
@@ -742,13 +758,38 @@ class App(tk.Tk):
             self.busy = False
             self.refresh()
             return self.toast("已取消启动")
-        if self.page == "coffee":
+        card_on, coffee_on = self.card_active(), coffee_running()
+        if coffee_on or (self.page == "coffee" and not card_on):  # stop what is running, whichever tab is shown
             (COFFEE_DIR / "stop.flag").write_text("stop")
             self.pending = 0
-        else:
+        if card_on or (self.page == "card" and not coffee_on):
             (ROOT / "card.stop").touch()
+            try:
+                pid = int((ROOT / "campaign.pid").read_text())
+            except (OSError, ValueError):
+                pid = self.proc.pid if self.proc else 0
+            self.after(40000, lambda p=pid: self.force_stop(p))
         self.toast("已请求停止")
         self.refresh()
+
+    def force_stop(self, pid):
+        """A run hung inside OCR or a socket never reads card.stop: end it after 40 s.
+        Only the process that was asked to stop: a run started since then is left alone."""
+        try:
+            current = int((ROOT / "campaign.pid").read_text())
+        except (OSError, ValueError):
+            current = self.proc.pid if self.proc and self.proc.poll() is None else 0
+        if not pid or current != pid or not pid_alive(pid) or not (ROOT / "card.stop").exists():
+            return
+        try:
+            if self.proc and self.proc.pid == pid and self.proc.poll() is None:
+                self.proc.kill()
+            else:
+                os.kill(pid, 9)
+            (ROOT / "campaign.pid").unlink(missing_ok=True)
+            self.note("已强制停止：竞秘脚本 40 秒内没有响应停止")
+        except OSError:
+            pass
 
     def restart(self):
         self.stop()
@@ -835,7 +876,7 @@ class App(tk.Tk):
                 ("最近回合", rnd),
                 ("通关难度", sum("通关，点结算" in l for l in events)),
                 ("胜利回合", sum(" 胜利 " in l for l in events)),
-                ("挑战失败", sum(" 失败 " in l for l in events)),
+                ("挑战失败", sum("失败，重新挑战" in l or "单局结束，失败" in l for l in events)),
             ]
         else:
             data = [
@@ -890,6 +931,11 @@ class App(tk.Tk):
 
 
 if __name__ == "__main__":
+    for stream in (sys.stdout, sys.stderr):  # Traditional Chinese Windows (cp950) cannot print 简体: it crashed the card script
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError, OSError):
+            pass
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
     if (
         mode == "selftest"

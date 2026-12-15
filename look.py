@@ -56,7 +56,7 @@ def ocr_win(path, lang='zh-Hans-CN'):
 
 def ocr_once(path, lang='zh-Hans-CN'):
     out = subprocess.run(['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-                          os.path.join(HERE, 'ocr.ps1'), path, lang], capture_output=True)
+                          os.path.join(HERE, 'ocr.ps1'), path, lang], capture_output=True, timeout=20)
     txt = out.stdout.decode('utf-8', 'replace').strip()
     if not txt: raise RuntimeError(out.stderr.decode('gbk', 'replace'))
     return json.loads(txt)
@@ -83,7 +83,7 @@ def look(region=None):
         x0 = min(w['x'] for w in ws); y0 = min(w['y'] for w in ws) + dy
         x1 = max(w['x'] + w['w'] for w in ws); y1 = max(w['y'] + w['h'] for w in ws) + dy
         cx = ox + (x0 + x1) / 2 / f; cy = oy + (y0 + y1) / 2 / f
-        if 'UID' in l['t'].upper(): continue  # account id in the corner: never read or log it
+        if 'UID' in l['t'].upper() or (cx < 420 and cy > 1035): continue  # account id corner: never read or log it
         lines.append(dict(t=clean(l['t']), cx=int(cx), cy=int(cy),
                           fx=round((box['left'] + cx) / SCALE), fy=round((box['top'] + cy) / SCALE)))
     return lines, box

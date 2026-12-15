@@ -25,7 +25,7 @@ def cards(a, n_fix=None):
     if span - n * CW > 10:  # 9+ cards overlap: same width, last card full, others closer together
         n += 1
     if n_fix: n = n_fix
-    if n > 1 and span - n * CW < -10 or span - n * CW > 10: pitch = (span - CW) / (n - 1)
+    if n > 1 and (span - n * CW < -10 or span - n * CW > 10): pitch = (span - CW) / (n - 1)  # n == 1 has no pitch
     out = []
     for i in range(n):
         l = int(round(x0 + i * pitch))

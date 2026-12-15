@@ -13,7 +13,13 @@ import act, look, advise, pilot
 log = pilot.log
 def text(ls): return '|'.join(l['t'].replace(' ', '') for l in ls)
 def btn(ls, name): return next((l for l in ls if l['t'].replace(' ', '') == name), None)
-def click(x, y, wait=4): act.act('click', x, y); time.sleep(wait * 0.55)  # the loop re-reads the page anyway
+MOVES = 0
+def click(x, y, wait=4):
+    global MOVES
+    act.act('click', x, y); MOVES += 1; time.sleep(wait * 0.55)  # the loop re-reads the page anyway
+def nap(s):  # a watchdog kick during a pause must not kill the run
+    try: time.sleep(s)
+    except KeyboardInterrupt: pass
 def f8(): return (root / "card.stop").exists() or ctypes.windll.user32.GetAsyncKeyState(0x77) & 0x8001
 
 def stamina(ls):
@@ -68,11 +74,13 @@ def main():
 
 def _main():
     losses = errors = 0; last = None
+    stuck = transient = kicks = 0; mark = seen = None; moved = time.monotonic()  # loops that click nothing: stop instead of retrying forever
     tried=False
     one='--one' in sys.argv
     log('自动推关开始（F8 停止）'); watchdog()
     while True:
         if f8(): return log('F8 停止')
+        if MOVES + pilot.CLICKS != mark: mark = MOVES + pilot.CLICKS; transient = kicks = 0; moved = time.monotonic()
         try:
             ls = look.look()[0]; t = text(ls)  # background capture: no need to pull the game forward
             if any(word in t for word in ('补充','行程不足','购买铁币','铁币不足')) or (tried and '购买' in t):
@@ -127,24 +135,36 @@ def _main():
                         if re.search('未解锁|解锁条件', t2): return log('STOP 下一个角色未解锁，全部角色已打完')
                         if btn(ls2, '挑战') and not re.search(r'已通.?3[/／]3', t2): break
                     else:
-                        from PIL import Image; Image.open(look.SHOT).save(root / 'char_done.png')
+                        from PIL import Image, ImageDraw; im = Image.open(look.SHOT).convert('RGB'); ImageDraw.Draw(im).rectangle((0, im.height - 45, 420, im.height), fill=0); im.save(root / 'char_done.png')
                         return log('STOP 切换下一个角色失败（看 char_done.png）')
                     log('角色全通，切到下一个角色', t2[:80]); continue
                 json.dump(dict(no_face='没有人物' in t), open(root / 'character.json', 'w', encoding='utf-8'))  # character rules for the shop
                 log('点挑战'); click(*FIX['挑战'], 5); continue
+            before = MOVES + pilot.CLICKS
+            if before != seen: stuck = 0  # something was clicked since the last idle pass
             pilot.run()  # in-game: plays until a menu page (or an error)
             errors = 0
+            seen = MOVES + pilot.CLICKS
+            stuck = stuck + 1 if seen == before else 0
+            if stuck >= 5 and time.monotonic() - moved > 90: return log('STOP 页面一直没有进展（游戏语言需为简体中文、分辨率 1920×1080），最后：', pilot.LAST[:120])
         except SystemExit as e:
             if any(k in str(e) for k in ('鼠标', '前台', '失焦')):  # user moved the mouse / focus fight: transient
-                log('等一下再点', str(e)[:60]); time.sleep(1.5); continue
+                transient += 1
+                if transient >= 120: return log('STOP 游戏一直无法切到前台或鼠标被占用：', str(e)[:60])
+                if transient in (1, 20, 60): log('等一下再点', str(e)[:60])
+                try: os.utime(root / 'auto.log')  # waiting, not hung: keeps the 45 s watchdog quiet
+                except OSError: pass
+                nap(1.5); continue
             errors += 1; log('出错，重试', errors, e)
             if str(e) == 'F8' or errors >= 6: return log('STOP', e)
-            time.sleep(2)
+            nap(2)
         except KeyboardInterrupt:  # from the watchdog: start the page loop over
-            time.sleep(1); continue
+            kicks += 1
+            if kicks >= 4: return log('STOP 多次卡住没有进展（看 hang_trace.txt）')
+            nap(1); continue
         except Exception as e:
             import traceback; errors += 1; log('异常，重试', errors, repr(e)[:200], traceback.format_exc()[-600:].replace(chr(10), ' / '))
             if errors >= 6: return log('STOP 异常过多')
-            time.sleep(2)
+            nap(2)
 
 if __name__ == '__main__': main()

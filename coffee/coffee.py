@@ -17,10 +17,13 @@ with np.load("ui.npz", allow_pickle=False) as data:
 
 
 def log(*args):
-    print(*args, flush=True)
+    msg = re.sub(r"(?i)UID\s*[:：]?\s*\d+", "UID:****", " ".join(map(str, args)))  # never log the account UID
+    try:
+        print(msg, flush=True)
+    except (UnicodeError, OSError, ValueError):  # console code page (e.g. cp950) may lack a character
+        pass
     with open("coffee.log", "a", encoding="utf8") as f:
-        msg = re.sub(r"(?i)UID\s*[:：]?\s*\d+", "UID:****", " ".join(map(str, args)))
-        print(time.strftime("%H:%M:%S"), msg, file=f)  # never log the account UID
+        print(time.strftime("%H:%M:%S"), msg, file=f)
 
 
 STOP = ROOT / "stop.flag"      # the GUI creates this file to stop the script
@@ -213,7 +216,17 @@ def foam(a):
 
 def run():
     global h
-    h = u.FindWindowW(None, "SilverPalace  ") or u.FindWindowW(None, "SilverPalace")
+    h = 0  # skip a File Explorer window on a folder named SilverPalace (same title as the game)
+    for title in ("SilverPalace  ", "SilverPalace"):
+        k = 0
+        while not h:
+            k = u.FindWindowExW(None, k, None, title)
+            if not k:
+                break
+            cls = c.create_unicode_buffer(64)
+            u.GetClassNameW(k, cls, 64)
+            if cls.value not in ("CabinetWClass", "ExploreWClass"):
+                h = k
     if not h:
         raise SystemExit("没有找到 SilverPalace 窗口")
     if u.IsIconic(h):

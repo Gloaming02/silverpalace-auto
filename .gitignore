@@ -22,3 +22,9 @@ dist/
 dist_public/
 window.txt
 art/
+campaign.pid
+card.stop
+next.json
+*_error.txt
+clicker.log.old
+char_done.png

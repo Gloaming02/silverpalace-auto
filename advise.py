@@ -12,10 +12,17 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from score import parse, classify, BASE, RANKS
 STATE = os.path.join(HERE, 'state.json')
 
+DEFAULT_STATE = dict(levels={}, knowers=[], seals=[], last_discards=3, max_disc=3, max_plays=3, slots=6, targets={})
+
+
 def load_state():
+    st = {}
     if os.path.exists(STATE):
-        return json.load(open(STATE, encoding='utf-8-sig'))
-    return dict(levels={}, knowers=[])
+        with open(STATE, encoding='utf-8-sig') as f:
+            st = json.load(f)
+    for k, v in DEFAULT_STATE.items():  # a first run that starts mid-match has no state.json yet
+        st.setdefault(k, json.loads(json.dumps(v)))
+    return st
 
 def val(c): return 11 if c[0] == 'A' else min(10, RANKS.index(c[0]) + 2)
 

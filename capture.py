@@ -12,7 +12,9 @@ def find_window(title='SilverPalace'):
         n = u.GetWindowTextLengthW(h)
         if n and u.IsWindowVisible(h):
             b = ctypes.create_unicode_buffer(n + 1); u.GetWindowTextW(h, b, n + 1)
-            if b.value.strip() == title: hits.append(h)
+            if b.value.strip() == title:
+                c = ctypes.create_unicode_buffer(64); u.GetClassNameW(h, c, 64)
+                if c.value not in ('CabinetWClass', 'ExploreWClass'): hits.append(h)  # not an Explorer folder window
         return True
     u.EnumWindows(cb, 0)
     if not hits: raise SystemExit('找不到 SilverPalace 窗口')

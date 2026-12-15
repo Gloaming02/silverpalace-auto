@@ -92,6 +92,10 @@ def shot(h):
     if ok and not blank:
         import io
 
+        from PIL import ImageDraw
+
+        im = im.copy()
+        ImageDraw.Draw(im).rectangle((0, H - 45, 420, H), fill=(0, 0, 0))  # UID corner
         buf = io.BytesIO()
         im.save(buf, format="PNG", compress_level=1)
         return dict(ok=True, data=buf.getvalue())
@@ -226,6 +230,11 @@ def main():
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind(("127.0.0.1", 47321))
     s.listen(1)
+    try:
+        if os.path.getsize(LOG) > 2_000_000:
+            os.replace(LOG, LOG + ".old")
+    except OSError:
+        pass
     with open(LOG, "a", encoding="utf-8") as log:
         log.write(f"start admin={ctypes.windll.shell32.IsUserAnAdmin()}\n")
         log.flush()
@@ -235,11 +244,12 @@ def main():
                 c.settimeout(5)
                 try:
                     r = handle(json.loads(c.recv(4096).decode()))
-                except Exception as e:
-                    r = dict(ok=False, err=repr(e))
+                except (Exception, SystemExit) as e:
+                    r = dict(ok=False, err=str(e) if isinstance(e, SystemExit) else repr(e))
                 data = r.pop("data", None)
-                log.write(json.dumps(r, ensure_ascii=False) + "\n")
-                log.flush()
+                if not (r.get("ok") and ("fg" in r or data)):  # skip successful ping/frame
+                    log.write(json.dumps(r, ensure_ascii=False) + "\n")
+                    log.flush()
                 try:
                     c.sendall(data or json.dumps(r, ensure_ascii=False).encode())
                 except OSError:
