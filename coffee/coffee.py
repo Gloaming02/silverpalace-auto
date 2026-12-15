@@ -2,7 +2,7 @@
 
 import ctypes as c
 from ctypes import wintypes as w
-import sys, time, os
+import re, sys, time, os
 from pathlib import Path
 import cv2, numpy as np
 from PIL import ImageGrab
@@ -19,7 +19,8 @@ with np.load("ui.npz", allow_pickle=False) as data:
 def log(*args):
     print(*args, flush=True)
     with open("coffee.log", "a", encoding="utf8") as f:
-        print(time.strftime("%H:%M:%S"), *args, file=f)
+        msg = re.sub(r"(?i)UID\s*[:：]?\s*\d+", "UID:****", " ".join(map(str, args)))
+        print(time.strftime("%H:%M:%S"), msg, file=f)  # never log the account UID
 
 
 STOP = ROOT / "stop.flag"      # the GUI creates this file to stop the script

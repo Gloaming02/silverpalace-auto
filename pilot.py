@@ -8,6 +8,7 @@ from act import act
 from PIL import Image
 def log(*a):
     msg=time.strftime('%H:%M:%S ')+' '.join(map(str,a))
+    msg=re.sub(r'(?i)UID\s*[:：]?\s*\d+','UID:****',msg)  # never log the account UID
     print(msg,flush=True)
     with (root/'auto.log').open('a',encoding='utf8') as f:print(msg,file=f)
 def save(st):

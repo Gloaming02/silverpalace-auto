@@ -285,6 +285,7 @@ class Hero(tk.Canvas):
 
 
 def pretty(line):
+    line = re.sub(r"(?i)UID\s*[:：]?\s*\d+", "UID:****", line)  # old logs may still hold it
     stamp = line[:8] if re.match(r"\d\d:\d\d:\d\d ", line) else ""
     body = line[9:] if stamp else line
     m = re.match(
