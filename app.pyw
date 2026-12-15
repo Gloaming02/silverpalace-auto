@@ -193,9 +193,9 @@ class CoffeePage(tk.Frame):
         if self.app.card.running():
             self.app.toast('竞秘脚本正在运行，先暂停它再开咖啡'); return
         peak = ' peak' if self.mode.get() == 'peak' else ''
-        exe, args = (sys.executable, 'coffee' + peak) if FROZEN else (str(PY), f'-B "{COFFEE_DIR / "coffee.py"}"' + peak)
+        exe, args = (sys.executable, 'coffee' + peak) if FROZEN else (str(PY.with_name('pythonw.exe')), f'-B "{COFFEE_DIR / "coffee.py"}"' + peak)
         # the game runs elevated, so keyboard/mouse input must come from an elevated process
-        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(COFFEE_DIR), 7)
+        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(COFFEE_DIR), 1)  # 1, not minimized: see clicker.main
 
     def stop(self):
         (COFFEE_DIR / 'stop.flag').write_text('stop')
@@ -248,8 +248,8 @@ class App(tk.Tk):
         self.after(3500, self.toast_lbl.place_forget)
 
     def start_clicker(self):
-        exe, args = (sys.executable, 'clicker') if FROZEN else (str(PY), f'-I "{ROOT / "clicker.py"}"')
-        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(ROOT), 7)  # clicks into the elevated game need admin
+        exe, args = (sys.executable, 'clicker') if FROZEN else (str(PY.with_name('pythonw.exe')), f'-I "{ROOT / "clicker.py"}"')
+        ctypes.windll.shell32.ShellExecuteW(None, 'runas', exe, args, str(ROOT), 1)  # admin for the elevated game; 1 = never minimize it
         self.toast('正在启动点击助手，UAC 请点「是」')
         for _ in range(40):
             self.update(); time.sleep(0.5)

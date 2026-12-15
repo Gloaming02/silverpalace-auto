@@ -95,7 +95,8 @@ def handle(cmd):
         for _ in range(3):  # Windows may refuse SetForegroundWindow: attach to the foreground thread and retry
             fgw = u.GetForegroundWindow(); a = u.GetWindowThreadProcessId(fgw, None); b = ctypes.windll.kernel32.GetCurrentThreadId()
             u.AttachThreadInput(b, a, True); u.keybd_event(0x12, 0, 0, 0)
-            u.ShowWindow(h, 5); u.BringWindowToTop(h); u.SetForegroundWindow(h)
+            if u.IsIconic(h): u.ShowWindow(h, 9)  # only touch the game's show state when it really is minimized
+            u.BringWindowToTop(h); u.SetForegroundWindow(h)
             u.keybd_event(0x12, 0, 2, 0); u.AttachThreadInput(b, a, False)
             time.sleep(0.3); h, box, fg = game()
             if fg: break
@@ -116,6 +117,10 @@ def handle(cmd):
     return dict(ok=n > 0, sent=n, target=(sx, sy), pos=pos())
 
 def main():
+    # Windows replaces a process's FIRST ShowWindow call with the show mode it was started with.
+    # Started minimized, that first call would minimize the GAME, so spend it on a throwaway window.
+    dummy = u.CreateWindowExW(0, 'STATIC', 'sp-clicker', 0, 0, 0, 0, 0, None, None, None, None)
+    if dummy: u.ShowWindow(dummy, 0); u.DestroyWindow(dummy)
     s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     s.bind(('127.0.0.1', 47321)); s.listen(1)
     with open(LOG, 'a', encoding='utf-8') as log:
