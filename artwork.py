@@ -1,7 +1,11 @@
-"""Procedural artwork for the activity header. No external images or game assets."""
+"""Artwork for the activity header. Procedural by default (no game assets ship with the program);
+if art/card.jpg or art/coffee.jpg exist locally (your own game screenshots), they are used instead."""
 
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import math, random
+
+ART = Path(__file__).resolve().parent / "art"
 
 
 def banner(width, height, coffee):
@@ -15,6 +19,20 @@ def banner(width, height, coffee):
         d.line(
             (i, 0, i, h), fill=tuple(round(a * (1 - f) + b * f) for a, b in zip(c1, c2))
         )
+    photo = ART / ("coffee.jpg" if coffee else "card.jpg")
+    if photo.exists():  # local game picture: right side, fading into the gradient under the text
+        try:
+            im = Image.open(photo).convert("RGB")
+            im = im.resize((round(im.width * h / im.height), h), Image.Resampling.LANCZOS)
+            fade = Image.new("L", im.size, 255)
+            fd = ImageDraw.Draw(fade)
+            edge = im.width * 0.45
+            for i in range(round(edge)):
+                fd.line((i, 0, i, h), fill=round(255 * (i / edge) ** 1.6))
+            bg.paste(im, (w - im.width, 0), fade)
+            return _round(bg, w, h, width, height, scale)
+        except OSError:
+            pass
     gold = "#edce8e"
     pale = "#ffedc2"
     ink = "#123b3c"
@@ -171,6 +189,10 @@ def banner(width, height, coffee):
         for x in (-20, -5, 10):
             line([(x + math.sin(k / 7) * 5, -16 - k) for k in range(49)], pale, 1.3)
         star(-5, 14, 10, "#986232")
+    return _round(bg, w, h, width, height, scale)
+
+
+def _round(bg, w, h, width, height, scale):
     mask = Image.new("L", (w, h))
     ImageDraw.Draw(mask).rounded_rectangle(
         (0, 0, w - 1, h - 1), radius=14 * scale, fill=255

@@ -175,6 +175,60 @@ class Button(tk.Canvas):
         )
 
 
+class ModeCard(tk.Canvas):
+    """Big selectable tile (咖啡: 日常营业 / 峰值营业): gold border and a tick when chosen."""
+
+    def __init__(self, parent, var, value, title, sub, cmd):
+        super().__init__(parent, bg=parent["bg"], height=70, bd=0, highlightthickness=0)
+        self.var, self.value, self.title, self.sub, self.cmd = var, value, title, sub, cmd
+        self.enabled = True
+        self.hover = False
+        self.bind("<Configure>", self.paint)
+        self.bind("<Enter>", lambda e: self._over(True))
+        self.bind("<Leave>", lambda e: self._over(False))
+        self.bind("<ButtonRelease-1>", self.pick)
+        var.trace_add("write", lambda *_: self.paint())
+
+    def _over(self, v):
+        self.hover = v
+        self.paint()
+
+    def pick(self, *_):
+        if self.enabled and self.var.get() != self.value:
+            self.var.set(self.value)
+            self.cmd()
+
+    def set(self, enabled):
+        if enabled != self.enabled:
+            self.enabled = enabled
+            self.paint()
+
+    def paint(self, *_):
+        w, h = self.winfo_width(), self.winfo_height()
+        if w < 20:
+            return
+        self.delete("all")
+        on = self.var.get() == self.value
+        fill = "#2c3328" if on else ("#2a3a3f" if self.hover and self.enabled else CARD)
+        edge = GOLD if on else LINE
+        r, x0, y0, x1, y1 = 12, 1, 1, w - 2, h - 2
+        pts = [x0 + r, y0, x1 - r, y0, x1, y0, x1, y0 + r, x1, y1 - r, x1, y1,
+               x1 - r, y1, x0 + r, y1, x0, y1, x0, y1 - r, x0, y0 + r, x0, y0]
+        self.create_polygon(pts, smooth=True, fill=fill, outline=edge, width=2 if on else 1)
+        dim = not self.enabled and not on
+        self.create_text(18, h / 2 - 11, text=self.title, anchor="w",
+                         fill=MUTED if dim else (GOLD if on else TEXT), font=font(18, True))
+        self.create_text(18, h / 2 + 14, text=self.sub, anchor="w", fill=MUTED, font=font(12))
+        cx, cy = w - 24, h / 2
+        if on:
+            self.create_oval(cx - 11, cy - 11, cx + 11, cy + 11, fill=GOLD, outline="")
+            self.create_line(cx - 5, cy, cx - 1, cy + 4, cx + 6, cy - 5, fill=BG, width=3,
+                             capstyle="round", joinstyle="round")
+        else:
+            self.create_oval(cx - 10, cy - 10, cx + 10, cy + 10, outline=MUTED, width=1.5)
+        self.config(cursor="hand2" if self.enabled else "arrow")
+
+
 class Hero(tk.Canvas):
     def __init__(self, p):
         super().__init__(p, bg=BG, height=152, highlightthickness=0, bd=0)
@@ -339,17 +393,16 @@ class App(tk.Tk):
         self.hero = Hero(main)
         self.hero.pack(fill="x", pady=(16, 0))
         self.settings = row(main, top=11)
+        self.modes = tk.Frame(main, bg=BG)  # 咖啡: two big side-by-side mode tiles
+        self.mode_cards = []
+        for i, (val, name, sub) in enumerate(
+            [("daily", "日常营业", "打完所有未通关关卡并领奖"), ("peak", "峰值营业", "只跑一局，结算自己确认")]
+        ):
+            self.modes.columnconfigure(i, weight=1, uniform="mode")
+            m = ModeCard(self.modes, self.mode, val, name, sub, self.refresh)
+            m.grid(row=0, column=i, sticky="ew", padx=(0, 10) if i == 0 else 0)
+            self.mode_cards.append(m)
         self.controls = []
-        for val, name in [("daily", "日常营业"), ("peak", "峰值营业")]:
-            self.controls.append(
-                tk.Radiobutton(
-                    self.settings,
-                    text=name,
-                    variable=self.mode,
-                    value=val,
-                    command=self.refresh,
-                )
-            )
         self.reward = tk.Checkbutton(
             self.settings,
             text="自动领奖（5 行程，不购买补充）",
@@ -472,6 +525,10 @@ class App(tk.Tk):
             c.pack_forget()
         for c in ([self.reward] if key == "card" else self.controls):
             c.pack(side="left", padx=(0, 13))
+        if key == "card":
+            self.modes.pack_forget()
+        else:
+            self.modes.pack(fill="x", pady=(10, 0), after=self.settings)
         self.refresh()
 
     def toast(self, msg):
@@ -678,12 +735,14 @@ class App(tk.Tk):
         )
         for c in [self.reward, *self.controls]:
             c.config(state="disabled" if running or self.busy else "normal")
+        for m in self.mode_cards:
+            m.set(not (running or self.busy))
         self.start_btn.set(
             not (active or coffee or self.busy),
             (
                 "正在连接…"
                 if self.busy
-                else "运行中" if running else "开始竞秘" if card else "开始营业"
+                else "运行中" if running else "开始竞秘" if card else f"开始{mode}"
             ),
         )
         self.stop_btn.set(running or self.busy or self.restart_timer is not None)
