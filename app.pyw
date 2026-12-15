@@ -211,7 +211,8 @@ class CoffeePage(tk.Frame):
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        if (ROOT / 'icon.ico').exists(): self.iconbitmap(default=str(ROOT / 'icon.ico'))  # local only, not in the repo
+        ico = next((p for p in (ROOT / 'icon.ico', ROOT / 'icon_public.ico') if p.exists()), None)  # personal icon.ico wins, kept local
+        if ico: self.iconbitmap(default=str(ico))
         self.title('SilverPalace 自动助手'); self.configure(bg=BG); self.geometry('580x900+1962+40')  # right of the 1920px game client; self.minsize(520, 600)
         try: ctypes.windll.dwmapi.DwmSetWindowAttribute(ctypes.windll.user32.GetParent(self.winfo_id()), 20,
                                                          ctypes.byref(ctypes.c_int(1)), 4)  # dark title bar
