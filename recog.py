@@ -20,10 +20,17 @@ def load(path):
     return np.asarray(Image.open(path).convert('RGB'))
 
 LAST_N = [None]  # card count seen when no card was raised (raised cards can fool the width rule)
-def cards(a, n_fix=None):
+def cards(a, n_fix=None, band=None):
     """Return list of (left, top) for each hand card, left to right."""
-    g = a.min(2)
-    band = g[650:1000, 300:1700] > 215
+    return _layout(_hand_band(a) if band is None else band, n_fix)
+
+def _hand_band(a):
+    # The card detector never reads pixels outside these rows.
+    rgb = a[650:]  # body validation can extend below the search band
+    return np.minimum(np.minimum(rgb[..., 0], rgb[..., 1]), rgb[..., 2])
+
+def _layout(g, n_fix=None):
+    band = g[:350, 300:1700] > 215
     col = band.sum(0)
     xs = np.where(col > 60)[0]
     if len(xs) == 0: return []
@@ -42,13 +49,13 @@ def cards(a, n_fix=None):
 
 def card_top(g, l):
     """Top edge = start of a mostly-bright stretch >=60px in the card's top margin columns."""
-    cols = (g[650:1000, l + 60:l + 100] > 215).mean(1) > 0.8  # rows where top band is white
+    cols = (g[:350, l + 52:l + 83] > 215).mean(1) > 0.8  # rows where top band is white
     run = 0
     for y, v in enumerate(cols):
         run = run + 1 if v else 0
         if run >= 4:  # top margin row band found; verify card body below is mostly bright
             y0 = y - 3
-            if (g[650 + y0:650 + y0 + 150, l + 8:l + 100] > 200).mean() > 0.5: return 650 + y0
+            if (g[y0:y0 + 150, l + 8:l + 100] > 200).mean() > 0.5: return 650 + y0
             run = 0
     return 808
 
@@ -105,15 +112,32 @@ def read_hand(a):
     """[] for a frame that can't be read (wrong size, card cut off): the caller grabs a new one."""
     tpls = templates(); res = []
     if a.shape[:2] != GLYPH_FRAME: return []
-    cs = cards(a); base = max(t for l, t in cs) if cs else 0
+    band = _hand_band(a)
+    cs = cards(a, band=band)
+    ranks = {}
+    def at(l, t):
+        if (l, t) not in ranks:
+            g = glyph(a, l, t)
+            ranks[l, t] = rank(g, tpls) if g.shape == GLYPH else ('?', 0)
+        return ranks[l, t]
+    # Nine and ten cards occupy the same tray. Compare the rank glyphs
+    # at both spacings before deciding which cards are raised.
+    if len(cs) == 9:
+        ten = _layout(band, 10)
+        # Compare all interiors even during a deal, when only a few
+        # corners may be visible. Shared positions use cached scores.
+        def quality(layout):
+            return sum(at(*pos)[1] for pos in layout) / len(layout)
+        if quality(ten) > quality(cs):
+            cs = ten
+    base = max(t for l, t in cs) if cs else 0
     raised = any(base - t > 15 for l, t in cs)
     if not raised: LAST_N[0] = len(cs)
     elif LAST_N[0] and LAST_N[0] != len(cs):
-        cs = cards(a, LAST_N[0]); base = max(t for l, t in cs)
-    gls = [glyph(a, l, t) for l, t in cs]
-    if any(g.shape != GLYPH for g in gls): return []  # drop the whole hand, never a partial one
-    for (l, t), gl in zip(cs, gls):
-        r, rs = rank(gl, tpls)
+        cs = _layout(band, LAST_N[0]); base = max(t for l, t in cs)
+    for l, t in cs:
+        r, rs = at(l, t)
+        if r == "?": return []
         s, ss = suit(a, l, t)
         res.append(dict(card=r + s, rank_conf=rs, suit_conf=ss, x=l + CW // 2, y=t + 90,
                         selected=bool(base - t > 15)))

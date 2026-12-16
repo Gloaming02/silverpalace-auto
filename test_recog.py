@@ -1,0 +1,118 @@
+"""Card layout regression tests using the existing rank templates."""
+import unittest
+from unittest.mock import Mock
+from target_guard import confirmed_target
+
+import numpy as np
+import recog
+
+
+class HandLayoutTests(unittest.TestCase):
+    def setUp(self):
+        self.addCleanup(recog.LAST_N.__setitem__, 0, recog.LAST_N[0])
+        recog.LAST_N[0] = None
+
+    def check_layout(self, n, raised=()):
+        frame = np.zeros((1080, 1920, 3), np.uint8)
+        templates = recog.templates()
+        ranks = 'KQJT986543'[:n]
+        pitch = min(110, 792 / (n - 1))
+        for i, rank in enumerate(ranks):
+            x, y = 518 + round(i * pitch), 809 - (60 if i in raised else 0)
+            frame[y:y+170, x:x+110] = 245
+            glyph = templates[rank][0]
+            frame[y+6:y+46, x+6:x+42][glyph > 127] = 0
+            frame[y+60:y+95, x+35:x+65] = (180, 20, 20)
+        cards = recog.read_hand(frame)
+        self.assertEqual([c['card'] for c in cards], [r+'R' for r in ranks])
+        self.assertEqual([i for i,c in enumerate(cards) if c['selected']], list(raised))
+
+    def test_normal_and_overlapping_cards(self):
+        for n in (8, 9, 10, 9, 8):
+            with self.subTest(n=n):
+                self.check_layout(n)
+                self.check_layout(n, (0, 3, n-1))
+
+    def test_ten_cards_on_resume(self):
+        self.check_layout(10, (1, 2, 5, 7, 9))
+
+class RecognitionChecks(unittest.TestCase):
+    def test_hand_counter_and_confidence(self):
+        import pilot
+        lines = [dict(t='5/12',cx=1600,cy=80),dict(t='10／10',cx=967,cy=1007)]
+        self.assertEqual(pilot.hand_size(lines),10)
+        self.assertIsNone(pilot.hand_size(lines[:1]))
+        cards = [dict(rank_conf=.9,suit_conf=.95) for _ in range(10)]
+        self.assertTrue(pilot.confident(cards,10))
+        self.assertFalse(pilot.confident(cards[:9],10))
+        self.assertFalse(pilot.confident([],None))
+        cards[-1]['rank_conf']=.79
+        self.assertFalse(pilot.confident(cards,10))
+
+    def test_shop_price_positions(self):
+        import pilot
+        lines = [dict(t='7',cx=835,cy=477),dict(t='5',cx=1375,cy=475)]
+        self.assertEqual(pilot.displayed_price(lines,1397,476),5)
+        self.assertEqual(pilot.displayed_price(lines,857,476),7)
+        self.assertIsNone(pilot.displayed_price(lines,857,698))
+        self.assertIsNone(pilot.displayed_price(lines*2,857,476))
+    def test_merged_price_button(self):
+        import pilot
+        for label in ('5|购买','值5|购买','5丨购买'):
+            self.assertEqual(pilot.displayed_price([dict(t=label,cx=1400,cy=476)],1397,476),5)
+        for label in ('购买','31购买','15元','5|更换'):
+            self.assertIsNone(pilot.displayed_price([dict(t=label,cx=1400,cy=476)],1397,476))
+
+
+class TargetTests(unittest.TestCase):
+    def test_normal_target(self):
+        read = Mock(return_value=1100)
+        self.assertEqual(confirmed_target(1100,read,300,'1100'),1100)
+        self.assertEqual(read.call_count,1)
+
+    def test_low_and_high(self):
+        for wrong in (110,71100,None):
+            read = Mock(side_effect=[wrong,1100,wrong,1100])
+            self.assertEqual(confirmed_target(wrong,read,300),1100)
+            self.assertEqual(read.call_count,4)
+
+    def test_persistent_spike(self):
+        self.assertIsNone(confirmed_target(71100,lambda:71100,300,'1100'))
+
+    def test_no_majority(self):
+        read = Mock(side_effect=[1500,1500,1100,None])
+        self.assertIsNone(confirmed_target(1100,read,300))
+
+    def test_real_decline_is_allowed(self):
+        read = Mock(return_value=900)
+        self.assertEqual(confirmed_target(900,read,1100),900)
+        self.assertEqual(read.call_count,4)
+
+
+class GuardTests(unittest.TestCase):
+    def test_bad_actions_are_rejected(self):
+        import pilot
+        for action,idx,discards in [('discard',[1],0),('play',[1,1],2),('play',[0],2),
+                                    ('play',[11],2),('play',[],2),('play',[1,2,3,4,5,6],1),
+                                    ('other',[1],3)]:
+            with self.subTest(action=action,idx=idx),self.assertRaises(SystemExit):
+                pilot.check_action(action,idx,10,discards)
+        pilot.check_action('play',[1,3,5,8,10],10,0)
+        pilot.check_action('discard',[10],10,1)
+
+class PurchaseTests(unittest.TestCase):
+    def test_upgrade_animation(self):
+        import pilot
+        from unittest.mock import patch
+        with patch.object(pilot.game, 'money', side_effect=[None, None, None, 26]) as read, \
+             patch.object(pilot.time, 'sleep'), patch.object(pilot, 'check'):
+            self.assertEqual(pilot.settled_balance(26),26)
+            self.assertEqual(read.call_count,4)
+
+    def test_never_infer_payment_from_a_missing_shop(self):
+        import pilot
+        from unittest.mock import patch
+        with patch.object(pilot.game, 'money', return_value=None) as read, \
+             patch.object(pilot.time, 'sleep'), patch.object(pilot, 'check'):
+            self.assertIsNone(pilot.settled_balance(26))
+            self.assertEqual(read.call_count,6)

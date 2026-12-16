@@ -27,7 +27,7 @@
 5. **首次打开可能弹出「Windows 已保护你的电脑」**：程序没有数字签名，点「更多信息 → 仍要运行」。
 6. 游戏放在第二块屏幕上运行未经测试。
 
-自己打包：`powershell -ExecutionPolicy Bypass -File build.ps1 -Public`（生成 zip 用的文件夹和单文件 exe）
+自己打包：`powershell -ExecutionPolicy Bypass -File build.ps1 -Public`（在 dist_public 生成 ZIP 和单文件 EXE）
 
 ## 从源码启动
 
@@ -43,7 +43,7 @@ pythonw -I -X utf8 app.pyw
 
 ## 依赖
 
-Python 3.11，`pip install rapidocr_onnxruntime opencv-python numpy pillow mss`
+Python 3.11，`pip install onnxocr-ppocrv6==0.0.1 onnxruntime opencv-python numpy pillow mss`
 
 游戏窗口要求：简体中文界面、1920×1080 客户区。
 
@@ -53,10 +53,15 @@ Python 3.11，`pip install rapidocr_onnxruntime opencv-python numpy pillow mss`
 - `campaign.py` 菜单流程（开局、结算、领奖、换角色）
 - `pilot.py` 局内循环（出牌、弃牌、商店）
 - `strategy.py` / `advise.py` / `market.py` / `score.py` 决策和计分
-- `look.py` 文字识别（RapidOCR，Windows OCR 兜底）、`capture.py` 后台截图、`recog.py` 手牌识别
+- `look.py` 文字识别（PP-OCRv6 small，Windows OCR 兜底）、`capture.py` 后台截图、`recog.py` 手牌识别
 - `clicker.py` 管理员点击助手（127.0.0.1:47321）
 - `HANDOFF.md` 机制、攻略和交接说明
 
 ## 声明
 
 非官方的个人自动化工具，与游戏开发商无关。使用前请确认符合游戏规则，风险自负。MIT 许可。
+
+
+### 发布包检查
+
+执行 `powershell -ExecutionPolicy Bypass -File build.ps1 -Public`。脚本移除可选的视频解码库，检测是否需要额外的 ONNX Runtime DLL，并运行打包后的 OCR 自检。检查失败会停止构建。发行包只包含 PP-OCRv6 small 的检测、识别权重和字典。封包时会检查开发模块和文件清单，校验 ZIP、EXE 中的压缩数据，并输出文件大小。

@@ -81,7 +81,7 @@ def read_num(box, grab=True):
     from PIL import Image, ImageDraw, ImageFont
     if grab: capture.grab(SHOT)
     p = os.path.join(tempfile.gettempdir(), 'sp_num.png')
-    raw = Image.open(SHOT).crop(box); raw.save(p)  # RapidOCR reads the bare crop best; padding with 'Gold' adds stray digits
+    raw = Image.open(SHOT).crop(box); raw.save(p)  # OCR reads the bare crop best; padding with 'Gold' adds stray digits
     d = re.sub(r'\D', '', ' '.join(l['t'] for l in look.ocr(p, 'en-US')))
     if d: return int(d)
     im = raw.convert('L')

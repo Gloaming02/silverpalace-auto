@@ -982,15 +982,24 @@ if __name__ == "__main__":
             from PIL import Image, ImageDraw, ImageFont
 
             im = Image.new("RGB", (400, 120), "white")
+            try:
+                font = ImageFont.truetype("msyh.ttc", 40)
+                sample = "竞秘成功 1234"
+            except OSError:  # Windows build runners may lack Chinese fonts
+                font = ImageFont.truetype("arial.ttf", 40)
+                sample = "Score 1234"
             ImageDraw.Draw(im).text(
                 (20, 30),
-                "竞秘成功 1234",
+                sample,
                 fill="black",
-                font=ImageFont.truetype("msyh.ttc", 40),
+                font=font,
             )
             p = os.path.join(os.environ.get("TEMP", "."), "sp_selftest.png")
             im.save(p)
             out.append("ocr: " + " | ".join(l["t"] for l in look.ocr(p)))
+            out.append("backend: " + str(look._last_backend))
+            if look._last_backend != "PP-OCRv6" or "1234" not in out[0]:
+                raise RuntimeError("PP-OCRv6 selftest failed")
             out.append("ok")
         except Exception:
             import traceback
