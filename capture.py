@@ -1,6 +1,7 @@
 """Capture the SilverPalace window (client area) to a PNG. Read-only: never clicks or focuses."""
-import ctypes, ctypes.wintypes as wt, sys
+import ctypes, ctypes.wintypes as wt, sys, time
 import mss, mss.tools
+from PIL import Image
 
 ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # per-monitor v2
 u = ctypes.windll.user32
@@ -39,15 +40,26 @@ def bg_shot(path):
     except Exception:
         return False
 
-def grab(path='shot.png'):
-    h = find_window()
-    if u.IsIconic(h): raise SystemExit('游戏窗口被最小化了')
-    box = client_rect(h)
-    if bg_shot(path): return path, box
-    with mss.mss() as s:
-        img = s.grab(box)
-        mss.tools.to_png(img.rgb, img.size, output=path)
-    return path, box
+SIZE = (1920, 1080)  # every crop and click coordinate is native 1920x1080 client px; never rescale
+SIZE_ERR = '分辨率异常'  # campaign.py stops at once on this prefix instead of retrying
+
+def grab(path='shot.png', retries=3):
+    """Capture the client area. The window can change size between the size check before a click and
+    this capture (fullscreen switching, alt-tab), so check the client rect and the saved image both,
+    wait and retry a few times, then stop with the size we saw."""
+    for i in range(retries + 1):
+        if i: time.sleep(.3)
+        h = find_window()
+        if u.IsIconic(h): raise SystemExit('游戏窗口被最小化了')
+        box = client_rect(h); size = (box['width'], box['height'])
+        if size != SIZE: continue
+        if not bg_shot(path):
+            with mss.mss() as s:
+                img = s.grab(box)
+                mss.tools.to_png(img.rgb, img.size, output=path)
+        with Image.open(path) as im: size = im.size  # PrintWindow sizes the frame at its own moment
+        if size == SIZE: return path, box
+    raise SystemExit(f'{SIZE_ERR}：游戏画面是 {size[0]}×{size[1]}，需要 1920×1080')
 
 if __name__ == '__main__':
     print(grab(sys.argv[1] if len(sys.argv) > 1 else 'shot.png'))

@@ -8,7 +8,7 @@ import ctypes, json, re, sys, time
 import os
 from pathlib import Path
 root = Path(__file__).resolve().parent; sys.path.insert(0, str(root))
-import act, look, advise, pilot
+import act, look, advise, pilot, capture
 
 log = pilot.log
 def text(ls): return '|'.join(l['t'].replace(' ', '') for l in ls)
@@ -155,6 +155,7 @@ def _main():
                 try: os.utime(root / 'auto.log')  # waiting, not hung: keeps the 45 s watchdog quiet
                 except OSError: pass
                 nap(1.5); continue
+            if str(e).startswith((capture.SIZE_ERR, '模板缺失')): return log('STOP', e)  # retrying can't fix these
             errors += 1; log('出错，重试', errors, e)
             if str(e) == 'F8' or errors >= 6: return log('STOP', e)
             nap(2)

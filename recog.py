@@ -7,6 +7,8 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 TPL = os.path.join(HERE, 'templates'); os.makedirs(TPL, exist_ok=True)
 CW = 110  # card width px
+GLYPH, GLYPH_FRAME = (40, 36), (1080, 1920)  # rank glyph h, w (every template's size); frame h, w
+RANKS = 'A23456789TJQK'  # templates() stops unless every rank has a usable template
 
 def imwrite(path, img):
     """cv2.imwrite fails silently on non-ASCII paths on Windows; encode then write bytes."""
@@ -51,7 +53,9 @@ def card_top(g, l):
     return 808
 
 def glyph(a, l, t):
-    g = cv2.cvtColor(a[t + 6:t + 46, l + 6:l + 42], cv2.COLOR_RGB2GRAY)
+    c = a[t + 6:t + 46, l + 6:l + 42]
+    if c.shape[:2] != GLYPH: return np.zeros(c.shape[:2], np.uint8)  # cut off (cvtColor asserts on empty): callers check the shape
+    g = cv2.cvtColor(c, cv2.COLOR_RGB2GRAY)
     return (g < 110).astype(np.uint8) * 255
 
 def suit(a, l, t):
@@ -73,7 +77,11 @@ def templates():
             # which later fails matchTemplate with (-215) !_templ.empty(); decode from bytes instead.
             buf = np.fromfile(os.path.join(TPL, f), np.uint8)
             t = cv2.imdecode(buf, cv2.IMREAD_GRAYSCALE) if buf.size else None  # imdecode raises on 0 bytes
-            if t is not None and t.size: out.setdefault(f.split('_')[0], []).append(t)
+            # A one-colour template has no features and TM_CCOEFF_NORMED scores it 1.0 against anything.
+            if t is not None and t.shape == GLYPH and t.min() < t.max(): out.setdefault(f.split('_')[0], []).append(t)
+    # A missing rank is never reported as '?': its cards match the nearest other rank with high confidence.
+    missing = [r for r in RANKS if r not in out]
+    if missing: raise SystemExit(f'模板缺失：缺少点数 {" ".join(missing)} 的可用模板（{TPL}），请重新下载安装')
     return out
 
 def rank(gl, tpls):
@@ -89,18 +97,23 @@ def rank(gl, tpls):
 def learn(a, labels):
     """labels like 'AM KM KS ...' -> save rank glyph templates."""
     for i, ((l, t), lab) in enumerate(zip(cards(a), labels.split())):
-        r = lab[:-1].replace('10', 'T')
-        imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), glyph(a, l, t))
+        r = lab[:-1].replace('10', 'T'); g = glyph(a, l, t)
+        if g.shape != GLYPH: continue  # cut off at the frame edge: would never match anything
+        imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), g)
 
 def read_hand(a):
+    """[] for a frame that can't be read (wrong size, card cut off): the caller grabs a new one."""
     tpls = templates(); res = []
+    if a.shape[:2] != GLYPH_FRAME: return []
     cs = cards(a); base = max(t for l, t in cs) if cs else 0
     raised = any(base - t > 15 for l, t in cs)
     if not raised: LAST_N[0] = len(cs)
     elif LAST_N[0] and LAST_N[0] != len(cs):
         cs = cards(a, LAST_N[0]); base = max(t for l, t in cs)
-    for l, t in cs:
-        r, rs = rank(glyph(a, l, t), tpls)
+    gls = [glyph(a, l, t) for l, t in cs]
+    if any(g.shape != GLYPH for g in gls): return []  # drop the whole hand, never a partial one
+    for (l, t), gl in zip(cs, gls):
+        r, rs = rank(gl, tpls)
         s, ss = suit(a, l, t)
         res.append(dict(card=r + s, rank_conf=rs, suit_conf=ss, x=l + CW // 2, y=t + 90,
                         selected=bool(base - t > 15)))
