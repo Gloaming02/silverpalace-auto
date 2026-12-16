@@ -1,7 +1,7 @@
 """SilverPalace 自动助手 — one window for both activities.
 
 竞秘 · 红藤秘弈 : runs campaign.py (auto progression through difficulties and characters)
-咖啡工坊         : runs coffee/coffee.py elevated (日常营业 all stages, or 峰值营业 single run)
+咖啡工坊         : runs coffee/coffee.py elevated (日常营业, 日常·速刷 or 峰值营业)
 """
 
 import ctypes, json, os, re, socket, subprocess, sys, threading, time, tkinter as tk
@@ -216,7 +216,7 @@ class Button(tk.Canvas):
 
 
 class ModeCard(tk.Canvas):
-    """Big selectable tile (咖啡: 日常营业 / 峰值营业): gold border and a tick when chosen."""
+    """Big selectable tile (咖啡工坊): gold border and a tick when chosen."""
 
     def __init__(self, parent, var, value, title, sub, cmd):
         super().__init__(parent, bg=parent["bg"], height=70, bd=0, highlightthickness=0)
@@ -356,6 +356,14 @@ def pretty(line):
     return stamp, "记录", body[:130], MUTED
 
 
+# 名称、卡片摘要、顶部操作说明
+COFFEE_MODES = {
+    "daily": ("日常营业", "未通关关卡", "逐关挑战未通关关卡，自动领取奖励"),
+    "fast": ("日常·速刷", "20 行程 / 次", "理论与实践 · 做完 5 杯退出，领奖后重开"),
+    "peak": ("峰值营业", "每局做满", "按当前选择自动领奖并重开，消耗以游戏显示为准"),
+}
+
+
 class App(tk.Tk):
     WIN_FILE = ROOT / "window.txt"
 
@@ -435,14 +443,13 @@ class App(tk.Tk):
         self.hero = Hero(main)
         self.hero.pack(fill="x", pady=(16, 0))
         self.settings = row(main, top=11)
-        self.modes = tk.Frame(main, bg=BG)  # 咖啡: two big side-by-side mode tiles
+        self.modes = tk.Frame(main, bg=BG)
+        self.coffee_hint = label(self.settings, "", 13, GOLD)
         self.mode_cards = []
-        for i, (val, name, sub) in enumerate(
-            [("daily", "日常营业", "打完所有未通关关卡并领奖"), ("peak", "峰值营业", "只跑一局，结算自己确认")]
-        ):
+        for i, (val, (name, sub, _)) in enumerate(COFFEE_MODES.items()):
             self.modes.columnconfigure(i, weight=1, uniform="mode")
             m = ModeCard(self.modes, self.mode, val, name, sub, self.refresh)
-            m.grid(row=0, column=i, sticky="ew", padx=(0, 10) if i == 0 else 0)
+            m.grid(row=0, column=i, sticky="ew", padx=(0, 10) if i < len(COFFEE_MODES) - 1 else 0)
             self.mode_cards.append(m)
         self.controls = []
         self.reward = tk.Checkbutton(
@@ -568,8 +575,10 @@ class App(tk.Tk):
         for c in ([self.reward] if key == "card" else self.controls):
             c.pack(side="left", padx=(0, 13))
         if key == "card":
+            self.coffee_hint.pack_forget()
             self.modes.pack_forget()
         else:
+            self.coffee_hint.pack(side="left")
             self.modes.pack(fill="x", pady=(10, 0), after=self.settings)
         self.refresh()
 
@@ -589,7 +598,7 @@ class App(tk.Tk):
             "已连接" if self.link else "开始竞秘时请求管理员权限"
         )
         info += "\n运行目录    " + ("可写" if self.valid else "请解压到可写目录")
-        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，每次需 5 行程，不购买补充。日常营业会消耗空闲行程领取奖励。"
+        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，每次需 5 行程，不购买补充。日常营业会消耗空闲行程领取奖励。\n日常·速刷每次领奖消耗 20 行程，峰值营业按当前选择自动领奖，行程消耗以游戏显示为准。\n两种循环模式均在行程不足时停止，不自动补充。"
         messagebox.showinfo("环境检查与操作说明", info, parent=self)
 
     def lines(self):
@@ -713,7 +722,7 @@ class App(tk.Tk):
                 self.launch_card()
             else:
                 (COFFEE_DIR / "stop.flag").unlink(missing_ok=True)
-                suffix = " peak" if self.mode.get() == "peak" else ""
+                suffix = {"peak": " peak", "fast": " fast"}.get(self.mode.get(), "")
                 exe, args = (
                     (sys.executable, "coffee" + suffix)
                     if FROZEN
@@ -841,20 +850,17 @@ class App(tk.Tk):
             text=desc + ("   ·   助手在线" if self.link else ""),
             fg=GREEN if ready else GOLD,
         )
-        mode = (
-            ("自动领奖" if self.rewards.get() else "跳过领奖")
-            if card
-            else ("日常营业" if self.mode.get() == "daily" else "峰值营业")
-        )
-        caption = (
-            "逐关挑战，通关后切换角色"
-            if card
-            else (
-                "完成未通关关卡并领取奖励"
-                if self.mode.get() == "daily"
-                else "完成一局，结算时手动核对费用"
-            )
-        )
+        if card:
+            start_title = "开始竞秘"
+            mode = "自动领奖" if self.rewards.get() else "跳过领奖"
+            caption = "逐关挑战，通关后切换角色"
+        else:
+            mode, _, caption = COFFEE_MODES[self.mode.get()]
+            start_title = ("开始" if self.mode.get() == "daily" else "开始循环 · ") + mode
+            self.coffee_hint.config(text=(
+                "领奖消耗空闲行程，跳过已通关关卡" if self.mode.get() == "daily"
+                else "循环领奖，行程不足时停止，不自动补充"
+            ))
         self.hero.refresh(not card, running, caption, mode)
         self.foot.config(
             text=(
@@ -876,7 +882,7 @@ class App(tk.Tk):
             (
                 "正在连接…"
                 if self.busy
-                else "运行中" if running else "开始竞秘" if card else f"开始{mode}"
+                else "运行中" if running else start_title
             ),
         )
         self.stop_btn.set(running or self.busy or self.restart_timer is not None)
@@ -904,15 +910,18 @@ class App(tk.Tk):
                 ("挑战失败", sum("失败，重新挑战" in l or "单局结束，失败" in l for l in events)),
             ]
         else:
+            # 日志只保留最近 400 行，循环领奖使用脚本确认的累计数。
+            total = next((int(m[1]) for line in reversed(events)
+                          if (m := re.search(r"已领取，累计 (\d+) 次", line))), None)
             data = [
                 (key, sum(value in l for l in events))
                 for key, value in [
                     ("完成配料", "下一步 1"),
                     ("控制火候", "控制火候"),
                     ("打发操作", "牛奶打发"),
-                    ("领取奖励", "已领取"),
                 ]
             ]
+            data.append(("累计领奖", total if total is not None else sum("已领取" in l for l in events)))
         for (t, n), (title, value) in zip(self.boxes, data):
             t.config(text=title)
             n.config(text=str(value) if events else "—")

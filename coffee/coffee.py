@@ -30,15 +30,17 @@ STOP = ROOT / "stop.flag"      # the GUI creates this file to stop the script
 RUNNING = ROOT / "running.flag"  # exists while the script runs, so the GUI can show its state
 
 
-def check():
+def check_stop():
     if STOP.exists():
         raise SystemExit("已停止（界面上点了停止）")
-    if (
-        u.GetAsyncKeyState(0x77) & 0x8001
-        or u.GetForegroundWindow() != h
-        or u.IsIconic(h)
-    ):
-        raise SystemExit("已停止，按下 F8 或游戏失去焦点")
+    if u.GetAsyncKeyState(0x77) & 0x8001:
+        raise SystemExit("已停止，按下 F8")
+
+
+def check():
+    check_stop()
+    if u.GetForegroundWindow() != h or u.IsIconic(h):
+        raise SystemExit("已停止，游戏失去焦点")
 
 
 def screen():
@@ -232,9 +234,28 @@ def run():
     if u.IsIconic(h):
         u.ShowWindow(h, 9)
     u.SetForegroundWindow(h)
+    # Windows 可能拒绝把别的进程窗口切到前台：模拟按一下 Alt 再试，最多等 15 秒（期间也可以手动点一下游戏）
+    for i in range(60):
+        check_stop()
+        if u.GetForegroundWindow() == h:
+            break
+        if i == 4:
+            log("等待游戏窗口到前台，可以点一下游戏窗口")
+        u.keybd_event(0x12, 0, 0, 0)
+        u.SetForegroundWindow(h)
+        u.keybd_event(0x12, 0, 2, 0)
+        time.sleep(0.25)
     time.sleep(0.8)
     log("开始，F8 停止")
-    peak = sys.argv[1:] == ["peak"]
+    peak = sys.argv[1:2] == ["peak"]
+    # 速刷：反复打日常营业最后一关「理论与实践」，做完前 5 杯就退出经营，拿 1 星领奖（每局 20 体力）
+    fast = sys.argv[1:] == ["fast"]
+    FAST_CUPS, FAST_LEVEL = 5, 6
+    cups = 0  # 本局已做完的杯数
+    quitting = False  # 速刷：5 杯已做完，正在退出经营
+    quits, quit_at = 0, 0.0
+    ending = False  # 速刷：已确认结束经营，等结算页
+    fast_runs = 0
     target = None
     last = time.monotonic()
     claimed = set()
@@ -246,40 +267,124 @@ def run():
     if len(sys.argv) == 2 and sys.argv[1].isdigit() and 1 <= int(sys.argv[1]) <= 7:
         target = int(sys.argv[1]) - 1
         stage = "play"
-    for iteration in range(3500):
+    rounds = 0  # 峰值营业：已开局数
+    claims = 0  # 循环模式：确认领奖次数
+    finished = 0  # 峰值营业：出现「营业完成」的局数
+    fails = 0  # 峰值营业：连续失败局数
+    started = claim_at = 0.0
+    ops = 0
+    while True:
+        ops += 1
+        if ops > 3500:  # 每局重新计数，峰值营业可以一直循环
+            raise SystemExit("操作已达上限")
         time.sleep(0.055)
         a = screen()
         if time.monotonic() - last > 28:
             save(a, "peak_state" if peak else "state")
-            raise SystemExit("等待界面超时，已停止")
+            raise SystemExit(
+                f"等待界面超时，已停止（峰值营业已完成 {finished} 局，领奖 {claims} 次）" if peak else "等待界面超时，已停止"
+            )
+        if match(a, "refill") > 0.8:
+            # 「空闲行程补充」：体力不够了。只点取消，绝不补充
+            time.sleep(0.4)
+            a = screen()
+            if match(a, "refill") > 0.8:
+                save(a, "peak_state" if peak else "state")
+                click(788, 763)
+                summary = f"峰值营业完成 {finished} 局，" if peak else ""
+                if fast or peak:
+                    summary += f"共领奖 {claims} 次"
+                raise SystemExit("体力不足（弹出空闲行程补充，已点取消），已停止。" + summary)
         if peak:
+            on_menu = match(a, "peak") > 0.85 and match(a, "peakstart") > 0.85
+            if match(a, "done") > 0.8 and match(a, "rating") > 0.8:
+                # 「营业完成」：显示经营评分，点击空白处继续
+                time.sleep(0.6)
+                a = screen()
+                if match(a, "done") < 0.8:
+                    continue
+                if stage != "after":
+                    finished += 1
+                    save(a, "peak_done")
+                    log("营业完成，第", rounds, "局")
+                click(960, 860)
+                stage = "after"
+                planned.clear()
+                last = time.monotonic()
+                time.sleep(1.5)
+                continue
+            if stage == "after" and on_menu:
+                log("已回到峰值营业页面")
+                stage = "menu"
+                continue
+            if stage == "after" and match(a, "daily") > 0.79:
+                # 结算后游戏回到「日常营业」标签，切回峰值营业
+                click(422, 124)
+                last = time.monotonic()
+                time.sleep(1.5)
+                continue
             if stage == "menu":
-                if not (
-                    match(a, "peak") > 0.85
-                    and match(a, "peakstart") > 0.85
-                    and match(a, "two") > 0.9
-                ):
-                    raise SystemExit("请打开峰值营业，检查费用为 2")
-                log("峰值营业，单局")
+                if not on_menu:
+                    if not rounds and (match(a, "beans") > 0.78 or match(a, "mix") > 0.78):
+                        rounds, stage, target = 1, "play", 7  # 从对局中间接着跑
+                        started = last = time.monotonic()
+                        continue
+                    if not rounds and match(a, "claim3") > 0.75:
+                        rounds, stage, target = 1, "after", 7  # 从领奖页接着跑
+                        continue
+                    if not rounds:
+                        raise SystemExit("请打开峰值营业页面后再启动")
+                    continue  # 刚退出结算，等回到峰值营业页面
+                time.sleep(0.6)
+                a = screen()
+                if not (match(a, "peak") > 0.85 and match(a, "peakstart") > 0.85):
+                    continue
+                # 仅核对开局页截图特征，不能据此推断领奖页的宝箱单价。
+                if match(a, "two") < 0.9:
+                    save(a, "peak_state")
+                    raise SystemExit(f"峰值营业开局界面与模板不符，已停止。共完成 {finished} 局，领奖 {claims} 次")
+                rounds += 1
+                log("峰值营业，第", rounds, "局")
                 click(1645, 940)
                 target = 7
                 stage = "play"
+                ops = 0
+                started = last = time.monotonic()
                 time.sleep(3)
                 continue
-            if match(a, "peak") > 0.85 and match(a, "peakstart") > 0.85:
-                save(a, "peak_state")
-                return log("已返回峰值营业，单局结束")
+            if on_menu and stage == "play":
+                if time.monotonic() - started > 6:
+                    save(a, "peak_state")
+                    raise SystemExit(f"点了开始仍停在峰值营业页面，可能资源不足，已停止，共完成 {finished} 局，领奖 {claims} 次")
+                continue
             if (
-                match(a, "claim") > 0.75
-                or match(a, "failed") > 0.84
-                or match(a, "again") > 0.78
+                stage in ("play", "after")
+                and (match(a, "failed") > 0.84 or match(a, "again") > 0.78)
+                and match(a, "claim3") <= 0.75
             ):
-                time.sleep(0.9)
-                save(screen(), "peak_state")
-                raise SystemExit("请在游戏中核对峰值营业结算和实际费用")
+                # 结算页但没有领取按钮：失败就退出重开，否则说明奖励已领不了
+                time.sleep(1.2)
+                a = screen()
+                if match(a, "claim3") > 0.75:
+                    continue
+                save(a, "peak_state")
+                if match(a, "failed") > 0.84 and match(a, "exit") > 0.8 and fails < 2:
+                    fails += 1
+                    log("峰值营业失败，退出后重开", fails)
+                    click(705, 990)
+                    stage = "menu"
+                    planned.clear()
+                    last = time.monotonic()
+                    time.sleep(1.8)
+                    continue
+                raise SystemExit(f"结算页没有可领取的奖励，已停止，共完成 {finished} 局，领奖 {claims} 次")
         if not peak and match(a, "daily") > 0.79:
+            if stage == "play" and fast and quitting:
+                raise SystemExit(f"退出后没有领奖页，已停止。共领奖 {claims} 次")
             if stage == "play":
                 save(a)
+                if fast:
+                    raise SystemExit(f"点了开始仍在关卡列表，可能体力不足，已停止，速刷共 {fast_runs} 局")
                 raise SystemExit("返回列表，未确认领奖")
             ls = levels(a)
             if not ls:
@@ -292,6 +397,13 @@ def run():
                     continue
                 log("关卡星数", ls)
                 save(a)
+                if fast:
+                    if len(ls) <= FAST_LEVEL:
+                        raise SystemExit("「理论与实践」还没解锁")
+                    target = FAST_LEVEL
+                    click(230, 248 + target * 106.67)
+                    time.sleep(0.85)
+                    continue
                 if ls == [3] * 7:
                     return log("全部七关满星")
                 candidates = [
@@ -303,14 +415,19 @@ def run():
                 click(230, 248 + target * 106.67)
                 time.sleep(0.85)
                 continue
-            if match(a, "start") > 0.78 and len(ls) > target and ls[target] == 0:
+            if match(a, "start") > 0.78 and len(ls) > target and (fast or ls[target] == 0):
                 # 当前关卡外侧的亮边
                 y = round(248 + 106.67 * target)
                 if a[y - 20 : y + 20, 50:58, 1].max() < 230:
                     continue
-                log("开始第", target + 1, "关")
+                if fast:
+                    fast_runs += 1
+                    log("速刷「理论与实践」，第", fast_runs, "局")
+                else:
+                    log("开始第", target + 1, "关")
                 click(1666, 933)
                 stage = "play"
+                cups, quitting, quits, quit_at, ending = 0, False, 0, 0.0, False
                 last = time.monotonic()
                 time.sleep(2)
             continue
@@ -318,6 +435,7 @@ def run():
             not peak
             and stage == "play"
             and match(a, "failed") > 0.84
+            and (not fast or match(a, "claim3") <= 0.75)
             and match(a, "again") > 0.84
         ):
             if retries >= 2:
@@ -325,12 +443,69 @@ def run():
             retries += 1
             planned.clear()
             last = time.monotonic()
+            if fast:
+                cups, quitting, quits, quit_at, ending = 0, False, 0, 0.0, False
+                ops = 0
             log("重新挑战")
             click(1210, 990)
             time.sleep(2)
             continue
+        if (fast or peak) and stage in ("play", "after") and match(a, "claim3") > 0.75:
+            # 领奖页：跳过并退出 / 重新挑战 / 领取奖励（速刷消耗 20；峰值营业按页面当前选择领取）
+            time.sleep(0.6)
+            a = screen()
+            if match(a, "claim3") <= 0.75:
+                continue
+            save(a, "reward")
+            r = a[925:952, 1332:1362].astype(int)
+            if ((r[:, :, 2] > 150) & (r[:, :, 1] < 100)).sum() > 30:
+                # 消耗数字变红 = 体力不够，点领取会弹补充窗口
+                raise SystemExit(
+                    f"体力不足，不再领取，已停止。共领奖 {claims} 次"
+                    + (f"，峰值营业完成 {finished} 局" if peak else "")
+                )
+            log("领取奖励，第", rounds if peak else fast_runs, "局")
+            click(1298, 988)
+            stage = "claim"
+            claim_at = last = time.monotonic()
+            time.sleep(1.5)
+            continue
+        if (fast or peak) and stage in ("play", "after") and match(a, "claim") > 0.75:
+            save(a, "reward")
+            raise SystemExit("无法核对该领奖页的行程消耗，已停止，请手动确认")
+        if (fast or peak) and stage == "claim" and match(a, "claim3") > 0.75:
+            if time.monotonic() - claim_at > 5:
+                save(a)
+                raise SystemExit(
+                    f"领取奖励没有反应，可能体力不足，已停止。共领奖 {claims} 次"
+                )
+            continue
+        if (fast or peak) and stage == "claim" and match(a, "exit") > 0.8 and match(a, "again") > 0.78:
+            time.sleep(0.45)
+            a = screen()
+            if match(a, "exit") < 0.8 or match(a, "again") < 0.78 or match(a, "claim3") > 0.75:
+                continue
+            save(a, "received")
+            claims += 1
+            fails = retries = ops = 0
+            log(f"已领取，累计 {claims} 次")
+            target = 7 if peak else FAST_LEVEL
+            if peak:
+                rounds += 1
+                started = time.monotonic()
+                log("重新挑战，峰值营业第", rounds, "局")
+            else:
+                fast_runs += 1
+                log("速刷：重新挑战，第", fast_runs, "局")
+            click(1213, 988)
+            stage = "play"
+            cups, quitting, quits, quit_at, ending = 0, False, 0, 0.0, False
+            planned.clear()
+            last = time.monotonic()
+            time.sleep(2)
+            continue
         if (
-            not peak
+            not (fast or peak)
             and stage == "play"
             and match(a, "claim") > 0.75
             and match(a, "cost") > 0.72
@@ -348,7 +523,7 @@ def run():
             time.sleep(1)
             last = time.monotonic()
             continue
-        if stage == "claim" and match(a, "exit") > 0.8 and match(a, "again") > 0.78:
+        if not (fast or peak) and stage == "claim" and match(a, "exit") > 0.8 and match(a, "again") > 0.78:
             time.sleep(0.45)
             a = screen()
             if match(a, "exit") < 0.8 or match(a, "again") < 0.78:
@@ -368,12 +543,47 @@ def run():
             planned.clear()
             time.sleep(0.7)
             continue
+        if quitting:
+            # 速刷：按 Esc 暂停，点「退出经营」，「结束经营」框点确认，结算后照常领奖
+            now = time.monotonic()
+            if match(a, "endrun") > 0.8:
+                log("速刷：确认结束经营")
+                click(1131, 640)
+                ending = True
+                last = now
+                time.sleep(1.5)
+                continue
+            if ending:
+                continue  # 结束动画，等结算页
+            if match(a, "paused") > 0.75:
+                save(a, "fast_quit")
+                log("速刷：点击退出经营")
+                click(191, 985)
+                quit_at = last = now
+                time.sleep(1.2)
+                continue
+            if now - quit_at > 2.5:
+                if quits >= 4:
+                    save(a)
+                    raise SystemExit("速刷：没找到「退出经营」，已停止")
+                quits += 1
+                log("速刷：已做", cups, "杯，按 Esc 暂停")
+                check()
+                u.keybd_event(0x1B, 1, 0, 0)
+                time.sleep(0.06)
+                u.keybd_event(0x1B, 1, 2, 0)
+                quit_at = now
+            continue
         step = 0 if match(a, "beans") > 0.78 else 1 if match(a, "mix") > 0.78 else -1
         if step < 0:
             if match(a, "heat") > 0.75:
                 heat(a)
             elif match(a, "foam") > 0.69:
                 foam(a)
+            continue
+        if fast and cups >= FAST_CUPS:
+            # 第 6 杯的点单界面出现，说明前 5 杯（含火候/奶泡）都已做完
+            quitting = True
             continue
         if step not in planned:
             v = order(a, step)
@@ -419,11 +629,12 @@ def run():
             clicks = 0
             log("下一步", step, items)
             click(1610, 988)
+            if step == 1:
+                cups += 1
             planned.clear()
             reset = 0
             last = time.monotonic()
             time.sleep(0.36 if not step else (0.44 if target >= 4 else 1.5))
-    raise SystemExit("操作已达上限")
 
 
 if __name__ == "__main__":
