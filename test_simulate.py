@@ -1,0 +1,24 @@
+import os, unittest
+import simulate
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+class SimulateTests(unittest.TestCase):
+    def test_parse_log(self):
+        real = simulate.parse_log(os.path.join(HERE, 'tests_data', 'sample_log.txt'))
+        self.assertEqual(real['targets'], [150, 300, 2000])
+        self.assertEqual((real['plays'], real['disc']), (4, 3))
+        self.assertEqual((real['income'], real['reroll'], real['money']), (6, 5, 3))
+        self.assertEqual(sum(real['offers'].values()), 6)
+        self.assertEqual([(r['reached'], r['won']) for r in real['runs']], [(3, False)])
+
+    def test_run_is_reproducible(self):
+        cfg = simulate.parser().parse_args(['--targets', '150,225,300'])
+        a = simulate.Run(cfg, 7).play(); b = simulate.Run(cfg, 7).play()
+        self.assertEqual(a, b)
+        self.assertIn(a['won'], (True, False))
+
+
+if __name__ == '__main__':
+    unittest.main()
