@@ -7,6 +7,47 @@ class StrategyTests(unittest.TestCase):
         self.state = dict(knowers=[dict(id='double', name='双射之冠', red=16)],
                           levels={}, plays=2, disc=0, seen=[])
 
+    def test_rose_viii_alliance_flush_pair(self):
+        from advise import evaluate
+        self.state.update(offline_eval=True, levels={'同族': [125, 21]}, knowers=[
+            dict(id='named', name='节俭', joy=1.5),
+            dict(id='alliance', name='同盟'),
+            dict(id='named', name='饱和集', red=32),
+            dict(id='named', name='孪生之冠'),
+            dict(id='named', name='二进之冠')])
+        for red, hand, expected in [(32, 'QF TF 7S 3S 2F', 15660),
+                                    (36, 'AS AF KS 6F 4F', 20878),
+                                    (40, 'AM 8M 8R 5M 2R', 21442)]:
+            self.state['knowers'][2]['red'] = red
+            result = evaluate(hand.split(), self.state, discards=3)
+            self.assertEqual(result['牌型'], '同族')
+            self.assertEqual(result['分数'], expected)
+
+    def test_afu_iii_fractional_score(self):
+        from advise import evaluate
+        self.state.update(offline_eval=True, levels={'同族': [80, 12]}, knowers=[
+            dict(id='named', name='血蔷之冠', joy=1.5),
+            dict(id='named', name='孪生之冠'),
+            dict(id='named', name='饱和集', red=20)])
+        result = evaluate('JR 6R 5R 4R 2R'.split(), self.state, discards=0)
+        self.assertEqual(result['传闻'] * result['可信度'], 6901.5)
+        self.assertEqual(result['分数'], 18988 - 12087)
+        del self.state['offline_eval']
+        live = evaluate('JR 6R 5R 4R 2R'.split(), self.state, discards=0)
+        self.assertEqual(live['分数'], 6902)
+
+    def test_late_shop_with_three_empty_slots(self):
+        import market
+        st = dict(offline_eval=True,cur_round='11/14', slots=6, knowers=[{}] * 3)
+        self.assertTrue(market.should_reroll(st, 16, 2))
+        self.assertFalse(market.should_reroll(st, 16, 2, refreshed=True))
+        self.assertFalse(market.should_reroll(st, 16, 2, count_known=False))
+        self.assertFalse(market.should_reroll(st, 14, 2))
+        self.assertFalse(market.should_reroll(st, 16, 3))
+        self.assertFalse(market.should_reroll(dict(st, slots=5), 16, 2))
+        self.assertFalse(market.should_reroll(dict(st, cur_round='10/14'), 16, 2))
+        self.assertTrue(market.should_reroll(dict(st, cur_round='1/14'), 23, 0))
+
     def test_take_guaranteed_win(self):
         cards = 'AS 9M 8M AM JM 7M 3R 9R'.split()
         action, _, choice = strategy.plan(cards, self.state, 2090)
@@ -47,6 +88,42 @@ class StrategyTests(unittest.TestCase):
         self.assertEqual(action, 'discard')
         self.assertTrue(1 <= len(drop) <= 5)
         self.assertTrue(set(drop) <= set(range(1, 9)))
+
+
+
+class TwoPlayTests(unittest.TestCase):
+    def test_last_stand_saves_full_house(self):
+        from copy import deepcopy
+        import advise
+        cards='AS AM AR KS KF 8M 6R 3F'.split()
+        st=dict(offline_eval=True,knowers=[dict(name='最后一战',id='named')],levels={},disc=0,plays=2,seen=[])
+        snapshot=deepcopy(st)
+        action,idx,first=strategy.plan(cards,st,1100)
+        self.assertEqual(action,'play')
+        self.assertTrue(set(idx).isdisjoint({1,2,3,4,5}))
+        self.assertEqual(st,snapshot)
+        left=[c for i,c in enumerate(cards,1) if i not in idx]
+        final=dict(st,last_play=True,plays=1)
+        second=advise.solve(left,final,discards=0)[0]
+        self.assertGreaterEqual(first['分数']+second['分数'],1100)
+        self.assertEqual(second['分数'],2034)
+
+    def test_no_reuse_no_mutation(self):
+        import advise
+        from copy import deepcopy
+        st=dict(knowers=[dict(id='named',name='双射之冠',red=0),
+                         dict(id='named',name='饱和集',red=0)],levels={},disc=0,plays=2)
+        hand='AS AM KS KM 8F 7F 3S 2R'.split()
+        choices=advise.solve(hand,st,discards=0)
+        before=deepcopy(st)
+        self.assertIsNone(strategy.two_play_finish(choices,st,999999,choices[0]))
+        self.assertEqual(st,before)
+
+    def test_win_now_even_with_last_stand(self):
+        st=dict(offline_eval=True,knowers=[dict(name='最后一战',id='named')],levels={},disc=0,plays=2)
+        cards='AS AM AR KS KF 8M 6R 3F'.split()
+        action,idx,first=strategy.plan(cards,st,678)
+        self.assertEqual((action,first['分数']),('play',678))
 
 
 if __name__ == '__main__':

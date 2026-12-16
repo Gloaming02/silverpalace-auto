@@ -111,7 +111,7 @@ class Run:
             if me >= seen:  # pilot: my score >= target but no victory screen -> it stops (分数异常)
                 self.aborted = True; return me
             st['last_play'] = st['plays'] == 1
-            action, idx, best = strategy.plan(hand, st, seen - me)
+            action, idx, best = getattr(self, 'decide', strategy.plan)(hand, st, seen - me)
             chosen = [hand[i - 1] for i in idx]
             if action == 'play':
                 got = advise.evaluate(chosen, st, discards=st['disc'])
@@ -139,8 +139,13 @@ class Run:
         self.money += gain
 
     # ---- shop, as in pilot.shop() ----
+    def extra_purchase(self, shop):
+        """Optional offline policies may trade after ordinary purchases."""
+        return False
+
     def shop(self):
         st = self.st; shop = [draw_offer(self.rng, *self.pool) for _ in SLOTS]
+        refreshed = False
         for turn in range(7):
             rows = market.offers(st, screen(shop))
             for w, n, x, y, rec in rows:
@@ -153,7 +158,10 @@ class Run:
                 st['owned'].append(n); self.log(f'  买 {n} {cost} 余 {self.money}')
                 break
             else:
-                if self.money >= market.REROLL_MIN and turn < market.REROLL_TURNS:
+                if self.extra_purchase(shop):
+                    continue
+                if market.should_reroll(st, self.money, turn, refreshed=refreshed):
+                    refreshed = True
                     self.money -= self.cfg.reroll; shop = [draw_offer(self.rng, *self.pool) for _ in SLOTS]
                     self.log(f'  刷新 余 {self.money}')
                     continue

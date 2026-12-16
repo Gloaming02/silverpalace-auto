@@ -1,4 +1,4 @@
-﻿"""Best play for current hand with the knowers held (state.json). Extends score.py.
+"""Best play for current hand with the knowers held (state.json). Extends score.py.
 Knower effect ids (top-to-bottom order in state['knowers']):
   even4   偶合之冠: each scored even card (10,8,6,4,2) +4 可信度 (per-card, applied first)
   moon    金月之冠: each scored 月牙 +3 可信度 (per-card), then +10 可信度
@@ -29,6 +29,7 @@ def val(c): return 11 if c[0] == 'A' else min(10, RANKS.index(c[0]) + 2)
 suit_bonus={'金月之冠':'M','霜雪之冠':'S','血蔷之冠':'R','长风之冠':'F'}
 
 def evaluate(cards, st, joy=(), discards=4):
+    offline = st.get('offline_eval', False)
     ks = [k['id'] for k in st['knowers']]
     if 'alliance' in ks:  # 同盟: 月牙=蔷薇, 雪花=羽毛 for suit checks
         name = classify([c[0] + {'R': 'M', 'F': 'S'}.get(c[1], c[1]) for c in cards])
@@ -71,9 +72,12 @@ def evaluate(cards, st, joy=(), discards=4):
         if n=='同谋':red+=3*len(names)
         if n=='双子之冠' and pair:red+=8
         if n=='双射之冠' and pair:red+=8
-        if n=='孪生之冠' and pair:blue+=50
+        # 同盟同族也可能含对子，孪生之冠只加一次。
+        if n=='孪生之冠' and (pair or (offline and flush and len(cnt)<len(used))):blue+=50
         if n=='默契之冠' and name in ('双发','三二互证'):blue+=60
         if n=='二进之冠' and len(used)==2:red+=15
+        if offline and n=='同乐之冠' and flush:red+=10
+        if offline and n=='镜中之冠' and name in ('双发','三二互证'):red+=10
         if n=='血亲之冠' and flush:blue+=60
         if n=='亲与爱' and flush:red*=2
         if n=='顺与从' and straight:red*=3
@@ -86,7 +90,7 @@ def evaluate(cards, st, joy=(), discards=4):
         blue+=k.get('blue',0);red+=k.get('red',0)
         red*=k.get('mult',1)
         red*=k.get('joy',1)
-    return dict(牌型=name, 计分牌=used, 传闻=blue, 可信度=round(red, 2), 分数=round(blue * red))
+    return dict(牌型=name, 计分牌=used, 传闻=blue, 可信度=round(red, 2), 分数=int(blue * red) if offline else round(blue * red))
 
 def solve(hand, st=None, joy=(), discards=4):
     st = st or load_state(); cards = parse(hand) if isinstance(hand, str) else hand; out = []
