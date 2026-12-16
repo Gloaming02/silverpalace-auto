@@ -91,17 +91,27 @@ class Run:
         return self.cfg.hand + sum(k['name'] == '特权' for k in self.st['knowers'])
 
     # ---- one round, as in pilot.hand() ----
+    def misread(self, opp):
+        """What the bot thinks the target is. With --misread P, one digit is dropped or doubled."""
+        if self.rng.random() >= self.cfg.misread: return opp
+        d = str(opp); i = self.rng.randrange(len(d))
+        seen = int(d[:i] + d[i + 1:]) if self.rng.random() < .5 else int(d[:i] + d[i] + d[i:])
+        return opp if seen < 100 else seen  # pilot refuses a target under 100 and re-reads
+
     def round(self, rnd, total, opp):
         st = self.st
         st.update(cur_round=f'{rnd}/{total}', disc=st['max_disc'], plays=st['max_plays'], pred=0, seen=[])
         deck = [r + s for r in RANKS for s in 'MRSF']; self.rng.shuffle(deck)
         order = lambda c: (-RANKS.index(c[0]), c[1])  # the game shows the hand sorted high to low
         hand = sorted(deck[:self.hand_size()], key=order); deck = deck[self.hand_size():]
-        me = 0
+        me = 0; seen = self.misread(opp)
+        if seen != opp: self.log(f'  目标读错 {opp} -> {seen}')
         while me < opp:
             if st['plays'] < 1: return me
+            if me >= seen:  # pilot: my score >= target but no victory screen -> it stops (分数异常)
+                self.aborted = True; return me
             st['last_play'] = st['plays'] == 1
-            action, idx, best = strategy.plan(hand, st, opp - me)
+            action, idx, best = strategy.plan(hand, st, seen - me)
             chosen = [hand[i - 1] for i in idx]
             if action == 'play':
                 got = advise.evaluate(chosen, st, discards=st['disc'])
@@ -150,12 +160,12 @@ class Run:
                 return
 
     def play(self):
-        targets = self.cfg.targets; total = len(targets)
+        targets = self.cfg.targets; total = len(targets); self.aborted = False
         for rnd, opp in enumerate(targets, 1):
             me = self.round(rnd, total, opp)
             self.log(f'回合 {rnd}/{total} 目标 {opp} 得分 {me} 钱 {self.money} 知情者 {[k["name"] for k in self.st["knowers"]]}')
             if me < opp:
-                return dict(won=False, lost_at=rnd, knowers=len(self.st['knowers']), owned=self.st['owned'])
+                return dict(won=False, lost_at=rnd, aborted=self.aborted, knowers=len(self.st['knowers']), owned=self.st['owned'])
             if rnd == total: break
             self.income(); self.shop()
         return dict(won=True, lost_at=None, knowers=len(self.st['knowers']), owned=self.st['owned'])
@@ -208,7 +218,9 @@ def parse_log(path):
     out = dict(runs=[r for r in runs if r['won'] is not None])
     if targets:
         n = max(targets, key=lambda k: sum(map(len, targets[k].values())))
-        out['targets'] = [round(stat.median(targets[n][r])) for r in sorted(targets[n]) if r <= n]
+        # Targets are read by OCR: take the reading seen most often, and show rounds where readings disagree.
+        out['targets'] = [Counter(targets[n][r]).most_common(1)[0][0] for r in sorted(targets[n]) if r <= n]
+        out['disagree'] = {r: dict(Counter(v).most_common(4)) for r, v in sorted(targets[n].items()) if len(set(v)) > 1}
         out['complete'] = sorted(targets[n]) == list(range(1, n + 1))
         out['runs'] = [r for r in out['runs'] if r['total'] == n]
     if starts:
@@ -245,6 +257,8 @@ def report(results, total, real=None):
     n = len(results); wins = sum(r['won'] for r in results)
     se = (wins / n * (1 - wins / n) / n) ** .5
     print(f'模拟 {wins}/{n} = {wins / n:.1%} (±{1.96 * se:.1%})')
+    stuck = sum(r.get('aborted', False) for r in results)
+    if stuck: print(f'其中 {stuck} 局因目标读低而停下（分数异常）')
     lost = Counter(r['lost_at'] for r in results if not r['won'])
     alive = n; ralive = len(real['runs']) if real else 0
     rlost = Counter(r['reached'] for r in real['runs'] if not r['won']) if real else {}
@@ -277,6 +291,7 @@ def parser():
     p.add_argument('--interest', type=int, default=1, help='per 5 held')
     p.add_argument('--interest-cap', type=int, default=5)
     p.add_argument('--reroll', type=int, default=5, help='price of 更换')
+    p.add_argument('--misread', type=float, default=0, metavar='P', help='chance per round that the bot misreads the target')
     p.add_argument('--verbose', type=int, default=0, metavar='N', help='print N runs hand by hand instead')
     return p
 
@@ -293,7 +308,8 @@ def apply_log(cfg, argv):
     if 'income' in real and '--per-play' not in given: cfg.per_play = 0  # the median already includes them
     if 'income' in real and '--interest' not in given: cfg.interest = 0
     if 'offers' in real: cfg.pool = reweigh(real['offers'])
-    print('从日志读到:', {k: v for k, v in real.items() if k not in ('runs', 'offers')},
+    for r, v in real.get('disagree', {}).items(): print(f'回合 {r} 目标读数不一致: {v}  (用 {real["targets"][r - 1]})')
+    print('从日志读到:', {k: v for k, v in real.items() if k not in ('runs', 'offers', 'disagree')},
           f'商店出货 {sum(real.get("offers", {}).values())} 次')
     if real.get('complete') is False: print('注意: 不是每一回合都有目标分记录，缺的回合用不了')
     return real
