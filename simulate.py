@@ -177,7 +177,7 @@ def parse_log(path):
     import ast, re, statistics as stat
     targets, starts, shop_money, offers, rerolls, income, runs = {}, [], [], Counter(), [], [], []
     run = None; last_money = None; prev = None  # prev: what the last shop line was after ('shop' / 'buy')
-    rnd = None
+    rnd = None; hand_targets = {}
     with open(path, encoding='utf-8', errors='replace') as f:
         for line in f:
             line = line.rstrip('\n'); body = line[9:] if re.match(r'\d\d:\d\d:\d\d ', line) else line
@@ -189,7 +189,9 @@ def parse_log(path):
                 r, n = int(m[1]), int(m[2])
                 if run is None or (r == 1 and int(m[3]) == 0 and run['reached'] > 1):
                     run = dict(reached=1, total=n, won=None); runs.append(run)
-                if r != rnd and int(m[3]) == 0: starts.append((int(m[5]), int(m[6])))
+                if r != rnd and int(m[3]) == 0:
+                    starts.append((int(m[5]), int(m[6])))
+                    hand_targets.setdefault(n, {}).setdefault(r, []).append(int(m[4]))  # logs older than 目标已核对
                 run['reached'] = max(run['reached'], r); run['total'] = n
                 rnd = r
                 continue
@@ -216,6 +218,7 @@ def parse_log(path):
             elif (body.startswith('失败') or body.startswith('单局结束，失败')) and run: run['won'] = False; run = None
             elif body.startswith('开新局'): run = None; last_money = None; prev = None
     out = dict(runs=[r for r in runs if r['won'] is not None])
+    if not targets: targets = hand_targets; out['targets_from'] = '出弃'
     if targets:
         n = max(targets, key=lambda k: sum(map(len, targets[k].values())))
         # Targets are read by OCR: take the reading seen most often, and show rounds where readings disagree.
@@ -308,6 +311,8 @@ def apply_log(cfg, argv):
     if 'income' in real and '--per-play' not in given: cfg.per_play = 0  # the median already includes them
     if 'income' in real and '--interest' not in given: cfg.interest = 0
     if 'offers' in real: cfg.pool = reweigh(real['offers'])
+    if 'targets' not in real: print('注意: 日志里没有目标分，用的是占位目标')
+    elif real.get('targets_from'): print('注意: 日志里没有「目标已核对」行（旧版本日志），目标分取自每回合第一手的「出弃」行')
     for r, v in real.get('disagree', {}).items(): print(f'回合 {r} 目标读数不一致: {v}  (用 {real["targets"][r - 1]})')
     print('从日志读到:', {k: v for k, v in real.items() if k not in ('runs', 'offers', 'disagree')},
           f'商店出货 {sum(real.get("offers", {}).values())} 次')

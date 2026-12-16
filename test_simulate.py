@@ -14,6 +14,17 @@ class SimulateTests(unittest.TestCase):
         self.assertEqual(real['disagree'], {2: {300: 2, 30: 1}})  # an OCR misread is outvoted
         self.assertEqual([(r['reached'], r['won']) for r in real['runs']], [(3, False)])
 
+    def test_parse_old_log_without_verified_targets(self):
+        import tempfile
+        with open(os.path.join(HERE, 'tests_data', 'sample_log.txt'), encoding='utf-8') as f:
+            lines = [l for l in f if '目标已核对' not in l]
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, 'old.log')
+            with open(path, 'w', encoding='utf-8') as f: f.writelines(lines)
+            real = simulate.parse_log(path)
+        self.assertEqual(real['targets_from'], '出弃')  # falls back to the first hand's 出弃 line
+        self.assertEqual(len(real['targets']), 3)
+
     def test_run_is_reproducible(self):
         cfg = simulate.parser().parse_args(['--targets', '150,225,300'])
         a = simulate.Run(cfg, 7).play(); b = simulate.Run(cfg, 7).play()
