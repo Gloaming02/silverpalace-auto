@@ -31,7 +31,6 @@ def click(x,y,delay=.7):
 def text(lines):return '|'.join(l['t'].replace(' ','').replace('／','/') for l in lines)
 def num(box):return game.read_num(box,grab=False)
 from strategy import plan
-import planner
 ENHANCED = False
 VERIFY_SELECTION = True
 
@@ -122,7 +121,11 @@ def hand(st,ls):
             money = game.money()
             st['money'] = money if money is not None and 0 <= money <= 150 else None
             st['balance_round'] = rnd
-        action,idx,best=planner.choose(cards,st,opp-me)
+        import es_play
+        if not st.get('seen'):
+            st['base_hand'] = max(1,len(cards)-sum(k['name']=='特权' for k in st['knowers']))
+            st['max_plays'] = st['plays']
+        action,idx,best=es_play.choose(cards,st,opp-me)
     else:
         action,idx,best=plan(cards,st,opp-me)
     check_action(action,idx,len(cards),st["disc"])
@@ -176,6 +179,9 @@ def settled_balance(expected):
     return balance
 
 def shop(st,ls):
+    if ENHANCED and re.fullmatch(r'(?:[1-9]|1[0-3])/14',st.get('cur_round') or ''):
+        import es_shop
+        return es_shop.shop(st)
     import market,auto
     for turn in range(7):
         check()
