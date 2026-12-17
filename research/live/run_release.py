@@ -308,7 +308,11 @@ def knower_slot_y(ls):
     return (lab['cy'] + 48) if lab else None
 
 
-PITCH = 55        # knower list pitch (measured 2026-12-17: centres ~280, 335, 390, 445, 495, 550 at 6 slots)
+PITCH = 55        # kept for logs; the real pitch depends on how many knowers are HELD (calibrated 2026-12-17):
+#   held 1-5: centres ~280, 344, 407, 471, 535 (pitch ~63);  held 6: ~280, 334, 389, 442, 497, 551 (pitch ~55)
+#   held 7 (狂热): not measured -> name search fallback in open_knower
+def pitch(n):
+    return 63 if n <= 5 else 55
 
 
 def _popup(i, y):
@@ -330,7 +334,7 @@ def open_knower(st, i):
     n = len(st['knowers'])
     order = [i] + sorted((j for j in range(n) if j != i), key=lambda j: abs(j - i))
     for j in order:
-        y = y0 + PITCH * j
+        y = y0 + pitch(n) * j
         ls2, pop = _popup(j, y)
         txt = ''.join(l['t'].replace(' ', '') for l in pop)
         if want in txt:
@@ -512,6 +516,84 @@ def value_shop(st, ls):
     return True
 
 
+# ------------------------------------------------------------------ CAL: knower-list calibration run (not a strategy)
+CAL = dict(last=None, sold_round=None, deep=[5, 4, 3])
+
+def calibrate(st, why):
+    """Read-only: click every slot at y0 + PITCH*j, record which knower's popup opens and where 出售 is."""
+    ls = look.look()[0]
+    if any(l['t'].replace(' ', '') == '出售' for l in ls):
+        close_popup(); ls = look.look()[0]
+    lab = next((l for l in ls if '知情者' in l['t'] and l['cx'] < 500 and l['cy'] < 400), None)
+    y0 = knower_slot_y(ls)
+    names = [k['name'] for k in st['knowers']]
+    rows = []
+    shot = save_shot(f'callist{len(names)}', look.SHOT)
+    for j in range(len(names)):
+        y = y0 + pitch(len(names)) * j
+        ls2, pop = _popup(j, y)
+        txt = ''.join(l['t'].replace(' ', '') for l in pop)
+        hit = [n for n in names if n[:2] in txt]
+        btn_ = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
+        rows.append(dict(slot=j, click_y=y, popup_names=hit, expected=names[j], ok=(hit == [names[j]]),
+                         sell_btn=[btn_['cx'], btn_['cy']] if btn_ else None,
+                         fated_text=bool(re.search('宿命|无法卖出', txt))))
+        close_popup()
+    rec('calibration', why=why, count=len(names), label=[lab['t'], lab['cx'], lab['cy']] if lab else None,
+        y0=y0, pitch=pitch(len(names)), rows=rows, shot=shot)
+    pilot.log('标定', len(names), '张', ['%d:%s%s' % (r['slot'], (r['popup_names'] or ['?'])[0], '' if r['ok'] else '✗') for r in rows])
+    CAL['last'] = tuple(names)
+    return rows
+
+
+def cal_shop(st, ls):
+    rnd = st['cur_round']; rerolls = 0
+    for step in range(14):
+        pilot.check()
+        ls = look.look()[0]; t = pilot.text(ls)
+        if '桌边服务' not in t or '下一回合' not in t or '领取' in t or '确认' in t: return False
+        if reconcile(st, t) is None and '知情者' in t: return False
+        if st['knowers'] and tuple(k['name'] for k in st['knowers']) != CAL['last']:
+            calibrate(st, 'count/order changed'); ls = look.look()[0]
+        money = stable_money()
+        if money is None: pilot.log('停止，钱读不到'); return False
+        full = len(st['knowers']) >= st['slots']
+        nonfated = [i for i, k in enumerate(st['knowers']) if not k.get('fated') and isinstance(k.get('paid'), int)]
+        if full and CAL['sold_round'] != rnd and nonfated:
+            want = CAL['deep'][0]; CAL['deep'] = CAL['deep'][1:] + CAL['deep'][:1]
+            i = min(nonfated, key=lambda j: abs(j - want))
+            CAL['sold_round'] = rnd
+            refund = sell_knower(st, i, 0, money)
+            rec('cal_sell', want_slot=want, index=i, refund=refund)
+            continue
+        items = screen_items(ls)
+        held = {k['name'] for k in st['knowers']}
+        cands = [(it['price'], q['slot'], it, q) for it, q in items if it and it['name'] not in market.LAGER
+                 and q.get('kind') != 'seal' and it['name'] not in names_mod.SEALS and (q.get('rarity') or q.get('kind') == 'knower')
+                 and it['name'] not in held and it['price'] <= money]
+        if not full and cands:
+            price, slot, item, q = min(cands, key=lambda c: c[0])
+            x, y = SLOTS[slot]
+            rec_k = dict(id=vp.IDS.get(item['name'], 'named'), name=item['name'], paid=price, fated=q['fated'])
+            st['pending'] = rec_k; pilot.save(st)
+            pilot.click(x, y, 1.25)
+            after = pilot.settled_balance(money - price)
+            if after != money - price:
+                pilot.log('交易待核实', money, item['name'], price, after); return False
+            st['knowers'].append(rec_k); st['pending'] = None; st.setdefault('owned', []).append(item['name']); pilot.save(st)
+            pilot.log('标定买入', item['name'], price, after, '宿命' if q['fated'] else '')
+            rec('buy', action='cal_buy', item=item, before=money, after=after, knowers=knower_view(st))
+            continue
+        cost_r = CFG.reroll + rerolls
+        if not full and money >= cost_r + 3 and any(l['t'].strip() == '更换' and abs(l['cx'] - 748) < 25 for l in ls):
+            pilot.click(*REROLL, 1.55); after = stable_money()
+            rec('reroll', before=money, after=after, cost_model=cost_r, cost_actual=(money - after) if after is not None else None)
+            if after is None or after == money: pilot.log('更换未确认'); return False
+            rerolls += 1; continue
+        return any(l['t'].replace(' ', '') == '下一回合' and abs(l['cx'] - 1203) < 25 for l in ls)
+    return True
+
+
 # B: record the released shop screens without changing them
 _offers = market.offers
 def recording_offers(st, ls, **kw):
@@ -558,8 +640,9 @@ def start_run(char, rounds, diff):
         ls, t = page(); refill_guard(ls, t)
         if f'回合1/{rounds}' in t and '回合开始' in t:
             return 'banner'
-        if any(w in t for w in ('领取奖励', '红藤尽头', '竞秘失败', '点击空白处继续', '点击任意处继续')) or (
-                btn(ls, '重新挑战') and btn(ls, '退出')):
+        if '开始竞秘' not in t and (any(w in t for w in ('领取奖励', '竞秘失败', '点击空白处继续', '点击任意处继续'))
+                                     or ('红藤尽头' in t and btn(ls, '结算')) or (btn(ls, '重新挑战') and btn(ls, '退出'))):
+            # (the level page also shows the node name 红藤尽头: it is a settlement only with the 结算 button)
             after_run(more=True); continue                 # leftover settlement of a previous run: skip, retry
         if '开始竞秘' in t:
             if f'难度{"Ⅲ" if diff == "III" else diff}' not in t and f'难度{diff}' not in t:
@@ -611,7 +694,8 @@ def one_run(arm, char, rounds, diff, resume=None, note=''):
     RUN.update(id=rid, file=f, shots=shots, seq=seq, arm=arm)
     HAND_CTX['prev'] = None; STATS.clear(); RUN['errs'] = 0; RUN['exc'] = 0
     pilot.ENHANCED = True; pilot.VERIFY_SELECTION = True
-    pilot.shop = value_shop if arm == 'E_s' else RELEASED_SHOP
+    pilot.shop = value_shop if arm == 'E_s' else cal_shop if arm == 'CAL' else RELEASED_SHOP
+    CAL.update(last=None, sold_round=None)
     st = advise.load_state()
     commit, bad = verify_sources()
     if resume:
@@ -658,7 +742,7 @@ def one_run(arm, char, rounds, diff, resume=None, note=''):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--schedule', default='', help='comma list of arms, e.g. E_s,B,E_s')
-    ap.add_argument('--arm', choices=['B', 'E_s'])
+    ap.add_argument('--arm', choices=['B', 'E_s', 'CAL'])
     ap.add_argument('--char', default='阿芙'); ap.add_argument('--rounds', type=int, default=14)
     ap.add_argument('--diff', default='III'); ap.add_argument('--resume')
     ap.add_argument('--check', action='store_true'); ap.add_argument('--sell-probe', action='store_true')
