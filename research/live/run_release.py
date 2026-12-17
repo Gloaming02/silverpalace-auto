@@ -315,6 +315,14 @@ def pitch(n):
     return 63 if n <= 5 else 55
 
 
+def ptext(pop):
+    """Popup text with known OCR misreads fixed (names.ALIAS, e.g. 李生之冠 -> 孪生之冠)."""
+    t = ''.join(l['t'].replace(' ', '') for l in pop)
+    for bad, good in names_mod.ALIAS.items():
+        if len(bad) >= 2: t = t.replace(bad, good)
+    return t
+
+
 def _popup(i, y):
     pilot.click(340, y, 1.0)
     ls2 = look.look()[0]
@@ -336,7 +344,7 @@ def open_knower(st, i):
     for j in order:
         y = y0 + pitch(n) * j
         ls2, pop = _popup(j, y)
-        txt = ''.join(l['t'].replace(' ', '') for l in pop)
+        txt = ptext(pop)
         if want in txt:
             if j != i: rec('knower_order_mismatch', want=st['knowers'][i]['name'], index=i, found_at=j)
             return y, pop, ls2
@@ -372,7 +380,7 @@ def inspect_knowers(st):
     out = []
     for i, k in enumerate(st['knowers']):
         y, pop, ls = open_knower(st, i)
-        txt = ''.join(l['t'].replace(' ', '') for l in pop)
+        txt = ptext(pop)
         out.append(dict(i=i, knower=k, y=y, popup=ocr_rows(pop), name_ok=k['name'][:2] in txt))
         rec('knower_inspect', knower=k, slot_index=i, y=y, popup=ocr_rows(pop), name_in_popup=k['name'][:2] in txt,
             sell_word=bool(re.search('出售|卖出', txt)), fated_text=bool(re.search('宿命|无法卖出|不可出售', txt)),
@@ -389,7 +397,7 @@ def sell_knower(st, i, item_price, money):
     k = st['knowers'][i]
     expected = VT.refund(k)
     y, pop, ls = open_knower(st, i)
-    txt = ''.join(l['t'].replace(' ', '') for l in pop)
+    txt = ptext(pop)
     shot = save_shot('sellpopup', look.SHOT)
     sell_btn = next((l for l in pop if re.search('出售|卖出', l['t'])), None)
     shown = None
@@ -532,7 +540,7 @@ def calibrate(st, why):
     for j in range(len(names)):
         y = y0 + pitch(len(names)) * j
         ls2, pop = _popup(j, y)
-        txt = ''.join(l['t'].replace(' ', '') for l in pop)
+        txt = ptext(pop)
         hit = [n for n in names if n[:2] in txt]
         btn_ = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
         rows.append(dict(slot=j, click_y=y, popup_names=hit, expected=names[j], ok=(hit == [names[j]]),
@@ -555,8 +563,18 @@ def cal_shop(st, ls):
         if reconcile(st, t) is None and '知情者' in t: return False
         if st['knowers'] and tuple(k['name'] for k in st['knowers']) != CAL['last']:
             calibrate(st, 'count/order changed'); ls = look.look()[0]
+        if CAL.get('five') == []:
+            raise SystemExit('CAL5 完成：持有 5 张时的卖卡测试已做完')
         money = stable_money()
         if money is None: pilot.log('停止，钱读不到'); return False
+        if CAL.get('five') and len(st['knowers']) == 5:
+            i = CAL['five'][0]
+            if st['knowers'][i].get('fated') or not isinstance(st['knowers'][i].get('paid'), int):
+                raise SystemExit('CAL5 目标卡不可卖，停止')
+            CAL['five'].pop(0)
+            refund = sell_knower(st, i, 0, money)
+            rec('cal_sell', mode='held5', index=i, refund=refund)
+            continue
         full = len(st['knowers']) >= st['slots']
         nonfated = [i for i, k in enumerate(st['knowers']) if not k.get('fated') and isinstance(k.get('paid'), int)]
         if full and CAL['sold_round'] != rnd and nonfated:
@@ -696,6 +714,7 @@ def one_run(arm, char, rounds, diff, resume=None, note=''):
     pilot.ENHANCED = True; pilot.VERIFY_SELECTION = True
     pilot.shop = value_shop if arm == 'E_s' else cal_shop if arm == 'CAL' else RELEASED_SHOP
     CAL.update(last=None, sold_round=None)
+    if SELL.get('cal5'): CAL['five'] = [4, 3]
     st = advise.load_state()
     commit, bad = verify_sources()
     if resume:
@@ -719,7 +738,7 @@ def one_run(arm, char, rounds, diff, resume=None, note=''):
             err = 'exception ' + repr(e)[:200]
         if err and any(k in err for k in ('鼠标', '前台', '失焦')):
             rec('pause', reason=err[:120]); time.sleep(3); continue
-        if err and not err.startswith(('F8', 'PROBE', '出现补充', '出售', '停止')) and RUN.get('errs', 0) < 5 \
+        if err and not err.startswith(('F8', 'PROBE', 'CAL5', '出现补充', '出售', '停止')) and RUN.get('errs', 0) < 5 \
                 and not (RUNTIME / 'card.stop').exists():
             RUN['errs'] = RUN.get('errs', 0) + 1                      # campaign.py: retry up to 6 errors
             rec('retry_after_error', err=err[:200], n=RUN['errs']); time.sleep(2); continue
@@ -746,6 +765,7 @@ def main():
     ap.add_argument('--char', default='阿芙'); ap.add_argument('--rounds', type=int, default=14)
     ap.add_argument('--diff', default='III'); ap.add_argument('--resume')
     ap.add_argument('--check', action='store_true'); ap.add_argument('--sell-probe', action='store_true')
+    ap.add_argument('--cal5', action='store_true', help='CAL: with 5 held, sell slot 5 then slot 4, then stop')
     ap.add_argument('--inspect', action='store_true', help='once: open held-knower popups read-only')
     ap.add_argument('--note', default='')
     a = ap.parse_args()
@@ -755,7 +775,7 @@ def main():
     print('targets', CFG.targets, 'reroll', CFG.reroll, getattr(CFG, 'reroll_step', None))
     if bad: raise SystemExit('module check failed')
     if a.check: return
-    SELL['probe'] = a.sell_probe; SELL['inspect'] = a.inspect
+    SELL['probe'] = a.sell_probe; SELL['inspect'] = a.inspect; SELL['cal5'] = a.cal5
     arms = [x for x in a.schedule.split(',') if x] or [a.arm]
     if a.resume:
         rid, res, err = one_run(arms[0], a.char, a.rounds, a.diff, a.resume, a.note)
