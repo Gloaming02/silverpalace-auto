@@ -29,7 +29,7 @@ def val(c): return 11 if c[0] == 'A' else min(10, RANKS.index(c[0]) + 2)
 suit_bonus={'金月之冠':'M','霜雪之冠':'S','血蔷之冠':'R','长风之冠':'F'}
 
 def evaluate(cards, st, joy=(), discards=4):
-    offline = st.get('offline_eval', False)
+    offline = st.get('enhanced') or st.get('offline_eval', False)
     ks = [k['id'] for k in st['knowers']]
     if 'alliance' in ks:  # 同盟: 月牙=蔷薇, 雪花=羽毛 for suit checks
         name = classify([c[0] + {'R': 'M', 'F': 'S'}.get(c[1], c[1]) for c in cards])

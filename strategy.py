@@ -61,7 +61,7 @@ def plan(cards,st,need):
             high=sum(c[0] in 'KQ' for c in left) if '加冕' in owned else 0
             return 4*pairs+3*high+len(b['位置'])
         best=max((b for b in choices if b['分数']==score and b['牌型']==best['牌型'] and b['计分牌']==best['计分牌']),key=potential)
-    if st.get('offline_eval') and plays==2 and disc==0:
+    if (st.get('enhanced') or st.get('offline_eval')) and plays==2 and disc==0:
         # Keep the normal tie-breaker if it already leaves a winning follow-up.
         best=two_play_finish(choices,st,need,best) or best
     return 'play',best['位置'],best

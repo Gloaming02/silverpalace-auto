@@ -57,6 +57,7 @@ def watchdog():
     threading.Thread(target=loop, daemon=True).start()
 
 def main():
+    pilot.ENHANCED = '--classic' not in sys.argv
     kernel = ctypes.windll.kernel32
     kernel.CreateMutexW.restype = ctypes.c_void_p
     mutex = kernel.CreateMutexW(None, False, r'Local\SilverPalaceCampaign')

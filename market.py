@@ -80,3 +80,13 @@ def offers(st,ls,*,weights=None):
         if w>=8:rows.append((w,n,x,y,rec))
     return sorted(rows,key=lambda item:-item[0])
 
+
+
+def select_lagers(st, rows):
+    """Prefer upgrades to the two most frequently played hand types."""
+    played = st.get('played', {})
+    top = sorted(played, key=played.get, reverse=True)[:2]
+    main = {name for name in top if played[name] >= 2}
+    if len(main) < 2:
+        main.update(('成对', '双发'))
+    return [row for row in rows if row[1] not in LAGER or LAGER[row[1]][0] in main]

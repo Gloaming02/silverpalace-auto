@@ -10,7 +10,8 @@ LAST='';CLICKS=0
 def log(*a):
     global LAST
     msg=time.strftime('%H:%M:%S ')+' '.join(map(str,a))
-    msg=re.sub(r'(?i)UID\s*[:：]?\s*\d+','UID:****',msg)  # never log the account UID
+    from privacy import scrub
+    msg=scrub(msg)
     LAST=msg[9:]
     try:print(msg,flush=True)
     except (UnicodeError,OSError,ValueError):pass  # console code page (e.g. cp950) may lack a character
@@ -30,6 +31,8 @@ def click(x,y,delay=.7):
 def text(lines):return '|'.join(l['t'].replace(' ','').replace('／','/') for l in lines)
 def num(box):return game.read_num(box,grab=False)
 from strategy import plan
+import planner
+ENHANCED = True
 def hand_size(lines):
     # Below the cards, away from the round counter and the draw pile.
     for line in lines:
@@ -103,7 +106,14 @@ def hand(st,ls):
     st['won_wait']=0
     st['last_play']=st['plays']==1
     st['targets'].setdefault(n,{})[r]=opp
-    action,idx,best=plan(cards,st,opp-me)
+    if ENHANCED:
+        if st.get('balance_round') != rnd:
+            money = game.money()
+            st['money'] = money if money is not None and 0 <= money <= 150 else None
+            st['balance_round'] = rnd
+        action,idx,best=planner.choose(cards,st,opp-me)
+    else:
+        action,idx,best=plan(cards,st,opp-me)
     check_action(action,idx,len(cards),st["disc"])
     log(rnd,me,'/',opp,'出弃',st['plays'],st['disc'],' '.join(cards),best['牌型'],best['分数'],action,idx)
     check()
@@ -172,6 +182,7 @@ def shop(st,ls):
         if count:st['slots']=int(count[2])
         save(st)
         rows=market.offers(st,ls)
+        if ENHANCED:rows=market.select_lagers(st,rows)
         log('商店',money,[l['t'] for l in ls if min(abs(l['cy']-309),abs(l['cy']-531))<10],[(r[0],r[1]) for r in rows])
         if money is None:time.sleep(.8);money=game.money()  # label sometimes unreadable right after a purchase
         if money is None and turn>0:return True  # already shopped this round: just go on to the next round
