@@ -668,6 +668,10 @@ def main():
         if (HERE / 'stop_after').exists(): print('stop_after present'); break
         start_run(a.char, a.rounds, a.diff)
         st = advise.load_state()
+        if st.get('slots') != 6 and not st.get('knowers') and st.get('cur_round') is None:
+            # campaign.new_run copies the previous run's cap (a 狂热 edition: 知情者上限+1); 阿芙 starts at 6
+            pilot.log('新局知情者上限从', st.get('slots'), '重置为 6（上一局狂热词条遗留）')
+            st['slots'] = 6; pilot.save(st)
         if st.get('max_plays') != 3 or st.get('slots') != 6 or st.get('knowers'):
             raise SystemExit(f'新局状态异常 {st.get("max_plays")} {st.get("slots")} {len(st.get("knowers", []))}')
         rid, res, err = one_run(arm, a.char, a.rounds, a.diff, None, a.note)
