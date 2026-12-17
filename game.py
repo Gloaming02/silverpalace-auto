@@ -50,25 +50,39 @@ def cmd_look():
             print('建议', r['位置'], r['牌型'], f"{r['传闻']}x{r['可信度']}={r['分数']}")
     json.dump(h, open(os.path.join(tempfile.gettempdir(), 'sp_hand.json'), 'w'))
 
-def select(idx):
+def select(idx, before=None):
     """Wait for a stable selection before toggling again, including after the final click."""
     desired=set(idx)
+    tpls = recog.templates() if before is not None else None
+
+    def scan():
+        frame, cards = hand(stable=False)
+        if before is not None:
+            return cards, recog.checked_selection(frame, cards, before, tpls=tpls)
+        return cards, {i+1 for i,c in enumerate(cards) if c['selected']}
+
+    got = None
     for attempt in range(4):
         time.sleep(.36)
-        _,h=hand(stable=False)
-        def raised(cards):
-            return {i+1 for i,c in enumerate(cards) if c['selected']}
-        got=raised(h)
+        h, got = scan()
+        if got is None:
+            continue
         if attempt or got:
             time.sleep(.22)
-            _,other=hand(stable=False)
-            if len(other)!=len(h) or raised(other)!=got:continue
+            other, confirmed = scan()
+            if len(other)!=len(h) or confirmed!=got:
+                got = None
+                continue
         if got==desired:return
         if attempt==3 or not desired.issubset(range(1,len(h)+1)):break
         for i in sorted(got ^ desired):
             c=h[i-1]
-            act('click',c['x'],c['y']-(60 if c['selected'] else 0))
+            if before is not None and i not in got:
+                # A false top may place the observed click point above the card.
+                c=before[i-1]
+            act('click',c['x'],c['y']-(60 if i in got else 0))
             time.sleep(.13)
+    if got is None: raise SystemExit('选牌后牌面或位置无法确认，未出牌')
     raise SystemExit(f'选中不符: 想要 {sorted(idx)} 实际 {sorted(got)}，未出牌')
 
 def cmd_go(btn, idx, wait):

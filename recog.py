@@ -171,6 +171,64 @@ def read_hand(a):
                         selected=bool(base - t > 15)))
     return res
 
+def checked_selection(a, current, before, *, tpls=None):
+    """Verify vertical movement against the confirmed hand, never the desired move.
+
+    Return None on an ambiguous frame. The caller must then rescan without clicking.
+    """
+    if not before or len(current) != len(before) or a.shape[:2] != GLYPH_FRAME:
+        return None
+    if tpls is None:
+        tpls = templates()
+    selected = set()
+    for i, (old, now) in enumerate(zip(before, current), 1):
+        if old['selected'] or abs(old['x'] - now['x']) > 12:
+            return None
+        normal = old['y'] - 90
+        top = now['y'] - 90
+        expected = old['card']
+        left = now['x'] - CW // 2
+
+        def matches(y):
+            # Raised cards expand slightly, shifting the left corner a few pixels.
+            xs = (left, old['x'] - CW // 2, left - 5, left + 5)
+            for x in dict.fromkeys(xs):
+                if x == left and y == top:
+                    r, score = now['card'][0], now['rank_conf']
+                else:
+                    g = glyph(a, x, y)
+                    if g.shape != GLYPH:
+                        continue
+                    r, score = rank(g, tpls)
+                if (score < .8 or r != expected[0]) and y < normal - 15:
+                    # Raised cards are about 1.14x larger in the 1080p capture.
+                    corner = a[y:y+55, x:x+52]
+                    if corner.shape[:2] == (55, 52):
+                        g = glyph(cv2.resize(corner, (46, 48)), 0, 0)
+                        r, score = rank(g, tpls)
+                if score >= .8 and r == expected[0]:
+                    # Overlap can obscure the suit. A clear contradiction is unsafe.
+                    if y == top:
+                        s, confidence = now['card'][-1], now['suit_conf']
+                    else:
+                        s, confidence = suit(a, left, y)
+                    return confidence < .6 or s == expected[1]
+            return False
+
+        if abs(normal - top) <= 15:
+            if not matches(top):
+                return None
+            continue
+        if top > normal:
+            return None
+        up, down = matches(top), matches(normal)
+        if up == down:
+            return None
+        if up:
+            selected.add(i)
+    return selected
+
+
 if __name__ == '__main__':
     a = load(sys.argv[1])
     if len(sys.argv) > 2 and sys.argv[2] == 'learn': learn(a, sys.argv[3])
