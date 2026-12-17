@@ -379,6 +379,7 @@ class App(tk.Tk):
         self.first = True
         self.mode = tk.StringVar(value="daily")
         self.enhanced = tk.BooleanVar(value=True)
+        self.verify_selection = tk.BooleanVar(value=True)
         self.rewards = tk.BooleanVar(value=True)
         self.log_key = None
         self.demo = "--preview" in sys.argv
@@ -474,7 +475,11 @@ class App(tk.Tk):
             variable=self.rewards,
             command=self.refresh,
         )
-        for c in [self.reward, self.smart, *self.controls]:
+        self.verify = tk.Checkbutton(
+            self.settings, text="选牌校验", variable=self.verify_selection,
+            command=self.refresh,
+        )
+        for c in [self.reward, self.smart, self.verify, *self.controls]:
             c.config(
                 bg=BG,
                 selectcolor=CARD,
@@ -587,9 +592,9 @@ class App(tk.Tk):
         for k, (lbl, line) in self.tabs.items():
             lbl.config(fg=GOLD if key == k else MUTED)
             line.config(bg=GOLD if key == k else BG)
-        for c in (self.reward, self.reward_hint, *self.controls):
+        for c in (self.reward, self.reward_hint, self.verify, *self.controls):
             c.pack_forget()
-        for c in ([self.reward, self.reward_hint] if key == "card" else self.controls):
+        for c in ([self.reward, self.reward_hint, self.verify] if key == "card" else self.controls):
             c.pack(side="left", padx=(0, 13))
         if key == "card":
             self.coffee_hint.pack_forget()
@@ -814,6 +819,8 @@ class App(tk.Tk):
         args = sub("card") + (["--rewards"] if self.rewards.get() else [])
         if not self.enhanced.get():
             args.append("--classic")
+        if not self.verify_selection.get():
+            args.append("--skip-selection-check")
         pos = self.log_size(CARD_LOG)
         with open(ROOT / "pilot_run.txt", "a", encoding="utf8") as out:
             self.proc = subprocess.Popen(
@@ -894,8 +901,11 @@ class App(tk.Tk):
         )
         if card:
             start_title = "开始竞秘"
+            self.reward_hint.config(text="每次 5 行程，不补充")
+            self.verify.config(fg=TEXT if self.verify_selection.get() else GOLD)
             mode = "自动领奖" if self.rewards.get() else "跳过领奖"
-            caption = "逐关挑战，通关后切换角色"
+            caption = ("逐关挑战，通关后切换角色" if self.verify_selection.get()
+                       else "已关闭选牌校验，漏点可能导致出错牌")
         else:
             mode, _, caption = COFFEE_MODES[self.mode.get()]
             start_title = ("开始" if self.mode.get() == "daily" else "开始循环 · ") + mode
@@ -915,7 +925,7 @@ class App(tk.Tk):
                 )
             )
         )
-        for c in [self.reward, self.smart, *self.controls]:
+        for c in [self.reward, self.smart, self.verify, *self.controls]:
             c.config(state="disabled" if running or self.busy else "normal")
         for m in self.mode_cards:
             m.set(not (running or self.busy))

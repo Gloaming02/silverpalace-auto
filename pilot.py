@@ -33,6 +33,17 @@ def num(box):return game.read_num(box,grab=False)
 from strategy import plan
 import planner
 ENHANCED = True
+VERIFY_SELECTION = True
+
+def pick_cards(idx, before):
+    if VERIFY_SELECTION:
+        return game.select(idx, before=before)
+    # The caller already checked the hand twice and validated every index.
+    for i in sorted(idx):
+        c = before[i-1]
+        click(c['x'], c['y'], .13)
+    time.sleep(.36)
+
 def hand_size(lines):
     # Below the cards, away from the round counter and the draw pile.
     for line in lines:
@@ -122,7 +133,7 @@ def hand(st,ls):
             or [c['card'] for c in again]!=cards):
         raise SystemExit('手牌变化')
     st['selecting']=True;save(st)
-    game.select(idx, before=again)
+    pick_cards(idx, again)
     st.pop('selecting')
     if action=='play':
         click(*game.PLAY_BTN,.2)
