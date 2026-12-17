@@ -86,3 +86,29 @@
   3. 白银生长卖出时扣除未来收入；
   4. 实机接入 thrift 需要读余额（`game.money()`）并写入 `st['money']`；
   5. 实机试跑前需要用户同意。
+
+## 2026-12-17 成长卡研究（A–F 阶段）交接
+
+- **报告**：`research/FINAL_REPORT_GROWTH.md`，包括对五个问题的回答、策略回退、平均通关时间、模拟器可信度，以及实机采集计划。
+- **汇总表**：`research/results/growth_report.txt`，由 `python research/growth_report.py` 生成，会读取所有现有的 CSV。
+- **原始逐局数据**：
+
+  | 文件 | 种子 |
+  |---|---|
+  | `growth_e1_part1_valid.csv`、`growth_e1_A.csv`、`growth_e1_C.csv` | 50000–50599 |
+  | `growth_e2.csv`、`growth_e2_C.csv`、`growth_e2_D.csv` | 51000–53999 |
+  | `growth_sens.csv` | 54000–54599 |
+  | `growth_rules*.csv` | 55000–55599 |
+
+  - `growth_rules_inj_ss_part2.csv` 是中断后补跑的部分。
+  - `growth_e1_oldprice_INVALID.csv` 用的是错误价格，不要使用。
+- **复现**：完整命令行在 `run_growth_v2.sh`、`run_growth_d.sh`、`run_growth_e.sh`、`run_growth_f.sh`。
+- **未使用的种子**：70000 及以后，留给将来的验证。
+- **已知问题**：
+  - `value_policy.py` 的 `room` 判断在 `sell=False` 且满槽时会禁止刷新，所以"禁卖"实验混入了"满槽不刷新"这个因素，详见报告第 6 节。
+  - 机器人的成长值估计不会用实际得分校正，详见报告第 5.2 节。
+- **建议的下一步**：
+  1. 先在实机核对饱和集的规则。
+  2. 测试危险门控（GATE）。
+  3. 补一组"禁卖但满槽仍可刷新"的对照。
+  4. 正式版分两步接入：先接入 value_h6r25 买牌加核心卡必买，再接入 thrift。

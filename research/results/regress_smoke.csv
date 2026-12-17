@@ -1,0 +1,5 @@
+﻿preset,seed,a,b,lost_a,lost_b,shops_identical,div_kind,div_index,div_round,div_shop_round,act_a,act_b,hand,need,plays,disc,p_a,p_b,p_best,best,third_better,cf_flip1,cf_lost_round,critical_round,b_money_at_crit,b_knowers_at_crit,a_money_at_crit,a_knowers_at_crit,crit_is_lost_round
+afu,30003,value_h6r25+mcold,value_h6r25+thrift_cap_oldrefill,0,7,0,play,1,2,,"play [1, 2, 3, 4, 5]","discard [4, 5, 6, 7, 8]",AS KS QR 6F 6M 5F 4R 2M,225,3,3,0.996,0.99,0.996,"play [1, 2, 3, 4, 5]",0,7,0,7,22,1,19,1,1
+afu,30020,value_h6r25+mcold,value_h6r25+thrift_cap_oldrefill,0,5,0,play,0,1,,"play [1, 2, 3, 7, 8]","discard [2, 4, 5, 6, 7]",AS KM QS JF 5M 3M 2F 2S,150,3,3,1.0,1.0,1.0,"play [1, 2, 3, 7, 8]",0,5,0,5,19,1,12,1,1
+afu,30022,value_h6r25+mcold,value_h6r25+thrift_cap_oldrefill,0,8,0,play,1,2,,"play [1, 2, 3, 6, 7]","discard [1, 2, 3, 6, 8]",KF KM JR TS 8S 7R 7S 6F,225,3,3,1.0,0.992,1.0,"play [1, 2, 3, 6, 7]",0,8,0,8,29,6,25,6,1
+afu,30034,value_h6r25+mcold,value_h6r25+thrift_cap_oldrefill,0,8,0,play,0,1,,"play [1, 2, 3, 6, 7]","discard [2, 3, 6, 7]",AF KR QR TF 9F 7R 7S 4F,150,3,3,1.0,1.0,1.0,"play [1, 2, 3, 6, 7]",0,0,9,1,5,0,5,0,0

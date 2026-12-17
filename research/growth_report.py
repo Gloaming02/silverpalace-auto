@@ -135,6 +135,32 @@ def restart_time(rows, preset, arm):
         say(f'| {label} | {kept / n:.1%} | {wins / n:.1%} | {tot_t / n / 60:.1f} 分 | {tot_t / wins / 60:.1f} 分 | {n / wins:.2f} |')
 
 
+def by_shop(rows, title, shops):
+    """Sensitivity tables: same seeds across shop/rule variants; each arm vs livefull and vs the 基准 arm on the same variant."""
+    say(f'\n## {title}')
+    for preset in ('afu', 'rose'):
+        say(f'\n### {preset}')
+        say('| 商店/规则假设 | 方案 | 局数 | 胜率 | 95% 区间 | 对比 livefull 负转胜/胜转负 | 对比基准 负转胜/胜转负 | 输在1–6 | 输在7–13 | 输在第14 |')
+        say('|---|---|---|---|---|---|---|---|---|---|')
+        for shop in shops:
+            d = defaultdict(dict)
+            for r in rows:
+                if r['preset'] == preset and r['shop'] == shop:
+                    d[r['policy']][int(r['seed'])] = r
+            if not d: continue
+            lf = d.get('livefull', {}); bs = d.get(BASE + '#log=1') or d.get(BASE) or {}
+            for pol in sorted(d, key=lambda q: (q != 'livefull', q not in (BASE, BASE + '#log=1'), q)):
+                rs = d[pol]; n = len(rs); w = sum(r['lost'] == '0' for r in rs.values()); lo, hi = wilson(w, n)
+                def pair(ref):
+                    if not ref or ref is rs: return '—'
+                    a = sum(1 for s, r in rs.items() if s in ref and ref[s]['lost'] != '0' and r['lost'] == '0')
+                    b = sum(1 for s, r in rs.items() if s in ref and ref[s]['lost'] == '0' and r['lost'] != '0')
+                    return f'{a}/{b} (p={sign_p(a, b):.2g})'
+                L = Counter(int(r['lost']) for r in rs.values())
+                say(f'| {shop} | {arm_label(pol)} | {n} | {w / n:.1%} | {lo:.1%}–{hi:.1%} | {pair(lf)} | {pair(bs)} | '
+                    f'{sum(v for k, v in L.items() if 1 <= k <= 6)} | {sum(v for k, v in L.items() if 7 <= k <= 13)} | {L[14]} |')
+
+
 def main():
     say('# 成长卡研究结果（模拟器，离线）')
     e1 = load('growth_e1_part1_valid.csv', 'growth_e1_A.csv', 'growth_e1_C.csv')
@@ -152,6 +178,15 @@ def main():
                 holding(e2, p, arm)
                 funnel(e2, p, arm)
                 restart_time(e2, p, arm)
+    sens = load('growth_sens.csv')
+    if sens:
+        by_shop(sens, '三、商店假设敏感性（种子 54000–54599；s_core70/130 = 核心卡出现率 ×0.7/×1.3，s_edp15/32 = 属性总率 15%/32%）',
+                ['structured', 's_core70', 's_core130', 's_edp15', 's_edp32'])
+    rules = load('growth_rules.csv', 'growth_rules_nosell.csv', 'growth_rules_inj_sat.csv', 'growth_rules_inj_ss.csv', 'growth_rules_inj_ss_part2.csv')
+    if rules:
+        by_shop(rules, '四、卡牌规则误读敏感性（种子 55000–55599；只改"真实游戏"，机器人仍按原规则推算）。'
+                'r_sat2=饱和集每次+2，r_sat0=饱和集不成长，r_ss2=双射之冠只认对子和两对，r_nobonus=三张未实测加成都不存在',
+                ['structured', 'r_sat2', 'r_sat0', 'r_ss2', 'r_nobonus'])
     open(os.path.join(R, 'growth_report.txt'), 'w', encoding='utf8').write('\n'.join(out) + '\n')
 
 
