@@ -1,0 +1,13618 @@
+[
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00005_shop.jpg",
+"seq": 6,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "流淌之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-115620-09b00a",
+"shot": "00009_inspect0.jpg",
+"seq": 10,
+"held": [
+"流淌之冠"
+],
+"y": 280,
+"shown": "流淌之冠",
+"refund": 3
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00010_shop.jpg",
+"seq": 11,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00016_shop.jpg",
+"seq": 17,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "奇巧之冠",
+"price": 9,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00016_shop.jpg",
+"seq": 17,
+"name": "五月拉格",
+"price": 3,
+"money": 9
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00020_shop.jpg",
+"seq": 21,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "奇巧之冠",
+"price": 9,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00026_shop.jpg",
+"seq": 27,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "长风之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "同盟",
+"price": 7,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00026_shop.jpg",
+"seq": 27,
+"name": "长风之冠",
+"price": 5,
+"money": 12
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00030_shop.jpg",
+"seq": 31,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "同盟",
+"price": 7,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00030_shop.jpg",
+"seq": 31,
+"name": "同盟",
+"price": 7,
+"money": 7
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00034_shop.jpg",
+"seq": 35,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00040_shop.jpg",
+"seq": 41,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "孪生之冠",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00040_shop.jpg",
+"seq": 41,
+"name": "孪生之冠",
+"price": 5,
+"money": 5
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00044_shop.jpg",
+"seq": 45,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00050_shop.jpg",
+"seq": 51,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同乐之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "独角之冠",
+"price": 13,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00058_shop.jpg",
+"seq": 59,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "加冕",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 12,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00058_shop.jpg",
+"seq": 59,
+"name": "加冕",
+"price": 8,
+"money": 11
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00062_shop.jpg",
+"seq": 63,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 12,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00072_shop.jpg",
+"seq": 73,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孤行之冠",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "安可",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00072_shop.jpg",
+"seq": 73,
+"name": "安可",
+"price": 6,
+"money": 8
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00076_shop.jpg",
+"seq": 77,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孤行之冠",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00086_shop.jpg",
+"seq": 87,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "上流阶层",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "偶合之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-115620-09b00a",
+"shot": "00088_sellpopup.jpg",
+"seq": 89,
+"held": [
+"流淌之冠",
+"长风之冠",
+"同盟",
+"孪生之冠",
+"加冕",
+"安可"
+],
+"y": 343,
+"shown": "长风之冠",
+"refund": 2
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00092_shop.jpg",
+"seq": 93,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "上流阶层",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "偶合之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00103_shop.jpg",
+"seq": 104,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00103_shop.jpg",
+"seq": 104,
+"name": "同心拉格",
+"price": 3,
+"money": 13
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00107_shop.jpg",
+"seq": 108,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00113_shop.jpg",
+"seq": 114,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "穷途之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-115620-09b00a",
+"shot": "00115_sellpopup.jpg",
+"seq": 116,
+"held": [
+"流淌之冠",
+"长风之冠",
+"同盟",
+"孪生之冠",
+"加冕",
+"安可"
+],
+"y": 343,
+"shown": "长风之冠",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-115620-09b00a",
+"shot": "00116_sellafter.jpg",
+"seq": 117,
+"count": 5,
+"money": 19
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00113_shop.jpg",
+"seq": 114,
+"name": "穷途之冠",
+"price": 7
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00120_shop.jpg",
+"seq": 121,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00128_shop.jpg",
+"seq": 129,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "高等教育",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00134_shop.jpg",
+"seq": 135,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "守财奴",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "亲与爱",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00144_shop.jpg",
+"seq": 145,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00144_shop.jpg",
+"seq": 145,
+"name": "烟熏拉格",
+"price": 3,
+"money": 35
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00148_shop.jpg",
+"seq": 149,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00151_shop.jpg",
+"seq": 152,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "众者之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-115620-09b00a",
+"shot": "00151_shop.jpg",
+"seq": 152,
+"name": "同心拉格",
+"price": 3,
+"money": 28
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00155_shop.jpg",
+"seq": 156,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "众者之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-115620-09b00a",
+"shot": "00158_shop.jpg",
+"seq": 159,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00007_shop.jpg",
+"seq": 8,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "苦修",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00007_shop.jpg",
+"seq": 8,
+"name": "苦修",
+"price": 8,
+"money": 11
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00011_shop.jpg",
+"seq": 12,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00011_shop.jpg",
+"seq": 12,
+"name": "烟熏拉格",
+"price": 3,
+"money": 3
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00015_shop.jpg",
+"seq": 16,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00023_shop.jpg",
+"seq": 24,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "偶合之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00023_shop.jpg",
+"seq": 24,
+"name": "偶合之冠",
+"price": 4,
+"money": 4
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00027_shop.jpg",
+"seq": 28,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00033_shop.jpg",
+"seq": 34,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "血亲之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00043_shop.jpg",
+"seq": 44,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "跳跃",
+"price": 7,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "亲与爱",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00043_shop.jpg",
+"seq": 44,
+"name": "跳跃",
+"price": 7,
+"money": 10
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00047_shop.jpg",
+"seq": 48,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "亲与爱",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00057_shop.jpg",
+"seq": 58,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "金月之冠",
+"price": 7,
+"fated": true,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "储君之冠",
+"price": 10,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00057_shop.jpg",
+"seq": 58,
+"name": "金月之冠",
+"price": 7,
+"money": 7
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00061_shop.jpg",
+"seq": 62,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "储君之冠",
+"price": 10,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00069_shop.jpg",
+"seq": 70,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同盟",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "白银生长",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00077_shop.jpg",
+"seq": 78,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "血亲之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00077_shop.jpg",
+"seq": 78,
+"name": "双料拉格",
+"price": 3,
+"money": 10
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00081_shop.jpg",
+"seq": 82,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "血亲之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00087_shop.jpg",
+"seq": 88,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "血亲之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "节俭",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00087_shop.jpg",
+"seq": 88,
+"name": "节俭",
+"price": 5,
+"money": 13
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00091_shop.jpg",
+"seq": 92,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "血亲之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00097_shop.jpg",
+"seq": 98,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "弃子之冠",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00105_shop.jpg",
+"seq": 106,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "偶数至上",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00113_shop.jpg",
+"seq": 114,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "白银生长",
+"price": 11,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "最后一战",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00113_shop.jpg",
+"seq": 114,
+"name": "白银生长",
+"price": 11,
+"money": 28
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "最后一战",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00129_shop.jpg",
+"seq": 130,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "群像",
+"price": 7,
+"fated": true,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "守财奴",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00139_shop.jpg",
+"seq": 140,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "挑剔",
+"price": 6,
+"fated": true,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00139_shop.jpg",
+"seq": 140,
+"name": "五月拉格",
+"price": 3,
+"money": 39
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00143_shop.jpg",
+"seq": 144,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "挑剔",
+"price": 6,
+"fated": true,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00146_shop.jpg",
+"seq": 147,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "背叛者",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "挑剔",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00149_shop.jpg",
+"seq": 150,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "众者之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "霜雪之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00149_shop.jpg",
+"seq": 150,
+"name": "霜雪之冠",
+"price": 7,
+"money": 27
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00153_shop.jpg",
+"seq": 154,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "众者之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-120934-fe669c",
+"shot": "00153_shop.jpg",
+"seq": 154,
+"name": "双料拉格",
+"price": 3,
+"money": 20
+},
+{
+"kind": "shop",
+"run": "20261217-120934-fe669c",
+"shot": "00157_shop.jpg",
+"seq": 158,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "众者之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122233-4a5e39",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "苦修",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122233-4a5e39",
+"shot": "00008_shop.jpg",
+"seq": 9,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "苦修",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122233-4a5e39",
+"shot": "00008_shop.jpg",
+"seq": 9,
+"name": "苦修",
+"price": 8
+},
+{
+"kind": "shop",
+"run": "20261217-122233-4a5e39",
+"shot": "00011_shop.jpg",
+"seq": 12,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122233-4a5e39",
+"shot": "00020_shop.jpg",
+"seq": 21,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌召唤",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122233-4a5e39",
+"shot": "00031_shop.jpg",
+"seq": 32,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "安可",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "血蔷之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"name": "血蔷之冠",
+"price": 5,
+"money": 11
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00010_shop.jpg",
+"seq": 11,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "安可",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00017_shop.jpg",
+"seq": 18,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "上流阶层",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "镜中之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00017_shop.jpg",
+"seq": 18,
+"name": "镜中之冠",
+"price": 5,
+"money": 12
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00021_shop.jpg",
+"seq": 22,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "上流阶层",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00021_shop.jpg",
+"seq": 22,
+"name": "上流阶层",
+"price": 4,
+"money": 7
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00025_shop.jpg",
+"seq": 26,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00034_shop.jpg",
+"seq": 35,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "血亲之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "三位之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00034_shop.jpg",
+"seq": 35,
+"name": "血亲之冠",
+"price": 7,
+"money": 8
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00038_shop.jpg",
+"seq": 39,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "三位之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00049_shop.jpg",
+"seq": 50,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "高等教育",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00058_shop.jpg",
+"seq": 59,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "稳定结构",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "强盜",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00065_shop.jpg",
+"seq": 66,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00072_shop.jpg",
+"seq": 73,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "弃子之冠",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "众者之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00072_shop.jpg",
+"seq": 73,
+"name": "烟熏拉格",
+"price": 3,
+"money": 27
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00076_shop.jpg",
+"seq": 77,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "弃子之冠",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "众者之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00076_shop.jpg",
+"seq": 77,
+"name": "弃子之冠",
+"price": 3,
+"money": 24
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00080_shop.jpg",
+"seq": 81,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "众者之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00095_shop.jpg",
+"seq": 96,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "二进之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "守财奴",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00095_shop.jpg",
+"seq": 96,
+"name": "二进之冠",
+"price": 4,
+"money": 29
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00099_shop.jpg",
+"seq": 100,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "守财奴",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00110_shop.jpg",
+"seq": 111,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00110_shop.jpg",
+"seq": 111,
+"name": "烟熏拉格",
+"price": 3,
+"money": 33
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00114_shop.jpg",
+"seq": 115,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孪生之冠",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-122539-8854b8",
+"shot": "00119_sellpopup.jpg",
+"seq": 120,
+"held": [
+"血蔷之冠",
+"镜中之冠",
+"上流阶层",
+"血亲之冠",
+"弃子之冠",
+"二进之冠"
+],
+"y": 280,
+"shown": "血蔷之冠",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-122539-8854b8",
+"shot": "00120_sellafter.jpg",
+"seq": 121,
+"count": 5,
+"money": 28
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"name": "孪生之冠",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00124_shop.jpg",
+"seq": 125,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00124_shop.jpg",
+"seq": 125,
+"name": "烟熏拉格",
+"price": 3,
+"money": 25
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00128_shop.jpg",
+"seq": 129,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00141_shop.jpg",
+"seq": 142,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 3,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00141_shop.jpg",
+"seq": 142,
+"name": "琥珀拉格",
+"price": 3,
+"money": 30
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00145_shop.jpg",
+"seq": 146,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 3,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00145_shop.jpg",
+"seq": 146,
+"name": "烟熏拉格",
+"price": 3,
+"money": 27
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00149_shop.jpg",
+"seq": 150,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 3,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00164_shop.jpg",
+"seq": 165,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "背叛者",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "承继之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00167_shop.jpg",
+"seq": 168,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "偶数至上",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00167_shop.jpg",
+"seq": 168,
+"name": "四彩拉格",
+"price": 3,
+"money": 28
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00171_shop.jpg",
+"seq": 172,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "偶数至上",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00184_shop.jpg",
+"seq": 185,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "挑剔",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00187_shop.jpg",
+"seq": 188,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "双射之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "苦修",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-122539-8854b8",
+"shot": "00189_sellpopup.jpg",
+"seq": 190,
+"held": [
+"镜中之冠",
+"上流阶层",
+"血亲之冠",
+"弃子之冠",
+"二进之冠",
+"孪生之冠"
+],
+"y": 280,
+"shown": "镜中之冠",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-122539-8854b8",
+"shot": "00190_sellafter.jpg",
+"seq": 191,
+"count": 5,
+"money": 31
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00187_shop.jpg",
+"seq": 188,
+"name": "双射之冠",
+"price": 7
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00194_shop.jpg",
+"seq": 195,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "苦修",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00205_shop.jpg",
+"seq": 206,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "特权",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-122539-8854b8",
+"shot": "00207_sellpopup.jpg",
+"seq": 208,
+"held": [
+"上流阶层",
+"血亲之冠",
+"弃子之冠",
+"二进之冠",
+"孪生之冠",
+"双射之冠"
+],
+"y": 280,
+"shown": "上流阶层",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-122539-8854b8",
+"shot": "00208_sellafter.jpg",
+"seq": 209,
+"count": 5,
+"money": 33
+},
+{
+"kind": "buy",
+"run": "20261217-122539-8854b8",
+"shot": "00205_shop.jpg",
+"seq": 206,
+"name": "特权",
+"price": 4
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00212_shop.jpg",
+"seq": 213,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00215_shop.jpg",
+"seq": 216,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "默契之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 6,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-122539-8854b8",
+"shot": "00218_shop.jpg",
+"seq": 219,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孤行之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00008_shop.jpg",
+"seq": 9,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "宽容",
+"price": 7,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00017_shop.jpg",
+"seq": 18,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "长风之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "三位之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00019_shop.jpg",
+"seq": 20,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "长风之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "三位之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00019_shop.jpg",
+"seq": 20,
+"name": "琥珀拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00022_shop.jpg",
+"seq": 23,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "长风之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "三位之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00029_shop.jpg",
+"seq": 30,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "承继之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00032_shop.jpg",
+"seq": 33,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "血蔷之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "穷途之冠",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00034_shop.jpg",
+"seq": 35,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "血蔷之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "穷途之冠",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00034_shop.jpg",
+"seq": 35,
+"name": "穷途之冠",
+"price": 5
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00037_shop.jpg",
+"seq": 38,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "血蔷之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00039_shop.jpg",
+"seq": 40,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "血蔷之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00039_shop.jpg",
+"seq": 40,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00042_shop.jpg",
+"seq": 43,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "血蔷之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00051_shop.jpg",
+"seq": 52,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "公信之冠",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "宽容",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00060_shop.jpg",
+"seq": 61,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00062_shop.jpg",
+"seq": 63,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00062_shop.jpg",
+"seq": 63,
+"name": "琥珀拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00065_shop.jpg",
+"seq": 66,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00074_shop.jpg",
+"seq": 75,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "平民史观",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00077_shop.jpg",
+"seq": 78,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "奇巧之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00080_shop.jpg",
+"seq": 81,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "独角之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00082_shop.jpg",
+"seq": 83,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "独角之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00082_shop.jpg",
+"seq": 83,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00085_shop.jpg",
+"seq": 86,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "独角之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00096_shop.jpg",
+"seq": 97,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "安可",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00099_shop.jpg",
+"seq": 100,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "高等教育",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "加冕",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00101_shop.jpg",
+"seq": 102,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "高等教育",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "加冕",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00101_shop.jpg",
+"seq": 102,
+"name": "加冕",
+"price": 8
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00104_shop.jpg",
+"seq": 105,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "高等教育",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00106_shop.jpg",
+"seq": 107,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "高等教育",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00106_shop.jpg",
+"seq": 107,
+"name": "琥珀拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00109_shop.jpg",
+"seq": 110,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "高等教育",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00120_shop.jpg",
+"seq": 121,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "上流阶层",
+"price": 6,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00122_shop.jpg",
+"seq": 123,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "上流阶层",
+"price": 6,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00122_shop.jpg",
+"seq": 123,
+"name": "上流阶层",
+"price": 6
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00125_shop.jpg",
+"seq": 126,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00132_shop.jpg",
+"seq": 133,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同谋",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00134_shop.jpg",
+"seq": 135,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同谋",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00134_shop.jpg",
+"seq": 135,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00137_shop.jpg",
+"seq": 138,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同谋",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00139_shop.jpg",
+"seq": 140,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同谋",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00139_shop.jpg",
+"seq": 140,
+"name": "同谋",
+"price": 4
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00142_shop.jpg",
+"seq": 143,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "博爱",
+"price": 7,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00151_shop.jpg",
+"seq": 152,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "稳定结构",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00153_shop.jpg",
+"seq": 154,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "稳定结构",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00153_shop.jpg",
+"seq": 154,
+"name": "琥珀拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00156_shop.jpg",
+"seq": 157,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "稳定结构",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00167_shop.jpg",
+"seq": 168,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "最后一战",
+"price": 11,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "承继之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00169_shop.jpg",
+"seq": 170,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "最后一战",
+"price": 11,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "承继之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-123824-91e289",
+"shot": "00169_shop.jpg",
+"seq": 170,
+"name": "琥珀拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00172_shop.jpg",
+"seq": 173,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "最后一战",
+"price": 11,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "承继之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00189_shop.jpg",
+"seq": 190,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-123824-91e289",
+"shot": "00200_shop.jpg",
+"seq": 201,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "偶合之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00008_shop.jpg",
+"seq": 9,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "安可",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00008_shop.jpg",
+"seq": 9,
+"name": "安可",
+"price": 6,
+"money": 11
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00012_shop.jpg",
+"seq": 13,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00019_shop.jpg",
+"seq": 20,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "金月之冠",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00019_shop.jpg",
+"seq": 20,
+"name": "金月之冠",
+"price": 5,
+"money": 11
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00023_shop.jpg",
+"seq": 24,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00023_shop.jpg",
+"seq": 24,
+"name": "五月拉格",
+"price": 3,
+"money": 6
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00027_shop.jpg",
+"seq": 28,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00034_shop.jpg",
+"seq": 35,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双子之冠",
+"price": 3,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00034_shop.jpg",
+"seq": 35,
+"name": "双子之冠",
+"price": 3,
+"money": 8
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00038_shop.jpg",
+"seq": 39,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00038_shop.jpg",
+"seq": 39,
+"name": "烟熏拉格",
+"price": 3,
+"money": 5
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00042_shop.jpg",
+"seq": 43,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00049_shop.jpg",
+"seq": 50,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "刺客",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00058_shop.jpg",
+"seq": 59,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00058_shop.jpg",
+"seq": 59,
+"name": "五月拉格",
+"price": 3,
+"money": 12
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00062_shop.jpg",
+"seq": 63,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00079_shop.jpg",
+"seq": 80,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "全成就者",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00079_shop.jpg",
+"seq": 80,
+"name": "琥珀拉格",
+"price": 3,
+"money": 13
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00083_shop.jpg",
+"seq": 84,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "全成就者",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00098_shop.jpg",
+"seq": 99,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "血蔷之冠",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "独角之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00098_shop.jpg",
+"seq": 99,
+"name": "血蔷之冠",
+"price": 5,
+"money": 15
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00102_shop.jpg",
+"seq": 103,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "独角之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00115_shop.jpg",
+"seq": 116,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孪生之冠",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "高等教育",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00115_shop.jpg",
+"seq": 116,
+"name": "孪生之冠",
+"price": 3,
+"money": 16
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00119_shop.jpg",
+"seq": 120,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "高等教育",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00119_shop.jpg",
+"seq": 120,
+"name": "琥珀拉格",
+"price": 3,
+"money": 13
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00123_shop.jpg",
+"seq": 124,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "高等教育",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00134_shop.jpg",
+"seq": 135,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "双射之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00134_shop.jpg",
+"seq": 135,
+"name": "双射之冠",
+"price": 5,
+"money": 15
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00138_shop.jpg",
+"seq": 139,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00138_shop.jpg",
+"seq": 139,
+"name": "五月拉格",
+"price": 3,
+"money": 10
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00142_shop.jpg",
+"seq": 143,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00155_shop.jpg",
+"seq": 156,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "奸细",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00166_shop.jpg",
+"seq": 167,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00175_shop.jpg",
+"seq": 176,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "默契之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "加冕",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-124957-95e3f1",
+"shot": "00177_sellpopup.jpg",
+"seq": 178,
+"held": [
+"安可",
+"金月之冠",
+"双子之冠",
+"血蔷之冠",
+"孪生之冠",
+"双射之冠"
+],
+"y": 280,
+"shown": "安可",
+"refund": 3
+},
+{
+"kind": "after",
+"run": "20261217-124957-95e3f1",
+"shot": "00178_sellafter.jpg",
+"seq": 179,
+"count": 5,
+"money": 27
+},
+{
+"kind": "buy",
+"run": "20261217-124957-95e3f1",
+"shot": "00175_shop.jpg",
+"seq": 176,
+"name": "默契之冠",
+"price": 4
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00182_shop.jpg",
+"seq": 183,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "加冕",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00195_shop.jpg",
+"seq": 196,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌召唤",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00198_shop.jpg",
+"seq": 199,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "全成就者",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "苦修",
+"price": 10,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-124957-95e3f1",
+"shot": "00201_shop.jpg",
+"seq": 202,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "挑剔",
+"price": 6,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "偶合之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "孪生之冠",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00017_shop.jpg",
+"seq": 18,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "穷途之冠",
+"price": 8,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00019_shop.jpg",
+"seq": 20,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "穷途之冠",
+"price": 8,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00019_shop.jpg",
+"seq": 20,
+"name": "穷途之冠",
+"price": 8
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00022_shop.jpg",
+"seq": 23,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00029_shop.jpg",
+"seq": 30,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "首秀",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00036_shop.jpg",
+"seq": 37,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "稳定结构",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "节律之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00039_shop.jpg",
+"seq": 40,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00041_shop.jpg",
+"seq": 42,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00041_shop.jpg",
+"seq": 42,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00044_shop.jpg",
+"seq": 45,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00053_shop.jpg",
+"seq": 54,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "笼络",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "特权",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00055_shop.jpg",
+"seq": 56,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "笼络",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "特权",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00055_shop.jpg",
+"seq": 56,
+"name": "特权",
+"price": 7
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00058_shop.jpg",
+"seq": 59,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "笼络",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00065_shop.jpg",
+"seq": 66,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "顺与从",
+"price": 10,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00067_shop.jpg",
+"seq": 68,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "顺与从",
+"price": 10,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00067_shop.jpg",
+"seq": 68,
+"name": "顺与从",
+"price": 10
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00070_shop.jpg",
+"seq": 71,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00077_shop.jpg",
+"seq": 78,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "加冕",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00079_shop.jpg",
+"seq": 80,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "加冕",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00079_shop.jpg",
+"seq": 80,
+"name": "加冕",
+"price": 8
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00082_shop.jpg",
+"seq": 83,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00093_shop.jpg",
+"seq": 94,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "金月之冠",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00095_shop.jpg",
+"seq": 96,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "金月之冠",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00095_shop.jpg",
+"seq": 96,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00098_shop.jpg",
+"seq": 99,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "金月之冠",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00115_shop.jpg",
+"seq": 116,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "承继之冠",
+"price": 6,
+"fated": true,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "互斥集",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "承继之冠",
+"price": 6,
+"fated": true,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "互斥集",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"name": "琥珀拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00120_shop.jpg",
+"seq": 121,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "承继之冠",
+"price": 6,
+"fated": true,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "互斥集",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00123_shop.jpg",
+"seq": 124,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "储君之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "火漆收藏家",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00132_shop.jpg",
+"seq": 133,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "二进之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00134_shop.jpg",
+"seq": 135,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "二进之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00134_shop.jpg",
+"seq": 135,
+"name": "二进之冠",
+"price": 4
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00137_shop.jpg",
+"seq": 138,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00140_shop.jpg",
+"seq": 141,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "饱和集",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00142_shop.jpg",
+"seq": 143,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "饱和集",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00142_shop.jpg",
+"seq": 143,
+"name": "饱和集",
+"price": 7
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00145_shop.jpg",
+"seq": 146,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00156_shop.jpg",
+"seq": 157,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00165_shop.jpg",
+"seq": 166,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00168_shop.jpg",
+"seq": 169,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "安可",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00171_shop.jpg",
+"seq": 172,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "偶合之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "溢流",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00182_shop.jpg",
+"seq": 183,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "挑剔",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00185_shop.jpg",
+"seq": 186,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "同谋",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00188_shop.jpg",
+"seq": 189,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "孤行之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00190_shop.jpg",
+"seq": 191,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "孤行之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-130247-266fcf",
+"shot": "00190_shop.jpg",
+"seq": 191,
+"name": "琥珀拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-130247-266fcf",
+"shot": "00193_shop.jpg",
+"seq": 194,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "孤行之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "储君之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"name": "储君之冠",
+"price": 7,
+"money": 11
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00010_shop.jpg",
+"seq": 11,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00017_shop.jpg",
+"seq": 18,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "顺与从",
+"price": 11,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "守财奴",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00024_shop.jpg",
+"seq": 25,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "节俭",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00024_shop.jpg",
+"seq": 25,
+"name": "节俭",
+"price": 5,
+"money": 15
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00028_shop.jpg",
+"seq": 29,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00035_shop.jpg",
+"seq": 36,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00044_shop.jpg",
+"seq": 45,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "挑剔",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00053_shop.jpg",
+"seq": 54,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "火漆收藏家",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "加冕",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00053_shop.jpg",
+"seq": 54,
+"name": "加冕",
+"price": 8,
+"money": 32
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00057_shop.jpg",
+"seq": 58,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "火漆收藏家",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00057_shop.jpg",
+"seq": 58,
+"name": "同心拉格",
+"price": 3,
+"money": 24
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00061_shop.jpg",
+"seq": 62,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "火漆收藏家",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00070_shop.jpg",
+"seq": 71,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "辐射",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00070_shop.jpg",
+"seq": 71,
+"name": "辐射",
+"price": 5,
+"money": 30
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00074_shop.jpg",
+"seq": 75,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00083_shop.jpg",
+"seq": 84,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "穷途之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00083_shop.jpg",
+"seq": 84,
+"name": "穷途之冠",
+"price": 5,
+"money": 34
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00087_shop.jpg",
+"seq": 88,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00090_shop.jpg",
+"seq": 91,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同乐之冠",
+"price": 9,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "混沌之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00099_shop.jpg",
+"seq": 100,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "孪生之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00102_shop.jpg",
+"seq": 103,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "霜雪之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00105_shop.jpg",
+"seq": 106,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00114_shop.jpg",
+"seq": 115,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "博爱",
+"price": 12,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 8,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "上流阶层",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"name": "上流阶层",
+"price": 4,
+"money": 30
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00121_shop.jpg",
+"seq": 122,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "振翅",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00130_shop.jpg",
+"seq": 131,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00133_shop.jpg",
+"seq": 134,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "公信之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00136_shop.jpg",
+"seq": 137,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "守财奴",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "镜中之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00147_shop.jpg",
+"seq": 148,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "三位之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "众者之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00150_shop.jpg",
+"seq": 151,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "弃子之冠",
+"price": 6,
+"fated": true,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "独角之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-131337-910605",
+"shot": "00152_sellpopup.jpg",
+"seq": 153,
+"held": [
+"储君之冠",
+"节俭",
+"加冕",
+"辐射",
+"穷途之冠",
+"上流阶层"
+],
+"y": 406,
+"shown": "加冕",
+"refund": 4
+},
+{
+"kind": "after",
+"run": "20261217-131337-910605",
+"shot": "00153_sellafter.jpg",
+"seq": 154,
+"count": 5,
+"money": 34
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00150_shop.jpg",
+"seq": 151,
+"name": "弃子之冠",
+"price": 6
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00157_shop.jpg",
+"seq": 158,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "独角之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "枷锁",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00166_shop.jpg",
+"seq": 167,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "同谋",
+"price": 7,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-131337-910605",
+"shot": "00168_sellpopup.jpg",
+"seq": 169,
+"held": [
+"储君之冠",
+"节俭",
+"辐射",
+"穷途之冠",
+"上流阶层",
+"弃子之冠"
+],
+"y": 280,
+"shown": "储君之冠",
+"refund": 3
+},
+{
+"kind": "after",
+"run": "20261217-131337-910605",
+"shot": "00169_sellafter.jpg",
+"seq": 170,
+"count": 5,
+"money": 40
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00166_shop.jpg",
+"seq": 167,
+"name": "同谋",
+"price": 7
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00173_shop.jpg",
+"seq": 174,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00176_shop.jpg",
+"seq": 177,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "群像",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "默契之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00179_shop.jpg",
+"seq": 180,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "双射之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-131337-910605",
+"shot": "00181_sellpopup.jpg",
+"seq": 182,
+"held": [
+"节俭",
+"辐射",
+"穷途之冠",
+"上流阶层",
+"弃子之冠",
+"同谋"
+],
+"y": 343,
+"shown": "辐射",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-131337-910605",
+"shot": "00182_sellafter.jpg",
+"seq": 183,
+"count": 5,
+"money": 26
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00179_shop.jpg",
+"seq": 180,
+"name": "双射之冠",
+"price": 5
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00186_shop.jpg",
+"seq": 187,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-131337-910605",
+"shot": "00186_shop.jpg",
+"seq": 187,
+"name": "同心拉格",
+"price": 3,
+"money": 21
+},
+{
+"kind": "shop",
+"run": "20261217-131337-910605",
+"shot": "00190_shop.jpg",
+"seq": 191,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "衔尾之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132507-25e4aa",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132507-25e4aa",
+"shot": "00015_shop.jpg",
+"seq": 16,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "衔尾之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132507-25e4aa",
+"shot": "00026_shop.jpg",
+"seq": 27,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "苦修",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132507-25e4aa",
+"shot": "00028_shop.jpg",
+"seq": 29,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "苦修",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132507-25e4aa",
+"shot": "00028_shop.jpg",
+"seq": 29,
+"name": "苦修",
+"price": 8
+},
+{
+"kind": "shop",
+"run": "20261217-132507-25e4aa",
+"shot": "00031_shop.jpg",
+"seq": 32,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132507-25e4aa",
+"shot": "00033_shop.jpg",
+"seq": 34,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132507-25e4aa",
+"shot": "00033_shop.jpg",
+"seq": 34,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-132507-25e4aa",
+"shot": "00036_shop.jpg",
+"seq": 37,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "背叛者",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "节俭",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"name": "节俭",
+"price": 5,
+"money": 11
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00010_shop.jpg",
+"seq": 11,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00017_shop.jpg",
+"seq": 18,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "平民史观",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "孤行之冠",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00024_shop.jpg",
+"seq": 25,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "幸运之冠",
+"price": 10,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "节律之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "嬗变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00039_shop.jpg",
+"seq": 40,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "独角之冠",
+"price": 13,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00039_shop.jpg",
+"seq": 40,
+"name": "烟熏拉格",
+"price": 3,
+"money": 25
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00043_shop.jpg",
+"seq": 44,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "独角之冠",
+"price": 13,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "献礼",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00060_shop.jpg",
+"seq": 61,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "默契之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "节律之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00060_shop.jpg",
+"seq": 61,
+"name": "烟熏拉格",
+"price": 3,
+"money": 29
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00064_shop.jpg",
+"seq": 65,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "默契之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "节律之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00064_shop.jpg",
+"seq": 65,
+"name": "默契之冠",
+"price": 4,
+"money": 26
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00068_shop.jpg",
+"seq": 69,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "节律之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00077_shop.jpg",
+"seq": 78,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "穷途之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00077_shop.jpg",
+"seq": 78,
+"name": "穷途之冠",
+"price": 5,
+"money": 31
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00081_shop.jpg",
+"seq": 82,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00092_shop.jpg",
+"seq": 93,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00095_shop.jpg",
+"seq": 96,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "辐射",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "流淌之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00095_shop.jpg",
+"seq": 96,
+"name": "流淌之冠",
+"price": 4,
+"money": 30
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00099_shop.jpg",
+"seq": 100,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "辐射",
+"price": 8,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00110_shop.jpg",
+"seq": 111,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "加冕",
+"price": 8,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00110_shop.jpg",
+"seq": 111,
+"name": "加冕",
+"price": 8,
+"money": 34
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00114_shop.jpg",
+"seq": 115,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "同心拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00114_shop.jpg",
+"seq": 115,
+"name": "同心拉格",
+"price": 3,
+"money": 26
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00118_shop.jpg",
+"seq": 119,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00127_shop.jpg",
+"seq": 128,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "特权",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00127_shop.jpg",
+"seq": 128,
+"name": "特权",
+"price": 4,
+"money": 31
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00131_shop.jpg",
+"seq": 132,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-132802-3584cf",
+"shot": "00131_shop.jpg",
+"seq": 132,
+"name": "烟熏拉格",
+"price": 3,
+"money": 27
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00135_shop.jpg",
+"seq": 136,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "取悦",
+"price": 7,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00146_shop.jpg",
+"seq": 147,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "琥珀拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "同乐之冠",
+"price": 4,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-132802-3584cf",
+"shot": "00148_sellpopup.jpg",
+"seq": 149,
+"held": [
+"节俭",
+"默契之冠",
+"穷途之冠",
+"流淌之冠",
+"加冕",
+"特权"
+],
+"y": 469,
+"shown": "加冕",
+"refund": null
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00162_shop.jpg",
+"seq": 163,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "奇数至上",
+"price": 10,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双射之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "结晶",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-132802-3584cf",
+"shot": "00164_sellpopup.jpg",
+"seq": 165,
+"held": [
+"节俭",
+"默契之冠",
+"穷途之冠",
+"流淌之冠",
+"加冕",
+"特权"
+],
+"y": 469,
+"shown": "加冕",
+"refund": null
+},
+{
+"kind": "shop",
+"run": "20261217-132802-3584cf",
+"shot": "00176_shop.jpg",
+"seq": 177,
+"arm": "E_s",
+"logged": [
+{
+"slot": 0,
+"name": "同谋",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "熄迹",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "popup",
+"run": "20261217-132802-3584cf",
+"shot": "00178_sellpopup.jpg",
+"seq": 179,
+"held": [
+"节俭",
+"默契之冠",
+"穷途之冠",
+"流淌之冠",
+"加冕",
+"特权"
+],
+"y": 469,
+"shown": "加冕",
+"refund": null
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00006_shop.jpg",
+"seq": 7,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00008_shop.jpg",
+"seq": 9,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-133941-547496",
+"shot": "00008_shop.jpg",
+"seq": 9,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00011_shop.jpg",
+"seq": 12,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "炼金",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00018_shop.jpg",
+"seq": 19,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "节律之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "刺客",
+"price": 6,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00029_shop.jpg",
+"seq": 30,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "平民史观",
+"price": 8,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "幸运之冠",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00046_shop.jpg",
+"seq": 47,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "节俭",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "奇巧之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00048_shop.jpg",
+"seq": 49,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "节俭",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "奇巧之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-133941-547496",
+"shot": "00048_shop.jpg",
+"seq": 49,
+"name": "节俭",
+"price": 5
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00051_shop.jpg",
+"seq": 52,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "奇巧之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00054_shop.jpg",
+"seq": 55,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "矫饰",
+"price": 6,
+"fated": false,
+"editions": [
+"狡猾"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00067_shop.jpg",
+"seq": 68,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00069_shop.jpg",
+"seq": 70,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-133941-547496",
+"shot": "00069_shop.jpg",
+"seq": 70,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00072_shop.jpg",
+"seq": 73,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00083_shop.jpg",
+"seq": 84,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "孪生之冠",
+"price": 6,
+"fated": true,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "默契之冠",
+"price": 9,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00085_shop.jpg",
+"seq": 86,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "孪生之冠",
+"price": 6,
+"fated": true,
+"editions": [
+"狡猾"
+],
+"empty": false
+},
+{
+"slot": 1,
+"name": "默契之冠",
+"price": 9,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-133941-547496",
+"shot": "00085_shop.jpg",
+"seq": 86,
+"name": "孪生之冠",
+"price": 6
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00088_shop.jpg",
+"seq": 89,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "默契之冠",
+"price": 9,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00090_shop.jpg",
+"seq": 91,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "默契之冠",
+"price": 9,
+"fated": false,
+"editions": [
+"愉悦"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-133941-547496",
+"shot": "00090_shop.jpg",
+"seq": 91,
+"name": "默契之冠",
+"price": 9
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00093_shop.jpg",
+"seq": 94,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00100_shop.jpg",
+"seq": 101,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "节律之冠",
+"price": 7,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00109_shop.jpg",
+"seq": 110,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "混沌之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "平民史观",
+"price": 5,
+"fated": true,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "赋权",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00112_shop.jpg",
+"seq": 113,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "挑剔",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "公信之冠",
+"price": 6,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "完美拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00115_shop.jpg",
+"seq": 116,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "偶合之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "偶合之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "双料拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-133941-547496",
+"shot": "00117_shop.jpg",
+"seq": 118,
+"name": "双料拉格",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00120_shop.jpg",
+"seq": 121,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "偶合之冠",
+"price": 4,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 2,
+"name": "孤独拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00127_shop.jpg",
+"seq": 128,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "生息",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "笼络",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "威慑",
+"price": 5,
+"fated": false,
+"editions": [
+"恐惧"
+],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00130_shop.jpg",
+"seq": 131,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "四彩拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "三花拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "升格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00147_shop.jpg",
+"seq": 148,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "首秀",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00149_shop.jpg",
+"seq": 150,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "辐射",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "首秀",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "buy",
+"run": "20261217-133941-547496",
+"shot": "00149_shop.jpg",
+"seq": 150,
+"name": "辐射",
+"price": 3
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00152_shop.jpg",
+"seq": 153,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": null,
+"price": null,
+"fated": false,
+"editions": [],
+"empty": true
+},
+{
+"slot": 1,
+"name": "首秀",
+"price": 5,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "五月拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "趋光",
+"price": 2,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "shop",
+"run": "20261217-133941-547496",
+"shot": "00155_shop.jpg",
+"seq": 156,
+"arm": "B",
+"logged": [
+{
+"slot": 0,
+"name": "衰变",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 1,
+"name": "弃子之冠",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 2,
+"name": "烟熏拉格",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+},
+{
+"slot": 3,
+"name": "机遇",
+"price": 3,
+"fated": false,
+"editions": [],
+"empty": false
+}
+]
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00008_callist1.jpg",
+"seq": 9,
+"count": 1
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00025_callist2.jpg",
+"seq": 26,
+"count": 2
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00029_callist3.jpg",
+"seq": 30,
+"count": 3
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00040_callist4.jpg",
+"seq": 41,
+"count": 4
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00051_callist5.jpg",
+"seq": 52,
+"count": 5
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00063_callist6.jpg",
+"seq": 64,
+"count": 6
+},
+{
+"kind": "popup",
+"run": "20261217-140623-694762",
+"shot": "00065_sellpopup.jpg",
+"seq": 66,
+"held": [
+"饱和集",
+"孪生之冠",
+"默契之冠",
+"血蔷之冠",
+"霜雪之冠",
+"众者之冠"
+],
+"y": 553,
+"shown": "众者之冠",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-140623-694762",
+"shot": "00066_sellafter.jpg",
+"seq": 67,
+"count": 5,
+"money": 3
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00069_callist5.jpg",
+"seq": 70,
+"count": 5
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00086_callist6.jpg",
+"seq": 87,
+"count": 6
+},
+{
+"kind": "popup",
+"run": "20261217-140623-694762",
+"shot": "00088_sellpopup.jpg",
+"seq": 89,
+"held": [
+"饱和集",
+"孪生之冠",
+"默契之冠",
+"血蔷之冠",
+"霜雪之冠",
+"穷途之冠"
+],
+"y": 500,
+"shown": "霜雪之冠",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-140623-694762",
+"shot": "00089_sellafter.jpg",
+"seq": 90,
+"count": 5,
+"money": 5
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00099_callist5.jpg",
+"seq": 100,
+"count": 5
+},
+{
+"kind": "popup",
+"run": "20261217-140623-694762",
+"shot": "00101_sellpopup.jpg",
+"seq": 102,
+"held": [
+"饱和集",
+"孪生之冠",
+"默契之冠",
+"血蔷之冠",
+"穷途之冠"
+],
+"y": 532,
+"shown": "穷途之冠",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-140623-694762",
+"shot": "00102_sellafter.jpg",
+"seq": 103,
+"count": 4,
+"money": 7
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00105_callist4.jpg",
+"seq": 106,
+"count": 4
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00139_callist5.jpg",
+"seq": 140,
+"count": 5
+},
+{
+"kind": "popup",
+"run": "20261217-140623-694762",
+"shot": "00141_sellpopup.jpg",
+"seq": 142,
+"held": [
+"饱和集",
+"孪生之冠",
+"默契之冠",
+"血蔷之冠",
+"刺客"
+],
+"y": 469,
+"shown": "血蔷之冠",
+"refund": 2
+},
+{
+"kind": "after",
+"run": "20261217-140623-694762",
+"shot": "00142_sellafter.jpg",
+"seq": 143,
+"count": 4,
+"money": 3
+},
+{
+"kind": "list",
+"run": "20261217-140623-694762",
+"shot": "00145_callist4.jpg",
+"seq": 146,
+"count": 4
+}
+]
