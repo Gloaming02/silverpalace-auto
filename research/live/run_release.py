@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent            # research/live
 RES = HERE.parent                                 # research
 REPO = RES.parent                                 # shop-research worktree root
 RUNTIME = Path(os.environ.get('SP_RUNTIME', Path.home() / 'Documents/SilverPalace-Research/v1018'))
-CODE_VERSION = "run_release v1.1 (victory capture + campaign retry; decisions unchanged)"
+CODE_VERSION = "run_release v1.2 (knower pitch 55px + popup-name search; decisions unchanged)"
 
 
 # ------------------------------------------------------------------ module loading
@@ -308,23 +308,37 @@ def knower_slot_y(ls):
     return (lab['cy'] + 48) if lab else None
 
 
+PITCH = 55        # knower list pitch (measured 2026-12-17: centres ~280, 335, 390, 445, 495, 550 at 6 slots)
+
+
+def _popup(i, y):
+    pilot.click(340, y, 1.0)
+    ls2 = look.look()[0]
+    pop = [l for l in ls2 if 400 < l['cx'] < 690 and y - 90 < l['cy'] < y + 230]   # popup box x 410-690
+    return ls2, pop
+
+
 def open_knower(st, i):
-    """Click held knower i (screen order = st['knowers'] order). Returns (y, popup lines, full lines)."""
+    """Open held knower i, found by its popup name (the list pitch / order is never trusted alone).
+    Returns (y, popup lines, full lines); popup lines are [] when the knower was not found."""
     ls = look.look()[0]
     if any(l['t'].replace(' ', '') == '出售' for l in ls):          # a popup is still open: close it first
         close_popup(); ls = look.look()[0]
     y0 = knower_slot_y(ls)
     if y0 is None: return None, [], ls
-    y = y0 + 63 * i
-    for attempt in range(2):
-        pilot.click(340, y, 1.0 + .6 * attempt)
-        ls2 = look.look()[0]
-        pop = [l for l in ls2 if 400 < l['cx'] < 690 and y - 30 < l['cy'] < y + 230]   # popup box x 410-690
-        if any(l['t'].replace(' ', '') == '出售' for l in pop) or any(re.search('宿命', l['t']) for l in pop):
-            break
-        rec('popup_retry', slot_index=i, y=y, popup=ocr_rows(pop))
-        if any(l['t'].replace(' ', '') == '出售' for l in ls2): close_popup()
-    return y, pop, ls2
+    want = st['knowers'][i]['name'][:2]
+    n = len(st['knowers'])
+    order = [i] + sorted((j for j in range(n) if j != i), key=lambda j: abs(j - i))
+    for j in order:
+        y = y0 + PITCH * j
+        ls2, pop = _popup(j, y)
+        txt = ''.join(l['t'].replace(' ', '') for l in pop)
+        if want in txt:
+            if j != i: rec('knower_order_mismatch', want=st['knowers'][i]['name'], index=i, found_at=j)
+            return y, pop, ls2
+        rec('popup_retry', slot_index=j, y=y, want=st['knowers'][i]['name'], popup=ocr_rows(pop))
+        close_popup()
+    return None, [], look.look()[0]
 
 
 def close_popup():
