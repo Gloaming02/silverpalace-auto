@@ -343,24 +343,86 @@ def title_of(pop):
     return None
 
 
-def match_name(pop, names):
-    """Which held knower does this popup show? Exact name in the popup -> that one. Otherwise the title line is
-    compared with every held name: accepted only with <= 1 wrong character (names of 3+ characters), and only if
-    no other held name is equally close. Returns (name or None, detail)."""
+REF_DESC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref_desc.json'), encoding='utf8'))
+
+
+def desc_score(name, txt):
+    """Share of the card's reference description (read from live shop screens) found, in order, in the popup."""
+    ref = REF_DESC.get(name)
+    if not ref:
+        return None
+    import difflib
+    m = difflib.SequenceMatcher(None, ref, txt, autojunk=False)
+    return sum(b.size for b in m.get_matching_blocks()) / len(ref)
+
+
+def match_name(pop, names, title=None):
+    """Which held knower does this popup show? Three tiers, each one only among the held knowers:
+      1 exact: exactly one held name appears in the popup text
+      2a title: the name line has <= 1 wrong character (names of 3+ characters), no other held name as close
+      2b description: the title is unreadable or ambiguous -> the held card whose own description matches the
+         popup (>= 85% of its reference text), at least 0.20 better than every other held card
+    (tier 3, re-reading an enlarged crop of the name line, is done by the caller and passed in as title.)
+    Tiers 1 and 2a must also agree with the descriptions (a name damaged by 2 characters can turn into another
+    held name; the description then still points at the real card, so the sale is refused).
+    Returns (name or None, detail). None means: do not sell."""
     txt = ptext(pop)
+    sc = sorted(((desc_score(n, txt) or 0), n) for n in names)[::-1]
+    score = {n: v for v, n in sc}
+
+    def agree(n, how):
+        """A name read must not be contradicted by the descriptions: when the card has a reference description it
+        must match (>= 85%) and be the best match among held cards by at least 0.10 (the 之冠 cards are worded
+        alike: 霜雪之冠 vs 血蔷之冠 score 1.00 / 0.86 on a real popup)."""
+        if n not in REF_DESC:     # an exact name read stands alone; a corrected one needs a description to agree
+            return (n, how + ' (no reference description)') if how == 'exact' else (None, how + ' but no reference description')
+        if score[n] >= .85 and all(score[n] - v >= .1 for v, m in sc if m != n):
+            return n, how + f' + desc {score[n]:.2f}'
+        return None, how + f' but desc disagrees {[(m, round(v, 2)) for v, m in sc[:2]]}'
+
     exact = [n for n in names if n in txt]
     if len(exact) == 1:
-        return exact[0], 'exact'
-    title = title_of(pop)
-    if not title:
-        return None, 'no title'
-    ranked = sorted((_dist(title, n), n) for n in names)
-    best = ranked[0]
-    if best[0] == 0 or (best[0] == 1 and len(best[1]) >= 3):
-        if len(ranked) == 1 or ranked[1][0] > best[0]:
-            return best[1], f'fuzzy {title}->{best[1]} d={best[0]}'
-        return None, f'ambiguous {title}: {ranked[:2]}'
-    return None, f'no match {title} d={best[0]}'
+        return agree(exact[0], 'exact')
+    title = title or title_of(pop)
+    why = 'no title'
+    if title:
+        ranked = sorted((_dist(title, n), n) for n in names)
+        best = ranked[0]
+        if best[0] == 0 or (best[0] == 1 and len(best[1]) >= 3):
+            if len(ranked) == 1 or ranked[1][0] > best[0]:
+                return agree(best[1], f'fuzzy {title}->{best[1]} d={best[0]}')
+            why = f'ambiguous {title}: {ranked[:2]}'
+        else:
+            why = f'no match {title} d={best[0]}'
+    if sc and sc[0][0] >= .85 and all(sc[0][0] - v >= .2 for v, _ in sc[1:]):     # description alone: wider gap
+        return sc[0][1], f'desc {why} -> {sc[0][1]} {sc[0][0]:.2f}/{sc[1][0] if len(sc) > 1 else 0:.2f}'
+    return None, f'{why}; desc {[(n, round(v, 2)) for v, n in sc[:2]]}'
+
+
+def reread_title(pop):
+    """Tier 3: OCR an enlarged crop of the popup's name line again. None when there is no 出售 button."""
+    b = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
+    if not b:
+        return None
+    ls = look.look((b['cx'] - 20, b['cy'] + 26, b['cx'] + 90, b['cy'] + 60))[0]
+    if not ls:
+        return None
+    line = min(ls, key=lambda l: abs(l['cy'] - (b['cy'] + 43)))
+    t = re.sub('[^一-鿿]', '', line['t'])
+    for bad, good in names_mod.ALIAS.items():
+        if len(bad) >= 2: t = t.replace(bad, good)
+    return t or None
+
+
+def identify(pop, names):
+    """match_name, and if that cannot decide, tier 3 (enlarged re-read of the name line) then match_name again."""
+    got, how = match_name(pop, names)
+    if got is None:
+        t = reread_title(pop)
+        if t:
+            got, how2 = match_name(pop, names, title=t)
+            how = f'{how} | reread {t}: {how2}'
+    return got, how
 
 
 def _popup(i, y):
@@ -384,7 +446,7 @@ def open_knower(st, i):
         y = y0 + pitch(n) * j
         ls2, pop = _popup(j, y)
         txt = ptext(pop)
-        got, how = match_name(pop, [k['name'] for k in st['knowers']])
+        got, how = identify(pop, [k['name'] for k in st['knowers']])
         if got == st['knowers'][i]['name']:
             if how != 'exact': rec('name_fuzzy', want=got, how=how)
             if j != i: rec('knower_order_mismatch', want=st['knowers'][i]['name'], index=i, found_at=j)
@@ -457,7 +519,7 @@ def sell_knower(st, i, item_price, money):
     if SELL['probe']:
         close_popup()
         raise SystemExit('PROBE 卖出弹窗已记录，未点击出售')
-    if match_name(pop, [x['name'] for x in st['knowers']])[0] != k['name'] or not sell_btn or re.search('宿命|无法卖出|不可出售', txt):
+    if identify(pop, [x['name'] for x in st['knowers']])[0] != k['name'] or not sell_btn or re.search('宿命|无法卖出|不可出售', txt):
         pilot.log('出售取消', k['name'], txt[:60]); close_popup(); return None
     if shown is not None and money + shown < item_price:
         pilot.log('出售取消：售价不够买', k['name'], shown, money, item_price); close_popup(); return None
