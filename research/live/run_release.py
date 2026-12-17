@@ -193,6 +193,44 @@ SLOTS = [(857, 476), (1397, 476), (857, 698), (1397, 698)]
 REROLL, NEXT = (748, 967), (1203, 967)
 RARITY = {'普通', '罕见', '稀有', '史诗', '传说', '至高'}
 
+def known_cards():
+    """Every card name seen so far: the runtime's card table plus today's reference descriptions."""
+    try:
+        cards = json.load(open(os.path.join(os.path.dirname(look.__file__), 'cards.json'), encoding='utf8'))
+    except (OSError, ValueError):
+        cards = {}
+    return set(cards) | set(REF_DESC) | set(names_mod.LAGERS) | set(names_mod.SEALS)
+
+
+def fix_shop_name(raw, desc, reread=None):
+    """Buying side of the three tiers, for a shop title that is not a known card name.
+    A corrected name needs both: the title within 1 wrong character of exactly one known name (3+ characters),
+    and that card's reference description matching the slot (>= 85%, 0.10 better than any other known card).
+    Otherwise tier 3: re-read the title from an enlarged crop (reread()) and try once more.
+    A description alone never names a card. Returns (name or None, detail)."""
+    known = KNOWN_CARDS
+
+    def by_title(t):
+        if t in known:
+            return t, 'known'
+        close = [n for n in known if len(n) >= 3 and _dist(t, n) == 1]
+        if len(close) != 1:
+            return None, f'{t}: {len(close)} names 1 char away'
+        n = close[0]
+        sc = {m: desc_score(m, desc) or 0 for m in REF_DESC}
+        if sc.get(n, 0) >= .85 and all(sc[n] - v >= .1 for m, v in sc.items() if m != n):
+            return n, f'fuzzy {t}->{n} + desc {sc[n]:.2f}'
+        return None, f'fuzzy {t}->{n} but desc {sc.get(n, 0):.2f} not confirmed'
+
+    got, how = by_title(raw) if raw else (None, 'no title')
+    if got is None and reread:
+        t = reread()
+        if t and t != raw:
+            got, how2 = by_title(t)
+            how = f'{how} | reread {t}: {how2}'
+    return got, how
+
+
 def parse_slot(ls, x, y):
     box = [l for l in ls if x - 340 < l['cx'] < x + 95 and y - 205 < l['cy'] < y + 25]
     title = [l for l in ls if abs(l['cx'] - (x - 211)) <= 55 and abs(l['cy'] - (y - 167)) <= 12]
@@ -200,9 +238,18 @@ def parse_slot(ls, x, y):
     desc = ''.join(l['t'].replace(' ', '') for l in ls if x - 294 < l['cx'] < x + 80 and y - 150 < l['cy'] < y - 42)
     raw = re.sub('[^一-鿿]', '', title[0]['t']) if len(title) == 1 else None
     kind, name = names_mod.norm(raw) if raw else (None, None)
+    fixed = None
+    if raw is not None and KNOWN_CARDS and kind == 'knower' and name not in KNOWN_CARDS:
+        def reread():
+            r = look.look((x - 290, y - 182, x - 130, y - 152))[0]
+            return re.sub('[^一-鿿]', '', min(r, key=lambda l: abs(l['cy'] - (y - 167)))['t']) if r else None
+        got, fixed = fix_shop_name(name, desc, reread)
+        if got:
+            kind, name = names_mod.norm(got)
+        # unconfirmed: the name stays as read, exactly as before this change (a card never seen before stays buyable)
     rarity = [l['t'].strip() for l in row if l['t'].strip() in RARITY]
     empty = any('暂无道具' in l['t'] for l in box)
-    return dict(slot=SLOTS.index((x, y)), name=name, raw=raw, kind=kind, rarity=rarity[0] if rarity else None,
+    return dict(slot=SLOTS.index((x, y)), name=name, raw=raw, kind=kind, name_fix=fixed, rarity=rarity[0] if rarity else None,
                 desc=desc, empty=empty, fated=('宿命' in desc or '无法卖出' in desc),
                 editions=[w for w in ('恐惧', '狡猾', '愉悦', '怵悦') if re.search(w + '[：:]', desc)],
                 lines=ocr_rows(box))
@@ -356,12 +403,12 @@ def desc_score(name, txt):
     return sum(b.size for b in m.get_matching_blocks()) / len(ref)
 
 
-def match_name(pop, names, title=None):
+def match_name(pop, names, title=None, desc_only=False):
     """Which held knower does this popup show? Three tiers, each one only among the held knowers:
       1 exact: exactly one held name appears in the popup text
       2a title: the name line has <= 1 wrong character (names of 3+ characters), no other held name as close
-      2b description: the title is unreadable or ambiguous -> the held card whose own description matches the
-         popup (>= 85% of its reference text), at least 0.20 better than every other held card
+      2b description only (desc_only=True; never used for selling): the title is unreadable or ambiguous -> the
+         card whose own description matches (>= 85% of its reference text), 0.20 better than every other
     (tier 3, re-reading an enlarged crop of the name line, is done by the caller and passed in as title.)
     Tiers 1 and 2a must also agree with the descriptions (a name damaged by 2 characters can turn into another
     held name; the description then still points at the real card, so the sale is refused).
@@ -394,9 +441,11 @@ def match_name(pop, names, title=None):
             why = f'ambiguous {title}: {ranked[:2]}'
         else:
             why = f'no match {title} d={best[0]}'
-    if sc and sc[0][0] >= .85 and all(sc[0][0] - v >= .2 for v, _ in sc[1:]):     # description alone: wider gap
+    if desc_only and sc and sc[0][0] >= .85 and all(sc[0][0] - v >= .2 for v, _ in sc[1:]):  # never for a sale
         return sc[0][1], f'desc {why} -> {sc[0][1]} {sc[0][0]:.2f}/{sc[1][0] if len(sc) > 1 else 0:.2f}'
     return None, f'{why}; desc {[(n, round(v, 2)) for v, n in sc[:2]]}'
+
+
 
 
 def reread_title(pop):
@@ -415,7 +464,8 @@ def reread_title(pop):
 
 
 def identify(pop, names):
-    """match_name, and if that cannot decide, tier 3 (enlarged re-read of the name line) then match_name again."""
+    """For selling. match_name (a name read that the description agrees with), and if that cannot decide, tier 3
+    (enlarged re-read of the name line) then match_name again. A description alone never identifies the card."""
     got, how = match_name(pop, names)
     if got is None:
         t = reread_title(pop)
@@ -521,7 +571,9 @@ def sell_knower(st, i, item_price, money):
         raise SystemExit('PROBE 卖出弹窗已记录，未点击出售')
     if identify(pop, [x['name'] for x in st['knowers']])[0] != k['name'] or not sell_btn or re.search('宿命|无法卖出|不可出售', txt):
         pilot.log('出售取消', k['name'], txt[:60]); close_popup(); return None
-    if shown is not None and money + shown < item_price:
+    if shown is None or expected is None or shown != expected:
+        pilot.log('出售取消：售价未确认', k['name'], 'shown', shown, 'expected', expected); close_popup(); return None
+    if money + shown < item_price:
         pilot.log('出售取消：售价不够买', k['name'], shown, money, item_price); close_popup(); return None
     pilot.click(sell_btn['cx'], sell_btn['cy'], 1.3)
     ls3 = look.look()[0]; t3 = pilot.text(ls3)
@@ -531,13 +583,13 @@ def sell_knower(st, i, item_price, money):
         if not btn: raise SystemExit('出售确认框按钮未识别')
         pilot.click(btn['cx'], btn['cy'], 1.3)
         ls3 = look.look()[0]; t3 = pilot.text(ls3)
-    after = pilot.settled_balance(money + (shown if shown is not None else (expected or 0)))
+    after = pilot.settled_balance(money + shown)
     count = re.search('知情者([0-9])/([0-9])', t3)
     sold = count and int(count[1]) == len(st['knowers']) - 1
     rec('sell_result', knower=k, before=money, after=after, refund=(after - money) if after is not None else None,
         expected_refund=expected, shown_refund=shown, count_after=count.groups() if count else None, sold=bool(sold),
         shot=save_shot('sellafter', look.SHOT))
-    if not sold or after is None:
+    if not sold or after is None or after - money != shown:
         raise SystemExit('出售结果未确认，停止')
     st['knowers'].pop(i)
     if k['name'] in st.get('owned', []): st['owned'].remove(k['name'])
@@ -861,6 +913,9 @@ def one_run(arm, char, rounds, diff, resume=None, note=''):
         knowers=knower_view(st), levels=st.get('levels', {}), owned=st.get('owned', []), secs=round(time.time() - t0),
         stats=dict(STATS), ocr=ocr_rows(ls), shot=save_shot('final'))
     return rid, res, err
+
+
+KNOWN_CARDS = known_cards()
 
 
 def main():

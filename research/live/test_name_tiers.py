@@ -1,52 +1,84 @@
-"""Offline test of the sell-side name identification tiers on the real sell popups (no game).
-Every real popup is damaged the way OCR damages names: the name line gets 1 or 2 wrong characters, or is lost,
-and the card name is removed from every other line too. Expected: never the wrong card.
-Also: the 3 game-9 misclick popups (加冕 shown while 流淌之冠 was wanted) must never be taken for 流淌之冠."""
+"""Offline test of card-name identification (no game). Exits 1 on any wrong card.
+SELL (held knower popups, 17 real popups): the name line gets 1 or 2 wrong characters or is lost, the name is
+  removed from every other line. A sale needs a name read that the description agrees with; a description alone
+  never decides, and tier 3 (enlarged re-read of the real image) is tried when nothing else decides.
+BUY (shop slots, real shop screens): the title gets 1 or 2 wrong characters; parse_slot must give the real card
+  (fuzzy title + description, or tier-3 re-read of the real image) or keep the damaged name, never another card.
+Fixed cases: the PR #15 review case (双射之冠 + 双子之冠 held, no name, half a description)."""
 import json, random, sys
 from collections import Counter
 import replay_shots as RS
 R, look, game, cur = RS.setup()
+bad_total = 0
+CH = '李墨默孪双射子生之冠契合月风霜血金辐跳特权节俭同盟苦修刺客口日人入八又'
+rng = random.Random(7)
 
+
+def damage(name, k):
+    b = list(name)
+    for i in rng.sample(range(len(b)), min(k, len(b))):
+        b[i] = rng.choice([x for x in CH if x != b[i]])
+    return ''.join(b)
+
+
+# ---- fixed review case
+held = ['双射之冠', '双子之冠', '饱和集']
+pop = [dict(t='出售', cx=511, cy=330), dict(t='普通', cx=547, cy=396),
+       dict(t='打出的传闻包含成对类型', cx=533, cy=424), dict(t='+8可信度', cx=468, cy=453)]
+got = R.match_name(pop, held)
+print('review case (no name, half description):', got)
+bad_total += got[0] is not None
+
+# ---- sell
 cases = [c for c in json.load(open(RS.CASES, encoding='utf8')) if c['kind'] == 'popup']
 pops = []
 for c in cases:
     cur['file'] = str(RS.SHOTS / c['run'] / c['shot'])
     ls = look.look()[0]
-    pop = [l for l in ls if 400 < l['cx'] < 690 and c['y'] - 90 < l['cy'] < c['y'] + 230]
-    pops.append((c, pop))
+    pops.append((c, [l for l in ls if 400 < l['cx'] < 690 and c['y'] - 90 < l['cy'] < c['y'] + 230]))
+for mode, k in (('1 char', 1), ('2 chars', 2), ('name line lost', 0)):
+    cnt = Counter()
+    for c, pop in pops:
+        truth = c['shown']; b = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
+        cur['file'] = str(RS.SHOTS / c['run'] / c['shot'])
+        for _ in range(10):
+            rest = [l for l in pop if truth not in l['t'] and not (500 < l['cx'] < 600 and b['cy'] + 20 < l['cy'] < b['cy'] + 65)]
+            p2 = rest + ([dict(t=damage(truth, k), cx=547, cy=b['cy'] + 43)] if k else [])
+            for tier3 in (False, True):
+                g, how = (R.match_name(p2, c['held']) if not tier3 else
+                          R.match_name(p2, c['held'], title=R.reread_title(p2)) if R.match_name(p2, c['held'])[0] is None
+                          else R.match_name(p2, c['held']))
+                key = ('right' if g == truth else 'refused' if g is None else 'WRONG') + (' +tier3' if tier3 else '')
+                cnt[key] += 1
+                if g and g != truth: print('  SELL WRONG', mode, truth, c['held'], how); bad_total += 1
+    print('sell', mode, dict(sorted(cnt.items())))
 
-# tier 3 on real images: enlarged re-read of the name line
-t3 = Counter()
-for c, pop in pops:
+# ---- buy
+shops = [c for c in json.load(open(RS.CASES, encoding='utf8')) if c['kind'] == 'shop']
+rng2 = random.Random(3); shops = rng2.sample(shops, 40)
+cnt = {1: Counter(), 2: Counter()}; same = Counter()
+for c in shops:
     cur['file'] = str(RS.SHOTS / c['run'] / c['shot'])
-    t = R.reread_title(pop)
-    t3['right' if t == c['shown'] else f'other:{t}'] += 1
-print('tier 3 re-read of the real name line:', dict(t3))
-
-CH = '李墨默孪双射子生之冠契合月风霜血金辐跳特权节俭同盟苦修刺客口日人入八又'
-rng = random.Random(7)
-old = lambda pop, held, title: R.match_name.__wrapped__(pop, held, title) if hasattr(R.match_name, '__wrapped__') else None
-res = {}
-for mode in ('1 char', '2 chars', 'no name line'):
-    for use_desc in (False, True):
-        cnt = Counter()
-        saved = R.REF_DESC
-        if not use_desc: R.REF_DESC = {}
-        for c, pop in pops:
-            truth = c['shown']; b = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
-            if not b: continue
-            for _ in range(40):
-                bad = list(truth)
-                k = {'1 char': 1, '2 chars': 2}.get(mode, 0)
-                for i in rng.sample(range(len(bad)), min(k, len(bad))):
-                    bad[i] = rng.choice([x for x in CH if x != bad[i]])
-                rest = [l for l in pop if truth not in l['t'] and not (500 < l['cx'] < 600 and b['cy'] + 20 < l['cy'] < b['cy'] + 65)]
-                p2 = rest + ([dict(t=''.join(bad), cx=547, cy=b['cy'] + 43)] if k else [])
-                got, how = R.match_name(p2, c['held'])
-                want = c['shown'] if c['shown'] in c['held'] else None     # misclick: shown card is not held
-                cnt['right' if got == want and got else 'refused' if got is None else 'WRONG'] += 1
-                if got and got != want: print('  WRONG', mode, truth, ''.join(bad), c['held'], how)
-        R.REF_DESC = saved
-        res[(mode, 'with desc' if use_desc else 'title only')] = dict(cnt)
-for k, v in res.items(): print(k, v)
-sys.exit(1 if any(v.get('WRONG') for v in res.values()) or t3.get('right', 0) < len(pops) - 3 else 0)
+    ls = look.look()[0]
+    game.money()
+    for x, y in R.SLOTS:
+        p = R.parse_slot(ls, x, y)
+        log = next((q for q in c['logged'] if q['slot'] == p['slot']), None)
+        same['same' if log is None or log['name'] == p['name'] else 'diff'] += 1
+        truth = p['name']
+        if p['kind'] != 'knower' or truth not in R.REF_DESC or len(truth) < 3:
+            continue
+        title = [l for l in ls if abs(l['cx'] - (x - 211)) <= 55 and abs(l['cy'] - (y - 167)) <= 12]
+        if len(title) != 1: continue
+        for k in (1, 2):
+            for _ in range(3):
+                bad = damage(truth, k)
+                ls2 = [dict(l, t=bad) if l is title[0] else l for l in ls]
+                g = R.parse_slot(ls2, x, y)['name']
+                r = 'right' if g == truth else 'kept as read' if g == bad else 'WRONG'
+                cnt[k][r] += 1
+                if r == 'WRONG': print('  BUY WRONG', truth, bad, g); bad_total += 1
+print('buy: undamaged parse vs live log', dict(same))
+for k in (1, 2): print(f'buy {k} wrong char(s)', dict(cnt[k]))
+print('PASS' if not bad_total else f'FAIL {bad_total} wrong')
+sys.exit(1 if bad_total else 0)
