@@ -7,15 +7,15 @@ This planner compares candidate actions by Monte Carlo rollouts whose continuati
     value = win * (1 + coin_value * plays_left_when_won + mu * growth_plays)
 Rollouts see only the unseen-card pool, never the simulator's future deck.
 
-v3 (2026-12-16, after the Codex review):
-  * rollouts remove the whole played combination (a 5-card 散证 refills 5 cards), not just its scoring cards;
-  * growth is only credited when the round is won;
-  * the action evaluate_mc.plan would actually take is a candidate and the protected reference;
-  * the final round (no shop left) defers to evaluate_mc.plan;
-  * the money value of a saved play depends on the balance (interest steps below the 25 cap) and on
-    how many shops remain; growth plays are worth less as the run nears its end.
-Knobs (module level) so experiments can switch parts off: SAVE, GROW, DYNAMIC.
+v3 (after the first Codex review): whole played combination refills; growth only when won; the action
+evaluate_mc.plan would take is the protected reference; final round defers to evaluate_mc.plan; coin value
+depends on balance / shops left (CAP_ZERO: 0 at >= 25).
+v4 (after the second review): safety-margin variants (TOL_MODE) and a dual planner (plan_dual): run
+evaluate_mc.plan and this planner; if they disagree, compare just those two actions on 1024 shared
+rollouts, keep the higher win estimate, and use saved plays only to break a statistical tie.
+Knobs (module level) so experiments can switch parts off: SAVE, GROW, DYNAMIC, CAP_ZERO, TOL_MODE.
 """
+import math
 import random
 from functools import lru_cache
 
@@ -25,7 +25,13 @@ import evaluate_mc as mc
 
 LAM, MU, TOL = 0.04, 0.02, 0.015
 SAVE, GROW, DYNAMIC = True, True, True
-CAP_ZERO = False   # coin value 0 at/above the 25 interest cap (ablation: red rose sits above it)
+CAP_ZERO = False   # coin value 0 at/above the 25 interest cap (red rose sits above it)
+TOL_MODE = 'mc'    # 'mc': within TOL of the MC reference | 'zero': never below the reference
+                   # 'decay': TOL scaled by rounds left / 13 | 'max': within TOL of the best candidate
+DUAL_N = 1024
+GATE = 0.0         # danger gate: if the MC reference's estimated pass rate is below GATE, play the reference
+                   # (regression trace 2026-12-16: in 50%/42% of regressions the MC planner survives the
+                   # thrift planner's own losing round, vs 22%/36% the other way round)
 
 
 def coin_value(money, left):
@@ -44,40 +50,25 @@ def coin_value(money, left):
     return v * (0.7 if money < 40 else 0.4)
 
 
-def plan(cards, st, need, stats, tol=TOL):
-    plays, disc = st['plays'], st['disc']
-    owned = strategy.names(st)
+def rounds_left(st):
     try:
         r, total = map(int, str(st.get('cur_round')).split('/'))
-        left = total - r
+        return total - r
     except ValueError:
-        left = 8
-    reference = lambda: mc.plan(cards, st, need, stats)
-    if left <= 0:
-        return reference()                       # final round: no shop left, pure survival
-    base = strategy.plan(cards, st, need)
-    kind, _, b = base
-    if plays == 1 or not disc or (kind == 'play' and b['分数'] >= need):
-        return reference()
-    if '苦修' in owned or '辐射' in owned:          # 苦修 pays for unused discards; 辐射 is outside the rollout model
-        return reference()
+        return 8
+
+
+def key(a):
+    return a[0], tuple(sorted(a[1]))
+
+
+def simulate_actions(cards, st, need, actions, n, lam, mu, tag):
+    """Shared-deck rollouts. Returns (wins, values) per action."""
+    plays, disc = st['plays'], st['disc']
+    owned = strategy.names(st)
     pool = mc.unseen(cards, st)
-    if len(pool) < 5 * (plays + disc - 1):
-        return reference()
-    ref = reference()
-    choices = advise.solve(cards, st, discards=disc)
-    actions = [ref]
-    keys = {(ref[0], tuple(sorted(ref[1])))}
-    for a in mc.candidates(cards, st, base, choices):
-        k = (a[0], tuple(sorted(a[1])))
-        if k not in keys:
-            keys.add(k); actions.append(a)
-    if len(actions) < 2:
-        return ref
-    lam = coin_value(st.get('money'), left) if SAVE else 0.0
-    mu = (MU * min(1.0, left / 6)) if GROW else 0.0
     grow = {'双射之冠', '饱和集'} & owned
-    rng = random.Random('|'.join(cards) + f'/{need}/{disc}/{plays}/thrift')
+    rng = random.Random('|'.join(cards) + f'/{need}/{disc}/{plays}/{tag}')
 
     @lru_cache(None)
     def state(last, pairs, fives):
@@ -110,9 +101,8 @@ def plan(cards, st, need, stats, tol=TOL):
             end = offset + len(picked)
             hand = tuple(sorted([c for c in hand if c not in picked] + deck[offset:end], key=mc.order))
             offset = end
-            best = max(((score(x, p == 1, d, pairs, fives), x) for x in mc.proposals(hand, owned)),
-                       key=lambda t: t[0][0])
-            (points, used, boost), combo = best
+            (points, used, boost), combo = max(((score(x, p == 1, d, pairs, fives), x) for x in mc.proposals(hand, owned)),
+                                               key=lambda t: t[0][0])
             if points >= rest or not d:
                 kind, picked = 'play', tuple(combo)       # the whole played combination leaves the hand
             else:
@@ -122,16 +112,85 @@ def plan(cards, st, need, stats, tol=TOL):
                 keep = suit if len(suit) == 4 and len(used) < 4 else used
                 picked = tuple(c for c in reversed(hand) if c not in keep)[:5]
 
-    n = 160
     wins = [0] * len(actions); value = [0.0] * len(actions)
     for _ in range(n):
         deck = rng.sample(pool, len(pool))
         for i, a in enumerate(actions):
             w, saved, g = rollout(a, deck)
             wins[i] += w; value[i] += w * (1 + lam * saved + mu * g)
+    return wins, value
+
+
+def plan(cards, st, need, stats, tol=TOL):
+    plays, disc = st['plays'], st['disc']
+    owned = strategy.names(st)
+    left = rounds_left(st)
+    reference = lambda: mc.plan(cards, st, need, stats)
+    if left <= 0:
+        return reference()                       # final round: no shop left, pure survival
+    base = strategy.plan(cards, st, need)
+    kind, _, b = base
+    if plays == 1 or not disc or (kind == 'play' and b['分数'] >= need):
+        return reference()
+    if '苦修' in owned or '辐射' in owned:          # 苦修 pays for unused discards; 辐射 is outside the rollout model
+        return reference()
+    pool = mc.unseen(cards, st)
+    if len(pool) < 5 * (plays + disc - 1):
+        return reference()
+    ref = reference()
+    choices = advise.solve(cards, st, discards=disc)
+    actions = [ref]; keys = {key(ref)}
+    for a in mc.candidates(cards, st, base, choices):
+        if key(a) not in keys:
+            keys.add(key(a)); actions.append(a)
+    if len(actions) < 2:
+        return ref
+    lam = coin_value(st.get('money'), left) if SAVE else 0.0
+    mu = (MU * min(1.0, left / 6)) if GROW else 0.0
+    n = 160
+    wins, value = simulate_actions(cards, st, need, actions, n, lam, mu, 'thrift')
     stats['thrift_searches'] += 1
-    ok = [i for i in range(len(actions)) if wins[i] >= wins[0] - tol * n]   # never below the MC reference
-    top = max(ok, key=value.__getitem__)
+    if wins[0] < GATE * n:
+        stats['thrift_gated'] += 1
+        return ref
+    if TOL_MODE == 'zero':
+        floor = wins[0]
+    elif TOL_MODE == 'decay':
+        floor = wins[0] - tol * n * min(1.0, left / 13)
+    elif TOL_MODE == 'max':
+        floor = max(wins) - tol * n
+    else:
+        floor = wins[0] - tol * n
+    ok = [i for i in range(len(actions)) if wins[i] >= floor]
+    top = max(ok, key=value.__getitem__) if ok else 0
     if top != 0:
         stats['thrift_switches'] += 1
     return actions[top]
+
+
+def plan_dual(cards, st, need, stats):
+    """Run both planners; on disagreement compare only their two actions on DUAL_N shared rollouts.
+    Survival first: take the clearly better win estimate; inside the noise band, prefer the thrift value."""
+    ref = mc.plan(cards, st, need, stats)
+    th = plan(cards, st, need, stats)
+    if key(th) == key(ref):
+        return ref
+    stats['dual_disagree'] += 1
+    # a play that already reaches the target scores win=1 on every rollout, so a certain finish is never lost
+    left = rounds_left(st)
+    lam = coin_value(st.get('money'), left) if SAVE else 0.0
+    mu = (MU * min(1.0, left / 6)) if GROW else 0.0
+    n = DUAL_N
+    wins, value = simulate_actions(cards, st, need, [ref, th], n, lam, mu, 'dual')
+    p0, p1 = wins[0] / n, wins[1] / n
+    # paired difference: standard error from the binomial variance of both (conservative)
+    se = math.sqrt(max(p0 * (1 - p0) + p1 * (1 - p1), 1e-9) / n)
+    if p1 - p0 > 2 * se:
+        choice = th
+    elif p0 - p1 > 2 * se:
+        choice = ref
+    else:
+        choice = th if value[1] > value[0] else ref
+    if choice is th:
+        stats['dual_thrift'] += 1
+    return choice

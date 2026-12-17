@@ -41,7 +41,24 @@ def shop_variant(name):
         's_k71': (S(top={'k': .71, 'l': .155, 's': .135}), 1),
         's_flat_reroll': (S(), 0),
     }
-    return table[name]
+    if name in table:
+        return table[name]
+    # 2026-12-17 sensitivity: core-card appearance x0.7 / x1.3, edition rate 15% / 32% (same 恐惧:狡猾:愉悦 split)
+    sh = S()
+    if name.startswith('s_core'):
+        f = int(name[6:]) / 100
+        for n in ('双射之冠', '饱和集'):
+            sh.kw[n] *= f
+    elif name.startswith('r_'):
+        # "what if we misread a card": only the simulated game uses these rules, the bot keeps its own
+        sh.truth = {'r_sat2': {'sat_step': 2}, 'r_sat0': {'sat_step': 0}, 'r_ss2': {'ss_types': ('成对', '双发')},
+                    'r_nobonus': {'no_bonus': True}}[name]
+    elif name.startswith('s_edp'):
+        f = int(name[5:]) / 100 / sum(sh.editions.values())
+        sh.editions = {k: v * f for k, v in sh.editions.items()}
+    else:
+        raise KeyError(name)
+    return sh, 1
 
 
 def make_cfg(preset, shop):
@@ -58,6 +75,11 @@ class Track:
     """Mixin: record knowers/money at each round start and spending."""
     def round(self, rnd, total, opp):
         self.trace.append((len(self.st['knowers']), self.money))
+        first = self.__dict__.setdefault('grow_first', {})
+        for k in self.st['knowers']:      # first round each growth knower is held at round start
+            n = k['name'].replace('·off', '')
+            if n in ('双射之冠', '饱和集', '苦修') and n not in first:
+                first[n] = rnd
         return super().round(rnd, total, opp)
 
 
@@ -119,7 +141,38 @@ class LiveFull:
         return rows
 
 
+def make_decide(planner, t, stats):
+    """Play planner by name ('' = evaluate_mc.plan with the refill fix)."""
+    if planner.startswith('thrift') or planner.startswith('dual') or planner.startswith('mcold'):
+        import thrift
+        # name = base[_suffix...]; base: thrift | dual | mcold (original MC without the refill fix)
+        # knobs: none (no reward), save, grow, static (fixed coin value), cap (coin 0 at >=25),
+        #        tolzero / toldecay / tolmax (safety margin), ed15/... handled by the shop variant, not here
+        parts = planner.split('_')
+        base_name, opts = parts[0], set(parts[1:])
+        save = not ({'none', 'grow'} & opts); grow = not ({'none', 'save'} & opts)
+        dynamic = 'static' not in opts; cap = 'cap' in opts
+        gate = next((int(o[4:]) / 100 for o in opts if o.startswith('gate')), 0.0)   # e.g. thrift_cap_gate90
+        tol_mode = 'zero' if 'tolzero' in opts else 'decay' if 'toldecay' in opts else 'max' if 'tolmax' in opts else 'mc'
+        def decide(cards, st, need, t=t):
+            thrift.SAVE, thrift.GROW, thrift.DYNAMIC, thrift.CAP_ZERO, thrift.TOL_MODE = save, grow, dynamic, cap, tol_mode
+            thrift.GATE = gate
+            mc.REFILL_FIX = 'oldrefill' not in opts and base_name != 'mcold'
+            st['money'] = t.money           # balance known to the planner (the live wrapper can read it too)
+            if base_name == 'mcold':
+                return mc.plan(cards, st, need, stats)
+            if base_name == 'dual':
+                return thrift.plan_dual(cards, st, need, stats)
+            return thrift.plan(cards, st, need, stats)
+        return decide
+    def decide(cards, st, need):
+        mc.REFILL_FIX = True
+        return mc.plan(cards, st, need, stats)
+    return decide
+
+
 def build(policy, cfg, seed, stats):
+    policy, _, gspec = policy.partition('#')     # growth_exp options, e.g. '#inj=双射之冠@2'
     policy, _, planner = policy.partition('+')   # e.g. 'late+thrift': same purchases, 'save plays' play planner
     policy, _, lmode = policy.partition('@')     # e.g. 'prod@lag2': production rules, fewer lagers
     if policy == 'livefull':
@@ -138,25 +191,15 @@ def build(policy, cfg, seed, stats):
         cls = type('T', (Track, scen.Trial), {})
         t = cls(cfg, seed, 'baseline')
     else:
-        import value_policy
-        cls = type('T', (Track, value_policy.ValueTrial), {})
+        import value_policy, growth_exp
+        mix = (growth_exp.GrowthExp,) if gspec else ()
+        cls = type('T', (Track,) + mix + (value_policy.ValueTrial,), {})
         t = cls(cfg, seed, 'baseline')
         t.configure(**value_policy.POLICIES[policy])
+        if gspec:
+            t.gx = growth_exp.parse(gspec)
     t.trace = []
-    if planner.startswith('thrift'):
-        import thrift
-        # thrift = all parts; thrift_none = new search, no saving/growth reward; thrift_save / thrift_grow = one part;
-        # thrift_static = both parts, fixed coin value (v2-like valuation with v3 rollout fixes)
-        knobs = {'thrift': (1, 1, 1), 'thrift_none': (0, 0, 0), 'thrift_save': (1, 0, 1),
-                 'thrift_grow': (0, 1, 0), 'thrift_static': (1, 1, 0), 'thrift_cap': (1, 1, 1, 1)}[planner]
-        def decide(cards, st, need, t=t, knobs=knobs):
-            thrift.SAVE, thrift.GROW, thrift.DYNAMIC = map(bool, knobs[:3])
-            thrift.CAP_ZERO = len(knobs) > 3
-            st['money'] = t.money           # balance known to the planner (the live wrapper can read it too)
-            return thrift.plan(cards, st, need, stats)
-        t.decide = decide
-    else:
-        t.decide = lambda cards, st, need: mc.plan(cards, st, need, stats)
+    t.decide = make_decide(planner, t, stats)
     return t
 
 
@@ -173,7 +216,9 @@ def run(args):
     return dict(seed=seed, preset=preset, shop=shop, policy=policy, lost=res['lost_at'] or 0,
                 knowers_end=res['knowers'], money_end=t.money,
                 knowers=' '.join(map(str, k)), money=' '.join(map(str, m)),
-                owned='|'.join(res['owned']), events=json.dumps(getattr(t, 'events_log', []), ensure_ascii=False),
+                owned='|'.join(res['owned']), grow_first=json.dumps(getattr(t, 'grow_first', {}), ensure_ascii=False), core_seen=json.dumps(getattr(t, 'screen_log', []), ensure_ascii=False),
+                screens=json.dumps(getattr(t, 'screens_seen', {})),
+                events=json.dumps(getattr(t, 'events_log', []), ensure_ascii=False),
                 secs=round(time.perf_counter() - start, 2))
 
 
@@ -185,9 +230,14 @@ def main():
     ap.add_argument('--policies', nargs='+', default=['late'])
     ap.add_argument('--jobs', type=int, default=28)
     ap.add_argument('--out', required=True)
+    ap.add_argument('--skip', nargs='*', default=[], help='CSV files whose (seed, preset, shop, policy) rows are done')
     a = ap.parse_args()
     lo, hi = map(int, a.seeds.split(':'))
     tasks = [(s, p, sh, po) for s in range(lo, hi) for p in a.presets for sh in a.shops for po in a.policies]
+    done = {(int(r['seed']), r['preset'], r['shop'], r['policy'])
+            for f in a.skip for r in csv.DictReader(open(f, encoding='utf-8-sig'))}
+    tasks = [t for t in tasks if t not in done]
+    print('tasks', len(tasks), 'skipped', len(done), flush=True)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     t0 = time.time()
     with Pool(a.jobs) as pool, open(a.out, 'w', newline='', encoding='utf-8-sig') as f:

@@ -26,7 +26,14 @@ IDS = {'穷途之冠': 'qiongtu', '同盟': 'alliance', '辐射': 'radiate', '�
 GROWTH = {'双射之冠': ('red', 8 * 1.5), '饱和集': ('red', 4 * 1.0), '苦修': ('mult', .3 * .5)}
 
 BASE = dict(lam=.01, mu=.004, sigma=.02, reserve=15, rmax=2, horizon=3, weights=(1, .5, .25), rounds=16,
-            sell=True, refund=.5, late_spend=True, buy_lagers=True)
+            sell=True, refund=.5, late_spend=True, buy_lagers=True,
+            # 2026-12-16 review fixes (defaults = old behaviour):
+            #  probe_disc 'full': probes see hand+2 cards AND get the unused-discard bonus of all discards (double
+            #             count); 'consistent': the 2 extra cards cost discards, so the bonus uses max_disc-1
+            #  silver_fix: selling 白银生长 in a swap gives up its future income (was only credited on buying)
+            #  metric 'capped': mean of min(score/target, 1) (near misses look like passes); 'mix': half the
+            #             capped progress, half the probe pass rate
+            probe_disc='full', silver_fix=False, metric='capped')
 POLICIES = {
     'value': dict(BASE),
     'value_nosell': dict(BASE, sell=False),
@@ -48,6 +55,12 @@ POLICIES = {
     'value_h6_aggr_danger': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), lam=.003, mu=.001, reserve=5,
                                  danger=.9, danger_rmax=4),
     'value_h6r25_nolager': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25, buy_lagers=False),
+    'value_h6r25_fix': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25,
+                            probe_disc='consistent', silver_fix=True),
+    'value_h6r25_fixmix': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25,
+                               probe_disc='consistent', silver_fix=True, metric='mix', rounds=32),
+    'value_h6r25_nosell': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25, sell=False),
+    'value_h6r25_mix': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25, metric='mix', rounds=32),
     'value_h6_aggr0': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), lam=0, mu=0, reserve=0),
 }
 
@@ -75,7 +88,7 @@ class ValueTrial(scen.Trial):
         return self.cfg.hand + sum(k['name'] == '特权' for k in st['knowers'])
 
     def round_scores(self, st):
-        key = (knower_key(st), tuple(sorted((h, tuple(v)) for h, v in st['levels'].items())))
+        key = (knower_key(st), tuple(sorted((h, tuple(v)) for h, v in st['levels'].items())), self.p['probe_disc'])
         if key in self._cache:
             return self._cache[key]
         plays = st['max_plays']
@@ -84,19 +97,20 @@ class ValueTrial(scen.Trial):
         out, s = [], 0
         for i, h in enumerate(hands, 1):
             state = dict(st, last_play=(i % plays == 0))
-            s += max(advise.evaluate(c, state, discards=st['max_disc'])['分数'] for c in mc.proposals(h, owned))
+            d = st['max_disc'] if self.p['probe_disc'] == 'full' else max(0, st['max_disc'] - 1)
+            s += max(advise.evaluate(c, state, discards=d)['分数'] for c in mc.proposals(h, owned))
             if i % plays == 0:
                 out.append(s); s = 0
         self._cache[key] = out
         return out
 
     def project(self, st, j):
-        if not j or not any(k['name'] in GROWTH for k in st['knowers']):
+        if not j or not any(k['name'] in GROWTH and not k.get('static') for k in st['knowers']):
             return st
         ks = []
         for k in st['knowers']:
             k = dict(k)
-            if k['name'] in GROWTH:
+            if k['name'] in GROWTH and not k.get('static'):
                 field, step = GROWTH[k['name']]
                 k[field] = k.get(field, 1 if field == 'mult' else 0) + step * j
             ks.append(k)
@@ -110,7 +124,10 @@ class ValueTrial(scen.Trial):
                 break
             scores = self.round_scores(self.project(st, j))
             t = targets[nxt + j]
-            v += w * sum(min(s / t, 1.0) for s in scores) / len(scores)
+            capped = sum(min(s / t, 1.0) for s in scores) / len(scores)
+            if self.p['metric'] == 'mix':
+                capped = .5 * capped + .5 * sum(s >= t for s in scores) / len(scores)
+            v += w * capped
         return v
 
     def coverage(self, st, j):
@@ -163,6 +180,8 @@ class ValueTrial(scen.Trial):
         name = shop[slot]['name']
         if name == '白银生长':
             gain += 4 * max(0, left - 1) * p['lam'] * (left > 2)  # income, priced in coins
+        if p['silver_fix'] and kind == 'swap' and slot is not None and self._swap_sells == '白银生长':
+            gain -= 4 * max(0, left - 1) * p['lam'] * (left > 2)
         last = left == 1 and p['late_spend']
         lam = 0.0 if last else p['lam'] * min(left, 8) / 8
         m = self.money
@@ -192,6 +211,7 @@ class ValueTrial(scen.Trial):
             for kind, slot, i, new_st, cost, uses in self.candidates(shop):
                 if cost > self.money:  # a swap sells first, so the refund counts toward the price
                     continue
+                self._swap_sells = st['knowers'][i]['name'] if kind == 'swap' else None
                 sc, gain = self.score_action(base, kind, slot, new_st, cost, uses, shop)
                 if sc > 0 and (best is None or sc > best[0]):
                     best = (sc, kind, slot, i, new_st, cost, gain)

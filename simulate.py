@@ -99,8 +99,19 @@ class Run:
         seen = int(d[:i] + d[i + 1:]) if self.rng.random() < .5 else int(d[:i] + d[i] + d[i:])
         return opp if seen < 100 else seen  # pilot refuses a target under 100 and re-reads
 
+    def truth(self):
+        """Research only: alternative 'true' card rules (robustness tests); the bot's own predictions keep the
+        default rules. Attached to the shop model by research/experiments.shop_variant ('r_*')."""
+        return getattr(getattr(self.cfg, 'shop_model', None), 'truth', None) or {}
+
     def score_play(self, chosen):
-        return advise.evaluate(chosen, self.st, discards=self.st["disc"])
+        T = self.truth()
+        if not T:
+            return advise.evaluate(chosen, self.st, discards=self.st["disc"])
+        # The game scores with the TRUE accumulated growth (_true_red); the bot's st['knowers'][..]['red'] is
+        # its own estimate (pilot rules) and is never corrected - like pilot.py, which only re-reads the score.
+        ks = [dict(k, red=k.get('_true_red', k.get('red', 0))) for k in self.st['knowers']]
+        return advise.evaluate(chosen, dict(self.st, knowers=ks, _truth=T), discards=self.st["disc"])
 
     def round(self, rnd, total, opp):
         st = self.st
@@ -121,6 +132,13 @@ class Run:
                 got = self.score_play(chosen)
                 me += got['分数']
                 for k in st['knowers']:  # pilot.py grows these after each play
+                    if k.get('static'): continue      # offline control: growth disabled (research/growth_exp.py)
+                    T = self.truth()
+                    if T and k['name'] in ('双射之冠', '饱和集'):
+                        k.setdefault('_true_red', k.get('red', 0))      # true growth, kept apart from the belief
+                        if k['name'] == '双射之冠' and got['牌型'] in T.get('ss_types', strategy.PAIR): k['_true_red'] += T.get('ss_step', 8)
+                        if k['name'] == '饱和集' and len(got['计分牌']) == 5: k['_true_red'] += T.get('sat_step', 4)
+                    # the bot's belief, pilot.py rules (hand type and scoring cards do not depend on the rule variant)
                     if k['name'] == '双射之冠' and got['牌型'] in strategy.PAIR: k['red'] = k.get('red', 0) + 8
                     if k['name'] == '饱和集' and len(got['计分牌']) == 5: k['red'] = k.get('red', 0) + 4
                 st['plays'] -= 1; st['played'][got['牌型']] = st['played'].get(got['牌型'], 0) + 1
@@ -133,7 +151,7 @@ class Run:
             need = self.hand_size() - len(left)
             hand = sorted(left + deck[:need], key=order); deck = deck[need:]
         for k in st['knowers']:  # victory page, as in pilot.run()
-            if k['name'] == '苦修' and st['disc'] >= 3: k['mult'] = round(k.get('mult', 1) + .3, 2)
+            if k['name'] == '苦修' and st['disc'] >= 3 and not k.get('static'): k['mult'] = round(k.get('mult', 1) + .3, 2)
         return me
 
     def income(self):

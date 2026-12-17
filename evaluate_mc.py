@@ -13,6 +13,7 @@ import simulate
 import strategy
 from evaluate_scenarios import Trial
 
+REFILL_FIX = True
 TARGETS = [150,225,300,1500,2250,3000,4000,6000,8000,10000,15000,20000,25000,37500]
 
 
@@ -175,8 +176,8 @@ def search(cards, st, need, base, actions, stats):
             end = offset+len(picked)
             hand = tuple(sorted([c for c in hand if c not in picked]+deck[offset:end], key=order))
             offset = end
-            points, used, boost = max((score(x,plays==1,disc,pairs,fives)
-                                       for x in proposals(hand,owned)), key=lambda x:x[0])
+            (points, used, boost), combo = max(((score(x,plays==1,disc,pairs,fives), x)
+                                       for x in proposals(hand,owned)), key=lambda t:t[0][0])
             if points >= left:
                 return 1
             if disc and (plays==1 or points*plays < left*.85):
@@ -186,7 +187,9 @@ def search(cards, st, need, base, actions, stats):
                 keep = suit if len(suit)==4 and len(used)<4 else used
                 picked = tuple(c for c in reversed(hand) if c not in keep)[:5]
             else:
-                kind, picked = 'play', used
+                # REFILL_FIX: the whole played combination leaves the hand (a 5-card 散证 refills 5),
+                # not only its scoring cards. Off = the original behaviour, kept for ablation.
+                kind, picked = 'play', (tuple(combo) if REFILL_FIX else used)
 
     wins = [0]*len(actions)
     n = 0
