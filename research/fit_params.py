@@ -73,7 +73,7 @@ def main():
     print('afu2 pixel slots:', dict(cs))
     top = Counter(t for r in v6 for t in r['kinds'].split('|')[:2])
     n = sum(top.values())
-    out['top_types'] = {t: round(top[t] / n, 4) for t in 'kls'}
+    out['top_types'] = {t: round(top[t] / n, 4) for t in 'kls'}; out['top_n'] = n
     print('top-slot types', dict(top), out['top_types'], {t: wilson(top[t], n) for t in 'kls'})
     pairs = Counter(tuple(r['kinds'].split('|')[:2]) for r in v6)
     print('TL/TR pairs (obs vs independent):',
@@ -166,6 +166,41 @@ def main():
     return out, count, rar, seal_price
 
 
+def live_update(out):
+    """Fold in the 2026-12-16 live collector data (research/live/data, built by analyze_live.py).
+    Editions and 宿命 come from live instances only (the log-era estimate rested on 2/21 instances).
+    Top-slot types are pooled (log-era V6 screens + live first/reroll screens). Live prices minus the
+    edition surcharge give base prices for knowers never bought in the logs; live counts add to name weights."""
+    d = os.path.join(HERE, 'live', 'data')
+    if not os.path.exists(os.path.join(d, 'live_instances.csv')):
+        print('no live data'); return
+    inst = list(csv.DictReader(open(os.path.join(d, 'live_instances.csv'), encoding='utf-8-sig')))
+    scr = list(csv.DictReader(open(os.path.join(d, 'live_screens.csv'), encoding='utf-8-sig')))
+    K = [r for r in inst if r['kind'] == 'knower']
+    n = len(K); ed = Counter(r['edition'] for r in K)
+    out['editions'] = {k: round(ed[k] / n, 4) for k in SURCHARGE}
+    out['fated'] = round(sum(int(r['fated']) for r in K) / n, 4)
+    fresh = [r for r in scr if r['type'] in ('first', 'reroll')]
+    tops = Counter(k for r in fresh for k in r['kinds'].split('|')[:2])
+    live_n = sum(tops.values()); old = out['top_types']; old_n = out.get('top_n', 346)
+    m = {'knower': 'k', 'lager': 'l', 'seal': 's'}
+    pooled = {m[k]: (tops[k] + old[m[k]] * old_n) / (live_n + old_n) for k in m}
+    out['top_types'] = {k: round(v / sum(pooled.values()), 4) for k, v in pooled.items()}
+    out['top_n'] = live_n + old_n
+    added = 0
+    for r in K:
+        nm = r['name']; kn = out['knowers'].setdefault(nm, dict(count=0, rarity=r['rarity'] or '?', base=6, base_source='default'))
+        if r['first_type'] in ('first', 'reroll'):
+            kn['count'] += 1; added += 1
+        if r['price'] and r['edition'] in ('none', *SURCHARGE) and kn['base_source'] not in ('observed',):
+            kn['base'] = int(r['price']) - SURCHARGE.get(r['edition'], 0); kn['base_source'] = 'live display'
+        if kn.get('rarity') in ('?', '') and r['rarity']:
+            kn['rarity'] = r['rarity']
+    out['notes'] = (f'editions/fated from {n} live knower instances (2026-12-16, 阿芙 III, 6 runs); top types pooled '
+                    f'({live_n} live + {old_n} log slots); {added} live sightings added to name counts')
+    print('live update:', out['editions'], 'fated', out['fated'], 'top', out['top_types'], out['notes'])
+
+
 if __name__ == '__main__':
     out, count, rar, seal_price = main()
     # knower table: base prices from verified purchases without editions (see SHOP_RESEARCH.md table)
@@ -199,6 +234,7 @@ if __name__ == '__main__':
                lagers={k: 3 for k in LAGERS},
                editions={'恐惧': 0.025, '狡猾': 0.025, '愉悦': 0.02}, surcharge=SURCHARGE, fated=0.3,
                notes='top_types from v6 screens; editions/fated from few displayed instances: use sensitivity runs')
+    live_update(out)
     with open(os.path.join(HERE, 'shop_params.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     print('wrote shop_params.json')

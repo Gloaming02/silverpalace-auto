@@ -61,8 +61,39 @@ class Track:
         return super().round(rnd, total, opp)
 
 
+class LagerFilter:
+    """Mixin for the rule-based (pilot.shop) arms: restrict which lagers the market rules may buy.
+    lag2  = only lagers whose hand type is among the 2 most played types this run (played >= 2 times)
+    nolag = never buy lagers
+    lagsel = lag2, but 成对/双发 also allowed until two main types are established"""
+    lager_mode = None
+    def shop_rows(self, shop):
+        rows = super().shop_rows(shop)
+        if not self.lager_mode: return rows
+        import market
+        played = self.st.get('played', {})
+        top = [h for h, n in sorted(played.items(), key=lambda kv: -kv[1])[:2] if n >= 2]
+        out = []
+        for r in rows:
+            if r[1] in market.LAGER:
+                if self.lager_mode == 'nolag': continue
+                if self.lager_mode == 'lagsel':
+                    # selective: main types = 2 most played (>=2 plays); until two are established,
+                    # also the common early types 成对/双发 so the early game is not left without upgrades
+                    main = set(top) if len(top) >= 2 else set(top) | {'成对', '双发'}
+                    if market.LAGER[r[1]][0] not in main: continue
+                if self.lager_mode == 'lag2' and market.LAGER[r[1]][0] not in top: continue
+            out.append(r)
+        return out
+
+
 def build(policy, cfg, seed, stats):
-    if policy == 'late':  # previous best offline baseline: budget early buys + last-shop top-up, no selling
+    policy, _, planner = policy.partition('+')   # e.g. 'late+thrift': same purchases, 'save plays' play planner
+    policy, _, lmode = policy.partition('@')     # e.g. 'prod@lag2': production rules, fewer lagers
+    if lmode:
+        cls = type('T', (Track, LagerFilter, scen.Trial), {'lager_mode': lmode})
+        t = cls(cfg, seed, 'baseline')
+    elif policy == 'late':  # previous best offline baseline: budget early buys + last-shop top-up, no selling
         cls = type('T', (Track, lineup.Trial), {})
         t = cls(cfg, seed, 'baseline')
         t.policy, t.rate, t.sell, t.possible = 'budget', 0, False, False
@@ -77,7 +108,11 @@ def build(policy, cfg, seed, stats):
         t = cls(cfg, seed, 'baseline')
         t.configure(**value_policy.POLICIES[policy])
     t.trace = []
-    t.decide = lambda cards, st, need: mc.plan(cards, st, need, stats)
+    if planner == 'thrift':
+        import thrift
+        t.decide = lambda cards, st, need: thrift.plan(cards, st, need, stats)
+    else:
+        t.decide = lambda cards, st, need: mc.plan(cards, st, need, stats)
     return t
 
 

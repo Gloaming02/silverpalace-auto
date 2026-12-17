@@ -25,4 +25,5 @@ purchases used 43 inconsistent with base+surcharge: []
 == 6. editions and 宿命 on displayed knowers
 distinct displayed knower instances 47; single-knower rows 21 editions {'none': 19, '恐惧': 1, '狡猾': 1}
 宿命 on single-knower rows {'1': 6, '0': 15} -> (0.138, 0.5)
+live update: {'恐惧': 0.163, '狡猾': 0.0435, '愉悦': 0.0217} fated 0.2391 top {'k': 0.6545, 'l': 0.1728, 's': 0.1728} editions/fated from 92 live knower instances (2026-12-16, 阿芙 III, 6 runs); top types pooled (146 live + 346 log slots); 92 live sightings added to name counts
 wrote shop_params.json

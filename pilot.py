@@ -10,7 +10,7 @@ LAST='';CLICKS=0
 def log(*a):
     global LAST
     msg=time.strftime('%H:%M:%S ')+' '.join(map(str,a))
-    msg=re.sub(r'(?i)UID\s*[:：]?\s*\d+','UID:****',msg)  # never log the account UID
+    from privacy import scrub; msg=scrub(msg)  # never log the account UID (incl. OCR variants)
     LAST=msg[9:]
     try:print(msg,flush=True)
     except (UnicodeError,OSError,ValueError):pass  # console code page (e.g. cp950) may lack a character

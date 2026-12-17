@@ -28,3 +28,7 @@ next.json
 *_error.txt
 clicker.log.old
 char_done.png
+
+# live collector: frames, stdout
+research/live/shots/
+research/live/*.out

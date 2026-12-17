@@ -1,9 +1,10 @@
 {
  "top_types": {
-  "k": 0.659,
-  "l": 0.1821,
-  "s": 0.159
+  "k": 0.6545,
+  "l": 0.1728,
+  "s": 0.1728
  },
+ "top_n": 492,
  "reroll": {
   "base": 4,
   "step": 1,
@@ -36,43 +37,43 @@
    "base_source": "cards.json (may include a surcharge)"
   },
   "上流阶层": {
-   "count": 9,
+   "count": 10,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
   },
   "二进之冠": {
-   "count": 5,
+   "count": 7,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
   },
   "互斥集": {
-   "count": 8,
+   "count": 9,
    "rarity": "普通",
    "base": 3,
    "base_source": "observed"
   },
   "亲与爱": {
-   "count": 1,
+   "count": 2,
    "rarity": "稀有",
    "base": 8,
-   "base_source": "verified purchase, edition unknown"
+   "base_source": "live display"
   },
   "众者之冠": {
-   "count": 7,
+   "count": 9,
    "rarity": "普通",
    "base": 4,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "偏爱之冠": {
-   "count": 2,
+   "count": 3,
    "rarity": "罕见",
    "base": 7,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "偶合之冠": {
-   "count": 6,
+   "count": 8,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
@@ -108,8 +109,8 @@
    "base_source": "observed"
   },
   "加冕": {
-   "count": 3,
-   "rarity": "?",
+   "count": 6,
+   "rarity": "至高",
    "base": 8,
    "base_source": "observed"
   },
@@ -120,19 +121,19 @@
    "base_source": "observed"
   },
   "双子之冠": {
-   "count": 7,
+   "count": 9,
    "rarity": "普通",
    "base": 3,
    "base_source": "observed"
   },
   "双射之冠": {
-   "count": 7,
+   "count": 9,
    "rarity": "普通",
    "base": 5,
    "base_source": "observed"
   },
   "同乐之冠": {
-   "count": 9,
+   "count": 12,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
@@ -144,67 +145,67 @@
    "base_source": "observed"
   },
   "同谋": {
-   "count": 6,
-   "rarity": "普通",
-   "base": 4,
-   "base_source": "observed"
-  },
-  "奇巧之冠": {
    "count": 8,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
   },
+  "奇巧之冠": {
+   "count": 9,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
   "奇数至上": {
-   "count": 5,
+   "count": 6,
    "rarity": "罕见",
    "base": 8,
    "base_source": "observed"
   },
   "奸细": {
-   "count": 5,
+   "count": 6,
    "rarity": "至高",
    "base": 8,
    "base_source": "observed"
   },
   "孤行之冠": {
-   "count": 1,
+   "count": 2,
    "rarity": "稀有",
    "base": 8,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "孪生之冠": {
-   "count": 10,
+   "count": 11,
    "rarity": "普通",
    "base": 3,
    "base_source": "observed"
   },
   "守财奴": {
-   "count": 3,
-   "rarity": "?",
+   "count": 7,
+   "rarity": "罕见",
    "base": 6,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "安可": {
-   "count": 6,
+   "count": 8,
    "rarity": "稀有",
    "base": 6,
    "base_source": "observed"
   },
   "平民史观": {
-   "count": 10,
+   "count": 12,
    "rarity": "普通",
    "base": 5,
    "base_source": "observed"
   },
   "幸运之冠": {
-   "count": 4,
+   "count": 5,
    "rarity": "罕见",
    "base": 5,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "弃子之冠": {
-   "count": 11,
+   "count": 13,
    "rarity": "普通",
    "base": 3,
    "base_source": "observed"
@@ -216,10 +217,10 @@
    "base_source": "cards.json (may include a surcharge)"
   },
   "承继之冠": {
-   "count": 4,
-   "rarity": "?",
+   "count": 6,
+   "rarity": "普通",
    "base": 4,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "投机者": {
    "count": 2,
@@ -228,28 +229,28 @@
    "base_source": "observed"
   },
   "挑剔": {
-   "count": 6,
-   "rarity": "?",
-   "base": 7,
-   "base_source": "cards.json (may include a surcharge)"
+   "count": 7,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "live display"
   },
   "最后一战": {
-   "count": 1,
-   "rarity": "?",
-   "base": 11,
-   "base_source": "cards.json (may include a surcharge)"
+   "count": 4,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "live display"
   },
   "流淌之冠": {
-   "count": 5,
+   "count": 9,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
   },
   "混沌之冠": {
-   "count": 0,
-   "rarity": "?",
-   "base": 9,
-   "base_source": "cards.json (may include a surcharge)"
+   "count": 1,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "live display"
   },
   "混沌召唤": {
    "count": 2,
@@ -270,40 +271,40 @@
    "base_source": "observed"
   },
   "独角之冠": {
-   "count": 4,
+   "count": 5,
    "rarity": "稀有",
    "base": 8,
    "base_source": "observed"
   },
   "白银生长": {
-   "count": 9,
+   "count": 11,
    "rarity": "普通",
    "base": 6,
    "base_source": "observed"
   },
   "稳定结构": {
-   "count": 3,
-   "rarity": "?",
+   "count": 4,
+   "rarity": "罕见",
    "base": 6,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "穷途之冠": {
-   "count": 4,
+   "count": 5,
    "rarity": "普通",
    "base": 5,
    "base_source": "observed"
   },
   "笼络": {
-   "count": 6,
+   "count": 7,
    "rarity": "普通",
    "base": 5,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "群像": {
-   "count": 2,
+   "count": 4,
    "rarity": "稀有",
-   "base": 6,
-   "base_source": "default"
+   "base": 5,
+   "base_source": "live display"
   },
   "职业酒客": {
    "count": 1,
@@ -318,85 +319,85 @@
    "base_source": "cards.json (may include a surcharge)"
   },
   "节俭": {
-   "count": 4,
+   "count": 5,
    "rarity": "普通",
    "base": 5,
    "base_source": "observed"
   },
   "节律之冠": {
-   "count": 5,
+   "count": 9,
    "rarity": "普通",
    "base": 5,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "苦修": {
-   "count": 4,
+   "count": 6,
    "rarity": "至高",
    "base": 8,
    "base_source": "observed"
   },
   "蛰伏者": {
-   "count": 2,
+   "count": 3,
    "rarity": "罕见",
    "base": 7,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "血亲之冠": {
-   "count": 3,
+   "count": 7,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
   },
   "血蔷之冠": {
-   "count": 8,
+   "count": 10,
    "rarity": "普通",
    "base": 5,
    "base_source": "observed"
   },
   "衔尾之冠": {
-   "count": 6,
+   "count": 9,
    "rarity": "普通",
    "base": 4,
    "base_source": "observed"
   },
   "跳跃": {
-   "count": 2,
-   "rarity": "?",
+   "count": 4,
+   "rarity": "罕见",
    "base": 7,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "辐射": {
-   "count": 11,
+   "count": 12,
    "rarity": "普通",
    "base": 3,
    "base_source": "observed"
   },
   "金月之冠": {
-   "count": 5,
+   "count": 7,
    "rarity": "普通",
    "base": 5,
    "base_source": "observed"
   },
   "镜中之冠": {
-   "count": 6,
+   "count": 7,
    "rarity": "普通",
    "base": 5,
    "base_source": "observed"
   },
   "长风之冠": {
-   "count": 10,
+   "count": 14,
    "rarity": "普通",
    "base": 5,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "霜雪之冠": {
-   "count": 4,
-   "rarity": "?",
+   "count": 8,
+   "rarity": "普通",
    "base": 5,
-   "base_source": "cards.json (may include a surcharge)"
+   "base_source": "live display"
   },
   "顺与从": {
-   "count": 3,
+   "count": 4,
    "rarity": "稀有",
    "base": 8,
    "base_source": "observed"
@@ -420,10 +421,10 @@
    "base_source": "observed"
   },
   "默契之冠": {
-   "count": 4,
+   "count": 7,
    "rarity": "普通",
-   "base": 9,
-   "base_source": "cards.json (may include a surcharge)"
+   "base": 4,
+   "base_source": "live display"
   }
  },
  "seals": {
@@ -512,15 +513,15 @@
   "完美拉格": 3
  },
  "editions": {
-  "恐惧": 0.025,
-  "狡猾": 0.025,
-  "愉悦": 0.02
+  "恐惧": 0.163,
+  "狡猾": 0.0435,
+  "愉悦": 0.0217
  },
  "surcharge": {
   "恐惧": 2,
   "狡猾": 3,
   "愉悦": 5
  },
- "fated": 0.3,
- "notes": "top_types from v6 screens; editions/fated from few displayed instances: use sensitivity runs"
+ "fated": 0.2391,
+ "notes": "editions/fated from 92 live knower instances (2026-12-16, 阿芙 III, 6 runs); top types pooled (146 live + 346 log slots); 92 live sightings added to name counts"
 }

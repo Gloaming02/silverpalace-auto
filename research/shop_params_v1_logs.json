@@ -1,0 +1,526 @@
+{
+ "top_types": {
+  "k": 0.659,
+  "l": 0.1821,
+  "s": 0.159
+ },
+ "reroll": {
+  "base": 4,
+  "step": 1,
+  "regenerates": "all four slots, bought slots refilled"
+ },
+ "seal_price": {
+  "振翅": 2,
+  "结晶": 2,
+  "枷锁": 3,
+  "衰变": 3,
+  "熄迹": 3,
+  "赋权": 3,
+  "嬗变": 3,
+  "溢流": 4,
+  "生息": 2,
+  "矫饰": 6,
+  "取悦": 7,
+  "炼金": 3,
+  "献礼": 3,
+  "升格": 3,
+  "机遇": 3,
+  "趋光": 2,
+  "威慑": 5
+ },
+ "knowers": {
+  "三位之冠": {
+   "count": 3,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "上流阶层": {
+   "count": 9,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "二进之冠": {
+   "count": 5,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "互斥集": {
+   "count": 8,
+   "rarity": "普通",
+   "base": 3,
+   "base_source": "observed"
+  },
+  "亲与爱": {
+   "count": 1,
+   "rarity": "稀有",
+   "base": 8,
+   "base_source": "verified purchase, edition unknown"
+  },
+  "众者之冠": {
+   "count": 7,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "偏爱之冠": {
+   "count": 2,
+   "rarity": "罕见",
+   "base": 7,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "偶合之冠": {
+   "count": 6,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "偶数至上": {
+   "count": 5,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "储君之冠": {
+   "count": 4,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "全成就者": {
+   "count": 4,
+   "rarity": "稀有",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "公信之冠": {
+   "count": 7,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "刺客": {
+   "count": 2,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "observed"
+  },
+  "加冕": {
+   "count": 3,
+   "rarity": "?",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "博爱": {
+   "count": 6,
+   "rarity": "罕见",
+   "base": 7,
+   "base_source": "observed"
+  },
+  "双子之冠": {
+   "count": 7,
+   "rarity": "普通",
+   "base": 3,
+   "base_source": "observed"
+  },
+  "双射之冠": {
+   "count": 7,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "同乐之冠": {
+   "count": 9,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "同盟": {
+   "count": 5,
+   "rarity": "罕见",
+   "base": 7,
+   "base_source": "observed"
+  },
+  "同谋": {
+   "count": 6,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "奇巧之冠": {
+   "count": 8,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "奇数至上": {
+   "count": 5,
+   "rarity": "罕见",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "奸细": {
+   "count": 5,
+   "rarity": "至高",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "孤行之冠": {
+   "count": 1,
+   "rarity": "稀有",
+   "base": 8,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "孪生之冠": {
+   "count": 10,
+   "rarity": "普通",
+   "base": 3,
+   "base_source": "observed"
+  },
+  "守财奴": {
+   "count": 3,
+   "rarity": "?",
+   "base": 6,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "安可": {
+   "count": 6,
+   "rarity": "稀有",
+   "base": 6,
+   "base_source": "observed"
+  },
+  "平民史观": {
+   "count": 10,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "幸运之冠": {
+   "count": 4,
+   "rarity": "罕见",
+   "base": 5,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "弃子之冠": {
+   "count": 11,
+   "rarity": "普通",
+   "base": 3,
+   "base_source": "observed"
+  },
+  "强盗": {
+   "count": 2,
+   "rarity": "?",
+   "base": 6,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "承继之冠": {
+   "count": 4,
+   "rarity": "?",
+   "base": 4,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "投机者": {
+   "count": 2,
+   "rarity": "罕见",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "挑剔": {
+   "count": 6,
+   "rarity": "?",
+   "base": 7,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "最后一战": {
+   "count": 1,
+   "rarity": "?",
+   "base": 11,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "流淌之冠": {
+   "count": 5,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "混沌之冠": {
+   "count": 0,
+   "rarity": "?",
+   "base": 9,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "混沌召唤": {
+   "count": 2,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "火漆收藏家": {
+   "count": 5,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "observed"
+  },
+  "特权": {
+   "count": 7,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "独角之冠": {
+   "count": 4,
+   "rarity": "稀有",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "白银生长": {
+   "count": 9,
+   "rarity": "普通",
+   "base": 6,
+   "base_source": "observed"
+  },
+  "稳定结构": {
+   "count": 3,
+   "rarity": "?",
+   "base": 6,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "穷途之冠": {
+   "count": 4,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "笼络": {
+   "count": 6,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "群像": {
+   "count": 2,
+   "rarity": "稀有",
+   "base": 6,
+   "base_source": "default"
+  },
+  "职业酒客": {
+   "count": 1,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "default"
+  },
+  "背叛者": {
+   "count": 10,
+   "rarity": "罕见",
+   "base": 6,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "节俭": {
+   "count": 4,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "节律之冠": {
+   "count": 5,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "苦修": {
+   "count": 4,
+   "rarity": "至高",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "蛰伏者": {
+   "count": 2,
+   "rarity": "罕见",
+   "base": 7,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "血亲之冠": {
+   "count": 3,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "血蔷之冠": {
+   "count": 8,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "衔尾之冠": {
+   "count": 6,
+   "rarity": "普通",
+   "base": 4,
+   "base_source": "observed"
+  },
+  "跳跃": {
+   "count": 2,
+   "rarity": "?",
+   "base": 7,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "辐射": {
+   "count": 11,
+   "rarity": "普通",
+   "base": 3,
+   "base_source": "observed"
+  },
+  "金月之冠": {
+   "count": 5,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "镜中之冠": {
+   "count": 6,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "长风之冠": {
+   "count": 10,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "霜雪之冠": {
+   "count": 4,
+   "rarity": "?",
+   "base": 5,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "顺与从": {
+   "count": 3,
+   "rarity": "稀有",
+   "base": 8,
+   "base_source": "observed"
+  },
+  "饱和集": {
+   "count": 5,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "首秀": {
+   "count": 3,
+   "rarity": "普通",
+   "base": 5,
+   "base_source": "cards.json (may include a surcharge)"
+  },
+  "高等教育": {
+   "count": 3,
+   "rarity": "罕见",
+   "base": 5,
+   "base_source": "observed"
+  },
+  "默契之冠": {
+   "count": 4,
+   "rarity": "普通",
+   "base": 9,
+   "base_source": "cards.json (may include a surcharge)"
+  }
+ },
+ "seals": {
+  "结晶": {
+   "count": 19,
+   "price": 2
+  },
+  "嬗变": {
+   "count": 14,
+   "price": 3
+  },
+  "献礼": {
+   "count": 23,
+   "price": 3
+  },
+  "炼金": {
+   "count": 22,
+   "price": 3
+  },
+  "振翅": {
+   "count": 23,
+   "price": 2
+  },
+  "生息": {
+   "count": 20,
+   "price": 2
+  },
+  "升格": {
+   "count": 15,
+   "price": 3
+  },
+  "枷锁": {
+   "count": 16,
+   "price": 3
+  },
+  "矫饰": {
+   "count": 15,
+   "price": 6
+  },
+  "取悦": {
+   "count": 16,
+   "price": 7
+  },
+  "赋权": {
+   "count": 19,
+   "price": 3
+  },
+  "趋光": {
+   "count": 15,
+   "price": 2
+  },
+  "溢流": {
+   "count": 17,
+   "price": 4
+  },
+  "衰变": {
+   "count": 37,
+   "price": 3
+  },
+  "威慑": {
+   "count": 22,
+   "price": 5
+  },
+  "熄迹": {
+   "count": 5,
+   "price": 3
+  },
+  "机遇": {
+   "count": 11,
+   "price": 3
+  },
+  "宽容": {
+   "count": 1,
+   "price": 3
+  }
+ },
+ "lagers": {
+  "孤独拉格": 3,
+  "琥珀拉格": 3,
+  "双料拉格": 3,
+  "三花拉格": 3,
+  "同心拉格": 3,
+  "五月拉格": 3,
+  "烟熏拉格": 3,
+  "四彩拉格": 3,
+  "完美拉格": 3
+ },
+ "editions": {
+  "恐惧": 0.025,
+  "狡猾": 0.025,
+  "愉悦": 0.02
+ },
+ "surcharge": {
+  "恐惧": 2,
+  "狡猾": 3,
+  "愉悦": 5
+ },
+ "fated": 0.3,
+ "notes": "top_types from v6 screens; editions/fated from few displayed instances: use sensitivity runs"
+}

@@ -325,7 +325,7 @@ class Hero(tk.Canvas):
 
 
 def pretty(line):
-    line = re.sub(r"(?i)UID\s*[:：]?\s*\d+", "UID:****", line)  # old logs may still hold it
+    from privacy import scrub; line = scrub(line)  # old logs may still hold it
     stamp = line[:8] if re.match(r"\d\d:\d\d:\d\d ", line) else ""
     body = line[9:] if stamp else line
     m = re.match(
@@ -621,7 +621,7 @@ class App(tk.Tk):
 
     def note(self, msg, coffee=False):
         """Put a failure where the user looks: a line in 运行记录 (and a toast)."""
-        msg = re.sub(r"(?i)UID\s*[:：]?\s*\d+", "UID:****", msg)
+        from privacy import scrub; msg = scrub(msg)
         try:
             with open(COFFEE_LOG if coffee else CARD_LOG, "a", encoding="utf-8") as f:
                 f.write(time.strftime("%H:%M:%S ") + msg + "\n")

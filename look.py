@@ -83,7 +83,8 @@ def look(region=None):
         x0 = min(w['x'] for w in ws); y0 = min(w['y'] for w in ws) + dy
         x1 = max(w['x'] + w['w'] for w in ws); y1 = max(w['y'] + w['h'] for w in ws) + dy
         cx = ox + (x0 + x1) / 2 / f; cy = oy + (y0 + y1) / 2 / f
-        if 'UID' in l['t'].upper() or (cx < 420 and cy > 1035): continue  # account id corner: never read or log it
+        from privacy import private
+        if private(dict(t=l['t'], cx=cx, cy=cy)): continue  # account id corner: never read or log it
         lines.append(dict(t=clean(l['t']), cx=int(cx), cy=int(cy),
                           fx=round((box['left'] + cx) / SCALE), fy=round((box['top'] + cy) / SCALE)))
     return lines, box

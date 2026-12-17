@@ -42,6 +42,13 @@ POLICIES = {
     'value_h6r25': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25),
     'value_hall': dict(BASE, horizon=14, weights=tuple(.85 ** j for j in range(14))),
     'value_hall_r25': dict(BASE, horizon=14, weights=tuple(.85 ** j for j in range(14)), reserve=25),
+    # "buy aggressively early" (user idea 2026-12-16): low money cost, small reserve, interest nearly ignored
+    'value_h6_aggr': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), lam=.003, mu=.001, reserve=5),
+    'value_h6r25_danger': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25, danger=.9, danger_rmax=4),
+    'value_h6_aggr_danger': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), lam=.003, mu=.001, reserve=5,
+                                 danger=.9, danger_rmax=4),
+    'value_h6r25_nolager': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25, buy_lagers=False),
+    'value_h6_aggr0': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), lam=0, mu=0, reserve=0),
 }
 
 
@@ -106,6 +113,12 @@ class ValueTrial(scen.Trial):
             v += w * sum(min(s / t, 1.0) for s in scores) / len(scores)
         return v
 
+    def coverage(self, st, j):
+        """Mean fraction of target rnd+j a round reaches with this lineup (probe hands, no future info)."""
+        t = self.cfg.targets[self.rnd + j]
+        scores = self.round_scores(self.project(st, j))
+        return sum(min(x / t, 1.0) for x in scores) / len(scores)
+
     # ---------------- actions ----------------
     def rec_for(self, item):
         n = item['name']; desc = item.get('desc', '')
@@ -165,6 +178,14 @@ class ValueTrial(scen.Trial):
         self._cache = {}
         st = self.st; shop = self.draw_shop(); rerolls = 0
         left = len(self.cfg.targets) - self.rnd
+        # "danger" (user idea 2026-12-16): if the current lineup is not projected to cover the next target(s),
+        # drop the reserve and allow more rerolls to dig for a key knower instead of sitting on interest.
+        rmax, reserve_p = self.p['rmax'], self.p['reserve']
+        if self.p.get('danger') and self.rnd < len(self.cfg.targets):
+            cov = min(self.coverage(st, j) for j in range(self.p.get('danger_look', 2)) if self.rnd + j < len(self.cfg.targets))
+            if cov < self.p['danger']:
+                rmax, reserve_p = self.p.get('danger_rmax', 4), 0
+                self.events_log.append((self.rnd, 'danger', '', round(cov, 3), None, 0))
         for _ in range(12):
             base = self.value(st)
             best = None
@@ -189,8 +210,8 @@ class ValueTrial(scen.Trial):
                 continue
             cost_r = self.cfg.reroll + getattr(self.cfg, 'reroll_step', 0) * rerolls
             room = st['slots'] > len(st['knowers']) or any(self.refund(k) is not None for k in st['knowers'])
-            reserve = 0 if left == 1 else self.p['reserve']
-            if rerolls < self.p['rmax'] and room and self.money - cost_r >= reserve and left >= 1:
+            reserve = 0 if left == 1 else reserve_p
+            if rerolls < rmax and room and self.money - cost_r >= reserve and left >= 1:
                 self.money -= cost_r; rerolls += 1
                 shop = self.draw_shop()
                 self.events_log.append((self.rnd, 'reroll', '', cost_r, None, 0))

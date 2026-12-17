@@ -1,0 +1,37 @@
+== runs
+{'run': '20261216-204409-93c30e', 'char': '阿芙', 'difficulty': 'III', 'result': 'loss', 'last_round': '8/14', 'final_knowers': '加冕|默契之冠', 'shop_screens': 23, 'pauses': 0, 'errors': 0}
+{'run': '20261216-205315-85b262', 'char': '阿芙', 'difficulty': 'III', 'result': 'loss', 'last_round': '11/14', 'final_knowers': '承继之冠|节俭|默契之冠|孪生之冠|跳跃', 'shop_screens': 26, 'pauses': 0, 'errors': 0}
+{'run': '20261216-210437-7bae59', 'char': '阿芙', 'difficulty': 'III', 'result': 'win', 'last_round': '14/14', 'final_knowers': '穷途之冠|跳跃|双射之冠|加冕', 'shop_screens': 44, 'pauses': 1, 'errors': 0}
+{'run': '20261216-211623-07a67c', 'char': '阿芙', 'difficulty': 'III', 'result': 'loss', 'last_round': '12/14', 'final_knowers': '长风之冠|同谋|最后一战|双子之冠', 'shop_screens': 35, 'pauses': 2, 'errors': 0}
+{'run': '20261216-212800-0f191f', 'char': '阿芙', 'difficulty': 'III', 'result': 'win', 'last_round': '14/14', 'final_knowers': '双射之冠|互斥集|辐射|默契之冠|加冕', 'shop_screens': 45, 'pauses': 0, 'errors': 0}
+{'run': '20261216-213718-9c6eca', 'char': '阿芙', 'difficulty': 'III', 'result': 'win', 'last_round': '14/14', 'final_knowers': '同乐之冠|金月之冠|同谋|顺与从|最后一战|二进之冠', 'shop_screens': 40, 'pauses': 2, 'errors': 0}
+
+== knower instances 92 (lagers 94, seals 102, unread 0)
+editions {'none': 71, '恐惧': 15, '愉悦': 2, '狡猾': 4} rate 21/92 = 0.228 CI (0.154, 0.324)
+loose edition words without knower-format match Counter()
+edition by stage {'r1-3': '5/23', 'r4-8': '11/43', 'r9-14': '5/26'}
+宿命 22/92 = 0.239 CI (0.164, 0.336)
+names with >1 implied base price (price-surcharge): {}
+names seen both fated and not, (base,fated): {'双子之冠': [(3, 0), (3, 1)], '节律之冠': [(5, 0), (5, 1)], '加冕': [(8, 0), (8, 1)], '苦修': [(8, 0), (8, 1)], '长风之冠': [(5, 0), (5, 1)], '同乐之冠': [(4, 0), (4, 1)], '承继之冠': [(4, 0), (4, 1)], '血亲之冠': [(4, 0), (4, 1)], '跳跃': [(7, 0), (7, 1)], '平民史观': [(5, 0), (5, 1)], '霜雪之冠': [(5, 0), (5, 1)], '守财奴': [(6, 0), (6, 1)], '群像': [(5, 0), (5, 1)], '流淌之冠': [(4, 0), (4, 1)]}
+price full-OCR vs crop agree 9 / 9
+
+== layout on first/reroll screens 73 {'TL': {'knower': 49, 'seal': 15, 'lager': 9}, 'TR': {'knower': 45, 'lager': 13, 'seal': 15}, 'BL': {'lager': 73}, 'BR': {'seal': 73}}
+top-slot types {'knower': 94, 'seal': 30, 'lager': 22} {'knower': 0.644, 'seal': 0.205, 'lager': 0.151}
+knowers per fresh screen {2: 28, 1: 38, 0: 7}
+instances whose name is already held: 0 of 92
+screens with duplicate knower names: 0
+rarity {'普通': 63, '至高': 6, '罕见': 15, '稀有': 8}
+
+== rerolls (money before click -> money on reroll screen)
+  7bae59 12/14 cost 4 nth 5
+  0f191f 6/14 cost 4 nth 2
+  0f191f 8/14 cost 4 nth 1
+  0f191f 10/14 cost 4 nth 3
+  0f191f 13/14 cost 4 nth 2
+
+== income formula 3+plays_left+min(5,money//5): 67/67 match
+victory page (win_bonus, plays_bonus==plays_left): {(3, True): 49, (3, None): 13, (None, None): 11}
+
+== score model: 69/71 uncensored plays within 1%; under 0 over 2; censored (last play of a round) 73
+   07a67c 9 成对 pred 7020 actual 0 -100.0% 长风之冠|同谋|最后一战
+   9c6eca 10 双发 pred 19584 actual 0 -100.0% 同乐之冠|金月之冠|同谋|顺与从|最后一战
