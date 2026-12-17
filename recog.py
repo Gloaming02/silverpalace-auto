@@ -191,7 +191,12 @@ def checked_selection(a, current, before, *, tpls=None):
 
         def matches(y):
             # Raised cards expand slightly, shifting the left corner a few pixels.
-            xs = (left, old['x'] - CW // 2, left - 5, left + 5)
+            original_left = old['x'] - CW // 2
+            xs = (left, original_left, left - 5, left + 5)
+            if y < normal - 15:
+                # The raised card grows around its original centre (110 -> 126).
+                # The tray's right edge moves right while the rank moves left.
+                xs += (original_left - 8,)
             for x in dict.fromkeys(xs):
                 if x == left and y == top:
                     r, score = now['card'][0], now['rank_conf']
@@ -222,6 +227,10 @@ def checked_selection(a, current, before, *, tpls=None):
         if top > normal:
             return None
         up, down = matches(top), matches(normal)
+        # A lit action button can sit above the raised card. Verify the
+        # expected corner at the actual raised row, never the button itself.
+        if not up and normal - top > 90:
+            up = matches(normal - 67)
         if up == down:
             return None
         if up:

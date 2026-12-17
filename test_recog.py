@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import Mock, patch
 from target_guard import confirmed_target
 
+import cv2
 import numpy as np
 import recog
 
@@ -102,6 +103,37 @@ class HandLayoutTests(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, '无法确认'):
                 game.select([4,5,6], before=before)
             act.assert_not_called()
+
+    def test_enlarged_last_card_moves_left_while_tray_expands_right(self):
+        for n in (8, 9, 10):
+            for raised in [(n-1,), (0, 1, 3, n-2, n-1), (1, 2, 3, 4, n-1)]:
+                with self.subTest(n=n, raised=raised):
+                    original, _ = self.make_frame(n)
+                    before = recog.read_hand(original)
+                    frame = original.copy()
+                    for i in range(n):
+                        x, y = before[i]['x'] - recog.CW//2, before[i]['y'] - 90
+                        card = original[y:y+170, x:x+110].copy()
+                        if i not in raised:
+                            frame[y:y+170, x:x+110] = card
+                            continue
+                        card[:, 83:] = 245
+                        frame[y-67:y+128, x-8:x+118] = cv2.resize(card, (126,195))
+                    current = recog.read_hand(frame)
+                    self.assertEqual(recog.checked_selection(frame, current, before),
+                                     {i+1 for i in raised})
+
+    def test_action_button_above_seventh_card(self):
+        before = recog.read_hand(self.make_frame(10)[0])
+        frame, _ = self.make_frame(10, (4, 5, 6, 8, 9))
+        x = before[6]['x']
+        frame[742:912,x-55:x+33] = frame[749:919,x-55:x+33].copy()
+        frame[683:717,x-12:x+24] = 245
+        current = recog.read_hand(frame)
+        self.assertLess(current[6]['y'], before[6]['y']-90)
+        self.assertEqual(recog.checked_selection(frame, current, before), {5,6,7,9,10})
+        frame[742:790,x-55:x-12] = 245
+        self.assertIsNone(recog.checked_selection(frame, recog.read_hand(frame), before))
 
     def test_selection_verification_across_layouts(self):
         for n in (8, 9, 10):
