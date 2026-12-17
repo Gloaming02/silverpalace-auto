@@ -3,6 +3,7 @@ import unittest
 from unittest.mock import Mock, patch
 from target_guard import confirmed_target
 
+import cv2
 import numpy as np
 import recog
 
@@ -15,7 +16,7 @@ class HandLayoutTests(unittest.TestCase):
     def make_frame(self, n, raised=()):
         frame = np.zeros((1080, 1920, 3), np.uint8)
         templates = recog.templates()
-        ranks = 'KQJT986543'[:n]
+        ranks = 'KQJT9865432A'[:n]
         pitch = min(110, 792 / (n - 1))
         for i, rank in enumerate(ranks):
             x, y = 518 + round(i * pitch), 809 - (60 if i in raised else 0)
@@ -66,6 +67,12 @@ class HandLayoutTests(unittest.TestCase):
     def test_ten_cards_on_resume(self):
         self.check_layout(10, (1, 2, 5, 7, 9))
 
+    def test_extra_hand_slots_and_return_to_normal(self):
+        for n in (11, 12, 10, 9, 8):
+            with self.subTest(n=n):
+                self.check_layout(n)
+                self.check_layout(n, (0, 2, 4, 6, n-1))
+
 
     def sleeve_case(self):
         before = recog.read_hand(self.make_frame(8)[0])
@@ -103,8 +110,40 @@ class HandLayoutTests(unittest.TestCase):
                 game.select([4,5,6], before=before)
             act.assert_not_called()
 
-    def test_selection_verification_across_layouts(self):
+    def test_enlarged_last_card_moves_left_while_tray_expands_right(self):
         for n in (8, 9, 10):
+            for raised in [(n-1,), (0, 1, 3, n-2, n-1), (1, 2, 3, 4, n-1),
+                           (0, 1, 2, n-2, n-1), (0, 2, 4, n-2, n-1)]:
+                with self.subTest(n=n, raised=raised):
+                    original, _ = self.make_frame(n)
+                    before = recog.read_hand(original)
+                    frame = original.copy()
+                    for i in range(n):
+                        x, y = before[i]['x'] - recog.CW//2, before[i]['y'] - 90
+                        card = original[y:y+170, x:x+110].copy()
+                        if i not in raised:
+                            frame[y:y+170, x:x+110] = card
+                            continue
+                        card[:, 83:] = 245
+                        frame[y-67:y+128, x-8:x+118] = cv2.resize(card, (126,195))
+                    current = recog.read_hand(frame)
+                    self.assertEqual(recog.checked_selection(frame, current, before),
+                                     {i+1 for i in raised})
+
+    def test_action_button_above_seventh_card(self):
+        before = recog.read_hand(self.make_frame(10)[0])
+        frame, _ = self.make_frame(10, (4, 5, 6, 8, 9))
+        x = before[6]['x']
+        frame[742:912,x-55:x+33] = frame[749:919,x-55:x+33].copy()
+        frame[683:717,x-12:x+24] = 245
+        current = recog.read_hand(frame)
+        self.assertLess(current[6]['y'], before[6]['y']-90)
+        self.assertEqual(recog.checked_selection(frame, current, before), {5,6,7,9,10})
+        frame[742:790,x-55:x-12] = 245
+        self.assertIsNone(recog.checked_selection(frame, recog.read_hand(frame), before))
+
+    def test_selection_verification_across_layouts(self):
+        for n in (8, 9, 10, 11, 12):
             before = recog.read_hand(self.make_frame(n)[0])
             for raised in [(), (2,), (0,1,2,3,4), (0,2,n-1)]:
                 with self.subTest(n=n, raised=raised):
@@ -112,6 +151,31 @@ class HandLayoutTests(unittest.TestCase):
                     after = recog.read_hand(frame)
                     self.assertEqual(recog.checked_selection(frame, after, before), {i+1 for i in raised})
                     self.assertIsNone(recog.checked_selection(frame, after[:-1], before))
+
+    def test_stationary_corner_needs_edge_and_suit(self):
+        before = recog.read_hand(self.make_frame(10)[0])
+        frame, _ = self.make_frame(10, (0, 2))
+        x, y = before[1]['x'], before[1]['y'] - 90
+        frame[y+6:y+46, x-49:x-13] = 245
+        after = recog.read_hand(frame)
+        self.assertEqual(recog.checked_selection(frame, after, before), {1, 3})
+        after[1]['card'] = 'KM'
+        self.assertIsNone(recog.checked_selection(frame, after, before))
+        frame[y-48:y, x-10:x+18] = 245
+        self.assertIsNone(recog.checked_selection(frame, recog.read_hand(frame), before))
+
+    def test_selection_check_default_and_opt_out(self):
+        import pilot
+        before = recog.read_hand(self.make_frame(8)[0])
+        with patch.object(pilot.game, 'select') as select, patch.object(pilot, 'click') as click, patch('time.sleep'):
+            pilot.pick_cards([2, 4], before)
+            select.assert_called_once_with([2, 4], before=before)
+            click.assert_not_called()
+            with patch.object(pilot, 'VERIFY_SELECTION', False):
+                pilot.pick_cards([4, 2], before)
+            self.assertEqual(select.call_count, 1)
+            self.assertEqual([c.args[:2] for c in click.call_args_list],
+                             [(before[i]['x'], before[i]['y']) for i in (1, 3)])
 
     def test_conflicting_suit_or_two_matching_heights_rejected(self):
         before, frame, after = self.sleeve_case()

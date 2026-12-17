@@ -156,6 +156,24 @@ def read_hand(a):
             return sum(at(*pos)[1] for pos in layout) / len(layout)
         if quality(ten) > quality(cs):
             cs = ten
+        # Extra hand slots (e.g. 特权) compress the same tray. Only change
+        # spacing on a flat hand with every new corner independently legible.
+        # During selection the confirmed count below takes precedence.
+        if min(at(*p)[1] for p in cs) < .8:
+            for count in (11, 12):
+                candidate = _layout(band, count)
+                if (all(803 <= y <= 814 for _, y in candidate)
+                        and all(at(*p)[1] >= .8 for p in candidate)
+                        and all(suit(a, *p)[1] >= .6 for p in candidate)):
+                    cs = candidate
+                    break
+            else:
+                # At the wrong spacing even a raised card may be missed.
+                # Retain the last confirmed layout only if it shows movement.
+                if LAST_N[0] in (11, 12):
+                    candidate = _layout(band, LAST_N[0])
+                    if any(y < 790 for _, y in candidate):
+                        cs = candidate
     cs = _check_raised(a, band, cs, at)
     base = max(t for l, t in cs) if cs else 0
     raised = any(base - t > 15 for l, t in cs)
@@ -191,7 +209,12 @@ def checked_selection(a, current, before, *, tpls=None):
 
         def matches(y):
             # Raised cards expand slightly, shifting the left corner a few pixels.
-            xs = (left, old['x'] - CW // 2, left - 5, left + 5)
+            original_left = old['x'] - CW // 2
+            xs = (left, original_left, left - 5, left + 5)
+            if y < normal - 15:
+                # The raised card grows around its original centre (110 -> 126).
+                # The tray's right edge moves right while the rank moves left.
+                xs += (original_left - 8,)
             for x in dict.fromkeys(xs):
                 if x == left and y == top:
                     r, score = now['card'][0], now['rank_conf']
@@ -217,11 +240,26 @@ def checked_selection(a, current, before, *, tpls=None):
 
         if abs(normal - top) <= 15:
             if not matches(top):
-                return None
+                # An unreadable corner on an unmoved card need not block
+                # the whole hand. Confirm its exposed edge and suit instead.
+                if (abs(normal - top) > 3 or now['rank_conf'] >= .8
+                        or now['suit_conf'] < .6 or now['card'][-1] != expected[1]):
+                    return None
+                x = old['x']
+                band = a[normal-48:normal+35, x-10:x+18]
+                if band.shape[:2] != (83, 28):
+                    return None
+                white = np.all(band > 200, axis=2)
+                if white[:40].mean() > .25 or white[48:].mean() < .70:
+                    return None
             continue
         if top > normal:
             return None
         up, down = matches(top), matches(normal)
+        # A lit action button can sit above the raised card. Verify the
+        # expected corner at the actual raised row, never the button itself.
+        if not up and normal - top > 90:
+            up = matches(normal - 67)
         if up == down:
             return None
         if up:
