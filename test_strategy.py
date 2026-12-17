@@ -89,6 +89,37 @@ class StrategyTests(unittest.TestCase):
         self.assertTrue(1 <= len(drop) <= 5)
         self.assertTrue(set(drop) <= set(range(1, 9)))
 
+    def test_low_ace_straight_and_skip(self):
+        import advise, score
+        self.assertEqual(score.classify(['AM', '2R', '3S', '4F', '5M']), '连环')
+        self.assertEqual(score.classify(['AM', '2M', '3M', '4M', '5M']), '族中秘闻')
+        st = dict(knowers=[dict(id='named', name='跳跃')], levels={}, plays=4, disc=3, seen=[])
+        self.assertEqual(advise.evaluate(['AM', '3R', '4S', '5F', '6M'], st)['牌型'], '连环')
+        self.assertEqual(advise.evaluate(['AM', '3M', '5M', '7M', '9M'], st)['牌型'], '族中秘闻')
+
+    def test_per_card_joy_and_cunning_kuxiu_order(self):
+        import advise
+        # 单牌愉悦(x1.5)先于单牌知情者(+4): (1 * 1.5) + 4 = 5.5
+        st_card = dict(knowers=[dict(id='named', name='偶合之冠')], levels={}, plays=4, disc=3, seen=[])
+        self.assertEqual(advise.evaluate(['8M'], st_card, joy=('8M',))['可信度'], 5.5)
+        # 带狡猾(+10)的苦修(x2): 先自身乘 2 再加 10 -> (1 * 2) + 10 = 12
+        st_joker = dict(knowers=[dict(id='kuxiu', name='苦修', mult=2.0, red=10)], levels={}, plays=4, disc=3, seen=[])
+        self.assertEqual(advise.evaluate(['AS'], st_joker)['可信度'], 12.0)
+
+    def test_chujun_resolves_in_joker_phase(self):
+        import advise
+        # 还原实局得分：Lv5 连环 + 顺与从(狡猾)在左 + 储君之冠(狡猾) + 同谋(狡猾) + 双射之冠 -> 22600
+        st = dict(
+            knowers=[
+                dict(id='named', name='顺与从', red=10),
+                dict(id='named', name='储君之冠', red=10),
+                dict(id='named', name='同谋', red=10),
+                dict(id='named', name='双射之冠'),
+            ],
+            levels={'连环': (160, 16)}, plays=3, disc=3, seen=[],
+        )
+        self.assertEqual(advise.evaluate(['AR', 'KM', 'QS', 'JR', 'TM'], st)['分数'], 22600)
+
 
 
 class TwoPlayTests(unittest.TestCase):

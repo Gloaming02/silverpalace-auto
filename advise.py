@@ -37,8 +37,10 @@ def evaluate(cards, st, joy=(), discards=4):
         name = classify(cards)
     names = [k.get('name') for k in st['knowers']]
     if '跳跃' in names and name in ('三方', '双发', '成对', '散证', '同族') and len(cards) == 5:
-        v = sorted(RANKS.index(c[0]) for c in cards)  # 跳跃: straight may skip one rank between cards
-        if len(set(v)) == 5 and all(1 <= b - a <= 2 for a, b in zip(v, v[1:])):
+        # 跳跃允许相邻间隔 1 点，且按 A=14 与 A=1（低点）分别判定
+        v = sorted(RANKS.index(c[0]) for c in cards)
+        v_low = sorted(-1 if c[0] == 'A' else RANKS.index(c[0]) for c in cards)
+        if len(set(v)) == 5 and any(all(1 <= b - a <= 2 for a, b in zip(seq, seq[1:])) for seq in (v, v_low)):
             name = '族中秘闻' if name == '同族' else '连环'
     blue, red = st['levels'].get(name, BASE[name])
     cnt = Counter(c[0] for c in cards)
@@ -55,19 +57,21 @@ def evaluate(cards, st, joy=(), discards=4):
         triggers=1+int('奇数至上' in names and c[0] in 'A9753')+int('偶数至上' in names and even)+int('安可' in names and face)
         for _ in range(triggers):
             blue+=val(c)
+            # 单牌额外效果（愉悦 x1.5）先于单牌类知情者结算
+            if c in joy:red*=1.5
             # Per-card modifiers resolve in slot order. An earlier multiplier
             # must not double a later flat bonus.
             for effect in names:
-                if effect=='储君之冠':blue+=3;red+=2
-                elif effect=='偶合之冠' and even:red+=4
+                if effect=='偶合之冠' and even:red+=4
                 elif effect=='首秀' and face:red+=6
                 elif effect=='上流阶层' and face:blue+=30
                 elif effect=='加冕' and c[0] in 'KQ':red*=2
                 elif effect in suit_bonus and suit_bonus[effect]==c[1]:red+=3
-            if c in joy:red*=1.5
     for k in st['knowers']:
         n=k.get('name','')
         if n=='穷途之冠' and discards>=2:red+=15
+        # 实测储君之冠在知情者栏位阶段按计分牌数量结算，不早于左侧乘算知情者
+        if n=='储君之冠':blue+=3*len(used);red+=2*len(used)
         if n=='节俭':blue+=25*discards
         if n=='同谋':red+=3*len(names)
         if n=='双子之冠' and pair:red+=8
@@ -87,8 +91,9 @@ def evaluate(cards, st, joy=(), discards=4):
         if n=='饱和集' and len(used)==5:red+=4
         if n=='弃子之冠':blue+=20*(len(cards)-len(used))
         if n=='互斥集' and len(used)>=2 and len(cnt)==len(cards):blue+=60
-        blue+=k.get('blue',0);red+=k.get('red',0)
+        # 单个知情者先结算自身乘算，再结算自身额外效果（恐惧/狡猾/愉悦）
         red*=k.get('mult',1)
+        blue+=k.get('blue',0);red+=k.get('red',0)
         red*=k.get('joy',1)
     return dict(牌型=name, 计分牌=used, 传闻=blue, 可信度=round(red, 2), 分数=int(blue * red) if offline else round(blue * red))
 
