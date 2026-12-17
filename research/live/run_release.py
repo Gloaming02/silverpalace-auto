@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent            # research/live
 RES = HERE.parent                                 # research
 REPO = RES.parent                                 # shop-research worktree root
 RUNTIME = Path(os.environ.get('SP_RUNTIME', Path.home() / 'Documents/SilverPalace-Research/v1018'))
-CODE_VERSION = "run_release v1 (frozen for formal batch)"
+CODE_VERSION = "run_release v1.1 (victory capture + campaign retry; decisions unchanged)"
 
 
 # ------------------------------------------------------------------ module loading
@@ -142,7 +142,7 @@ def numbers_near(ls, word):
 def on_log(msg):
     if not RUN['file']: return
     rec('log', msg=msg[:400])
-    body = msg[9:]
+    body = msg                     # pilot.log adds the clock itself; on_log gets the bare message
     if body.startswith('胜利'):
         ls = LAST['ls'] or []
         rec('victory', round=body.split()[-1] if len(body.split()) > 1 else None, shot=save_shot('victory'),
@@ -595,7 +595,7 @@ def one_run(arm, char, rounds, diff, resume=None, note=''):
     f = HERE / 'release_runs' / f'{rid}.jsonl'
     seq = sum(1 for _ in open(f, encoding='utf8')) if resume and f.exists() else 0
     RUN.update(id=rid, file=f, shots=shots, seq=seq, arm=arm)
-    HAND_CTX['prev'] = None; STATS.clear()
+    HAND_CTX['prev'] = None; STATS.clear(); RUN['errs'] = 0; RUN['exc'] = 0
     pilot.ENHANCED = True; pilot.VERIFY_SELECTION = True
     pilot.shop = value_shop if arm == 'E_s' else RELEASED_SHOP
     st = advise.load_state()
@@ -621,6 +621,10 @@ def one_run(arm, char, rounds, diff, resume=None, note=''):
             err = 'exception ' + repr(e)[:200]
         if err and any(k in err for k in ('鼠标', '前台', '失焦')):
             rec('pause', reason=err[:120]); time.sleep(3); continue
+        if err and not err.startswith(('F8', 'PROBE', '出现补充', '出售', '停止')) and RUN.get('errs', 0) < 5 \
+                and not (RUNTIME / 'card.stop').exists():
+            RUN['errs'] = RUN.get('errs', 0) + 1                      # campaign.py: retry up to 6 errors
+            rec('retry_after_error', err=err[:200], n=RUN['errs']); time.sleep(2); continue
         if err is None:
             ls, t = page()
             if not any(w in t for w in ('竞秘失败', '领取奖励', '重新挑战', '红藤尽头', '结算')):
