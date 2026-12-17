@@ -323,6 +323,46 @@ def ptext(pop):
     return t
 
 
+def _dist(a, b):
+    """Edit distance (insert / delete / substitute one character = 1)."""
+    d = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        prev, d[0] = d[0], i
+        for j, cb in enumerate(b, 1):
+            prev, d[j] = d[j], min(d[j] + 1, d[j - 1] + 1, prev + (ca != cb))
+    return d[-1]
+
+
+def title_of(pop):
+    """The popup's name line: just below the 出售 button (centre x ~547, ~+43 px). Falls back to all popup text."""
+    b = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
+    if b:
+        t = [l for l in pop if 500 < l['cx'] < 600 and b['cy'] + 20 < l['cy'] < b['cy'] + 65]
+        if t:
+            return re.sub('[^一-鿿]', '', t[0]['t'])
+    return None
+
+
+def match_name(pop, names):
+    """Which held knower does this popup show? Exact name in the popup -> that one. Otherwise the title line is
+    compared with every held name: accepted only with <= 1 wrong character (names of 3+ characters), and only if
+    no other held name is equally close. Returns (name or None, detail)."""
+    txt = ptext(pop)
+    exact = [n for n in names if n in txt]
+    if len(exact) == 1:
+        return exact[0], 'exact'
+    title = title_of(pop)
+    if not title:
+        return None, 'no title'
+    ranked = sorted((_dist(title, n), n) for n in names)
+    best = ranked[0]
+    if best[0] == 0 or (best[0] == 1 and len(best[1]) >= 3):
+        if len(ranked) == 1 or ranked[1][0] > best[0]:
+            return best[1], f'fuzzy {title}->{best[1]} d={best[0]}'
+        return None, f'ambiguous {title}: {ranked[:2]}'
+    return None, f'no match {title} d={best[0]}'
+
+
 def _popup(i, y):
     pilot.click(340, y, 1.0)
     ls2 = look.look()[0]
@@ -338,14 +378,15 @@ def open_knower(st, i):
         close_popup(); ls = look.look()[0]
     y0 = knower_slot_y(ls)
     if y0 is None: return None, [], ls
-    want = st['knowers'][i]['name'][:2]
     n = len(st['knowers'])
     order = [i] + sorted((j for j in range(n) if j != i), key=lambda j: abs(j - i))
     for j in order:
         y = y0 + pitch(n) * j
         ls2, pop = _popup(j, y)
         txt = ptext(pop)
-        if want in txt:
+        got, how = match_name(pop, [k['name'] for k in st['knowers']])
+        if got == st['knowers'][i]['name']:
+            if how != 'exact': rec('name_fuzzy', want=got, how=how)
             if j != i: rec('knower_order_mismatch', want=st['knowers'][i]['name'], index=i, found_at=j)
             return y, pop, ls2
         rec('popup_retry', slot_index=j, y=y, want=st['knowers'][i]['name'], popup=ocr_rows(pop))
@@ -381,8 +422,9 @@ def inspect_knowers(st):
     for i, k in enumerate(st['knowers']):
         y, pop, ls = open_knower(st, i)
         txt = ptext(pop)
-        out.append(dict(i=i, knower=k, y=y, popup=ocr_rows(pop), name_ok=k['name'][:2] in txt))
-        rec('knower_inspect', knower=k, slot_index=i, y=y, popup=ocr_rows(pop), name_in_popup=k['name'][:2] in txt,
+        ok = match_name(pop, [x['name'] for x in st['knowers']])[0] == k['name']
+        out.append(dict(i=i, knower=k, y=y, popup=ocr_rows(pop), name_ok=ok))
+        rec('knower_inspect', knower=k, slot_index=i, y=y, popup=ocr_rows(pop), name_in_popup=ok,
             sell_word=bool(re.search('出售|卖出', txt)), fated_text=bool(re.search('宿命|无法卖出|不可出售', txt)),
             shot=save_shot(f'inspect{i}', look.SHOT))
         close_popup()
@@ -410,12 +452,12 @@ def sell_knower(st, i, item_price, money):
         if shown is None:
             shown = sell_price_crop(sell_btn)
     rec('sell_popup', knower=k, slot_index=i, y=y, expected_refund=expected, shown_refund=shown,
-        name_in_popup=(k['name'][:2] in txt), fated_text=bool(re.search('宿命|无法卖出|不可出售', txt)),
+        name_in_popup=(match_name(pop, [x['name'] for x in st['knowers']])[0] == k['name']), fated_text=bool(re.search('宿命|无法卖出|不可出售', txt)),
         popup=ocr_rows(pop), shot=shot)
     if SELL['probe']:
         close_popup()
         raise SystemExit('PROBE 卖出弹窗已记录，未点击出售')
-    if k['name'][:2] not in txt or not sell_btn or re.search('宿命|无法卖出|不可出售', txt):
+    if match_name(pop, [x['name'] for x in st['knowers']])[0] != k['name'] or not sell_btn or re.search('宿命|无法卖出|不可出售', txt):
         pilot.log('出售取消', k['name'], txt[:60]); close_popup(); return None
     if shown is not None and money + shown < item_price:
         pilot.log('出售取消：售价不够买', k['name'], shown, money, item_price); close_popup(); return None
@@ -541,7 +583,8 @@ def calibrate(st, why):
         y = y0 + pitch(len(names)) * j
         ls2, pop = _popup(j, y)
         txt = ptext(pop)
-        hit = [n for n in names if n[:2] in txt]
+        got = match_name(pop, names)[0]
+        hit = [got] if got else []
         btn_ = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
         rows.append(dict(slot=j, click_y=y, popup_names=hit, expected=names[j], ok=(hit == [names[j]]),
                          sell_btn=[btn_['cx'], btn_['cy']] if btn_ else None,
