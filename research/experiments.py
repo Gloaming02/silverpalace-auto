@@ -1,0 +1,126 @@
+"""Paired offline experiments: shop model x purchase policy x preset. No game access, no future information.
+
+  python research/experiments.py --seeds 10000:10600 --presets afu rose --shops old structured \
+      --policies late --jobs 28 --out research/results/base.csv
+
+Every (seed, preset) uses the same per-round deck stream in every arm (evaluate_scenarios.Trial.stream), so deck
+order is paired; shops come from a per-round 'shop' stream and differ when the shop model differs.
+Columns: lost (0 = cleared), knowers at the start of each round, money at the start of each round, spending.
+"""
+import argparse, csv, json, os, sys, time
+from collections import Counter
+from multiprocessing import Pool
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+sys.path[:0] = [HERE, ROOT]
+import simulate, shop_model
+import evaluate_mc as mc
+import evaluate_lineup as lineup
+import evaluate_scenarios as scen
+
+PRESETS = {
+    # plays, discards, hand, knower slots, starting money (OFFLINE_EVAL.md presets; income 3 + plays left + interest)
+    'afu': dict(plays=3, disc=3, hand=8, slots=6, money=5),
+    'rose': dict(plays=4, disc=3, hand=8, slots=5, money=15),
+}
+
+
+def shop_variant(name):
+    """(shop_model or None, reroll_step). 'old' is the original simulator."""
+    S = shop_model.StructuredShop
+    table = {
+        'old': (None, 0),
+        'structured': (S(), 1),
+        # sensitivity arms: one assumption changed at a time
+        's_ed_old': (S(editions={'恐惧': .2, '狡猾': .2, '愉悦': .1}), 1),   # old 50% edition rate, now priced
+        's_ed0': (S(editions={}), 1),
+        's_ed15': (S(editions={'恐惧': .05, '狡猾': .05, '愉悦': .05}), 1),
+        's_uniform': (S(weights='uniform'), 1),
+        's_rarity': (S(weights='rarity'), 1),
+        's_owned': (S(exclude_owned=False), 1),
+        's_k60': (S(top={'k': .60, 'l': .21, 's': .19}), 1),
+        's_k71': (S(top={'k': .71, 'l': .155, 's': .135}), 1),
+        's_flat_reroll': (S(), 0),
+    }
+    return table[name]
+
+
+def make_cfg(preset, shop):
+    cfg = simulate.parser().parse_args([])
+    p = PRESETS[preset]
+    cfg.targets = mc.TARGETS
+    cfg.plays, cfg.disc, cfg.hand, cfg.slots, cfg.money = p['plays'], p['disc'], p['hand'], p['slots'], p['money']
+    cfg.income, cfg.reroll, cfg.per_play = 3, 4, 1
+    cfg.shop_model, cfg.reroll_step = shop_variant(shop)
+    return cfg
+
+
+class Track:
+    """Mixin: record knowers/money at each round start and spending."""
+    def round(self, rnd, total, opp):
+        self.trace.append((len(self.st['knowers']), self.money))
+        return super().round(rnd, total, opp)
+
+
+def build(policy, cfg, seed, stats):
+    if policy == 'late':  # previous best offline baseline: budget early buys + last-shop top-up, no selling
+        cls = type('T', (Track, lineup.Trial), {})
+        t = cls(cfg, seed, 'baseline')
+        t.policy, t.rate, t.sell, t.possible = 'budget', 0, False, False
+        t.extra, t.buys, t.trades, t.counts, t.topups = [], [], [], [], []
+        t.finish, t.policy_mode = (None, None), 'late'
+    elif policy == 'prod':  # production market rules only (pilot.shop), same MC play
+        cls = type('T', (Track, scen.Trial), {})
+        t = cls(cfg, seed, 'baseline')
+    else:
+        import value_policy
+        cls = type('T', (Track, value_policy.ValueTrial), {})
+        t = cls(cfg, seed, 'baseline')
+        t.configure(**value_policy.POLICIES[policy])
+    t.trace = []
+    t.decide = lambda cards, st, need: mc.plan(cards, st, need, stats)
+    return t
+
+
+def run(args):
+    seed, preset, shop, policy = args
+    cfg = make_cfg(preset, shop)
+    stats = Counter()
+    t = build(policy, cfg, seed, stats)
+    spent = Counter()
+    real_shop = t.shop
+    start = time.perf_counter()
+    res = t.play()
+    k = [a for a, _ in t.trace]; m = [b for _, b in t.trace]
+    return dict(seed=seed, preset=preset, shop=shop, policy=policy, lost=res['lost_at'] or 0,
+                knowers_end=res['knowers'], money_end=t.money,
+                knowers=' '.join(map(str, k)), money=' '.join(map(str, m)),
+                owned='|'.join(res['owned']), events=json.dumps(getattr(t, 'events_log', []), ensure_ascii=False),
+                secs=round(time.perf_counter() - start, 2))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('--seeds', default='10000:10600')
+    ap.add_argument('--presets', nargs='+', default=['afu', 'rose'])
+    ap.add_argument('--shops', nargs='+', default=['old', 'structured'])
+    ap.add_argument('--policies', nargs='+', default=['late'])
+    ap.add_argument('--jobs', type=int, default=28)
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args()
+    lo, hi = map(int, a.seeds.split(':'))
+    tasks = [(s, p, sh, po) for s in range(lo, hi) for p in a.presets for sh in a.shops for po in a.policies]
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    t0 = time.time()
+    with Pool(a.jobs) as pool, open(a.out, 'w', newline='', encoding='utf-8-sig') as f:
+        w = None
+        for i, row in enumerate(pool.imap_unordered(run, tasks, chunksize=2)):
+            if w is None:
+                w = csv.DictWriter(f, list(row.keys())); w.writeheader()
+            w.writerow(row)
+            if i % 200 == 0:
+                f.flush(); print(i, len(tasks), round(time.time() - t0), flush=True)
+    print('done', len(tasks), round(time.time() - t0))
+
+
+if __name__ == '__main__':
+    main()

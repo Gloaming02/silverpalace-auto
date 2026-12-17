@@ -148,6 +148,9 @@ class Run:
         return False
 
     def draw_shop(self):
+        model = getattr(self.cfg, 'shop_model', None)
+        if model is not None:  # shop_model.StructuredShop: slot layout, prices and exclusions measured from logs
+            return model.draw(self.rng, self.st)
         if getattr(self.cfg, 'shop_screens', None):
             names = self.rng.choice(self.cfg.shop_screens)
             return [draw_offer(self.rng, [CATALOG_BY_NAME.get(n,(n,1,99,'',False))], [1])
@@ -159,7 +162,7 @@ class Run:
 
     def shop(self):
         st = self.st; shop = self.draw_shop()
-        refreshed = False
+        refreshed = False; self.rerolls = 0
         for turn in range(7):
             rows = self.shop_rows(shop)
             for w, n, x, y, rec in rows:
@@ -176,7 +179,9 @@ class Run:
                     continue
                 if market.should_reroll(st, self.money, turn, refreshed=refreshed):
                     refreshed = True
-                    self.money -= self.cfg.reroll; shop = self.draw_shop()
+                    # Real shops charge 4, 5, 6 ... per reroll and reset each shop (95/95 logged rerolls).
+                    self.money -= self.cfg.reroll + getattr(self.cfg, 'reroll_step', 0) * self.rerolls
+                    self.rerolls += 1; shop = self.draw_shop()
                     self.log(f'  刷新 余 {self.money}')
                     continue
                 return
@@ -316,6 +321,9 @@ def parser():
     p.add_argument('--interest', type=int, default=1, help='per 5 held')
     p.add_argument('--interest-cap', type=int, default=5)
     p.add_argument('--reroll', type=int, default=5, help='price of 更换')
+    p.add_argument('--reroll-step', type=int, default=0, help='extra price per reroll in the same shop (real game: 1)')
+    p.add_argument('--shop', choices=['old', 'structured'], default='old',
+                   help='old: four independent draws; structured: layout and prices measured from logs (shop_model.py)')
     p.add_argument('--misread', type=float, default=0, metavar='P', help='chance per round that the bot misreads the target')
     p.add_argument('--verbose', type=int, default=0, metavar='N', help='print N runs hand by hand instead')
     return p
@@ -344,6 +352,8 @@ def apply_log(cfg, argv):
 
 if __name__ == '__main__':
     cfg = parser().parse_args(); real = None
+    if cfg.shop == 'structured':
+        import shop_model; cfg.shop_model = shop_model.StructuredShop()
     if cfg.log: real = apply_log(cfg, sys.argv[1:])
     cfg.targets = [round(t * cfg.scale) for t in cfg.targets]; cfg_targets = cfg.targets
     if cfg.verbose:

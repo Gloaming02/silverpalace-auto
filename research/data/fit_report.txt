@@ -1,0 +1,28 @@
+== 1. slot structure
+v6 4-item screens (RapidOCR row-major order): 173; position 3 lager and 4 seal: 173
+all eras, order-free: 236/236 screens contain >=1 lager and >=1 seal
+knowers in bottom row (v6): 0
+afu2 pixel slots: {('TL', 'lager'): 15, ('TR', 'knower'): 15, ('BL', 'lager'): 28, ('BR', 'seal'): 34, ('TL', 'knower'): 7, ('TR', 'seal'): 8, ('TR', 'lager'): 6, ('TL', 'seal'): 3}
+top-slot types {'s': 55, 'k': 228, 'l': 63} {'k': 0.659, 'l': 0.1821, 's': 0.159} {'k': (0.608, 0.707), 'l': (0.145, 0.226), 's': (0.124, 0.201)}
+TL/TR pairs (obs vs independent): {'kk': (74, 75.1), 'kl': (22, 20.8), 'ks': (13, 18.1), 'lk': (22, 20.8), 'll': (5, 5.7), 'ls': (5, 5.0), 'sk': (23, 18.1), 'sl': (4, 5.0), 'ss': (5, 4.4)}
+== 2. reroll
+reroll (index, cost): {(1, 4): 66, (2, 5): 28, (3, 6): 1} ; v6 rerolls keeping the same bottom row: 1/63
+== 3. knower names and rarity
+65 knower names, 330 appearances; names with >1 rarity tag: {}
+  普通: 32 names, 211 appearances, 6.59 per name
+  ?: 9 names, 28 appearances, 3.11 per name
+  罕见: 15 names, 61 appearances, 4.07 per name
+  稀有: 7 names, 21 appearances, 3.00 per name
+  至高: 2 names, 9 appearances, 4.50 per name
+== 4. owned knowers offered again
+held-name exposures 567, reappearances 0, expected without exclusion ~11.5
+same knower twice on one screen: 0 of 106 screens with two knowers
+== 5. prices
+lager verified prices {'3': 76}
+seal displayed prices {'振翅': {2: 8}, '结晶': {2: 8}, '枷锁': {3: 6}, '衰变': {3: 11}, '熄迹': {3: 3}, '赋权': {3: 10}, '嬗变': {3: 7}, '溢流': {4: 3}, '生息': {2: 10}, '矫饰': {6: 4}, '取悦': {7: 6}, '炼金': {3: 8}, '献礼': {3: 8}, '升格': {3: 6}, '机遇': {3: 7}, '趋光': {2: 2}, '威慑': {5: 6}}
+knower verified purchase prices {'同谋': {7: 1, 9: 1, 6: 1, 4: 1}, '加冕': {8: 1, 10: 1, 11: 1}, '孪生之冠': {3: 5}, '上流阶层': {9: 1, 4: 3}, '储君之冠': {5: 1}, '双子之冠': {3: 1, 5: 1}, '穷途之冠': {5: 3}, '特权': {4: 1}, '苦修': {8: 2, 13: 1}, '双射之冠': {5: 5}, '偶合之冠': {6: 2}, '饱和集': {5: 4, 8: 1}, '同盟': {10: 1, 7: 1}, '亲与爱': {8: 1}, '节俭': {5: 2, 10: 1}, '二进之冠': {4: 2}, '辐射': {6: 1}, '安可': {6: 1}, '血蔷之冠': {10: 1, 5: 0}, '顺与从': {11: 1, 8: 0}, '同乐之冠': {7: 1, 4: 0}, '奸细': {8: 0}, '奇数至上': {8: 0}, '独角之冠': {8: 0}, '平民史观': {5: 0}, '火漆收藏家': {6: 0}, '互斥集': {3: 0}, '全成就者': {8: 0}, '奇巧之冠': {4: 0}, '衔尾之冠': {4: 0}, '高等教育': {5: 0}, '投机者': {8: 0}, '弃子之冠': {3: 0}, '金月之冠': {5: 0}, '流淌之冠': {4: 0}, '血亲之冠': {4: 0}, '白银生长': {6: 0}, '镜中之冠': {5: 0}, '博爱': {7: 0}, '刺客': {6: 0}}
+purchases used 43 inconsistent with base+surcharge: []
+== 6. editions and 宿命 on displayed knowers
+distinct displayed knower instances 47; single-knower rows 21 editions {'none': 19, '恐惧': 1, '狡猾': 1}
+宿命 on single-knower rows {'1': 6, '0': 15} -> (0.138, 0.5)
+wrote shop_params.json

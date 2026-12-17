@@ -1,0 +1,34 @@
+{'source': 'real (all eras, 4-item first+reroll)', 'screens': 236, 'knowers/screen': 1.335, 'lagers/screen': 1.36, 'seals/screen': 1.305, 'bot candidates/screen': 0.631, 'P(>=1 candidate)': 0.53, 'P(no lager)': 0.0, 'P(no knower)': 0.097, 'candidate mean price': '', 'knower edition share': ''}
+{'source': 'old simulator (independent, cards.json seen weights)', 'screens': 20000, 'knowers/screen': 1.502, 'lagers/screen': 1.274, 'seals/screen': 1.224, 'bot candidates/screen': 0.779, 'P(>=1 candidate)': 0.578, 'P(no lager)': 0.217, 'P(no knower)': 0.152, 'candidate mean price': 5.79, 'knower edition share': 0.461}
+{'source': 'structured model', 'screens': 20000, 'knowers/screen': 1.316, 'lagers/screen': 1.365, 'seals/screen': 1.319, 'bot candidates/screen': 0.628, 'P(>=1 candidate)': 0.531, 'P(no lager)': 0.0, 'P(no knower)': 0.117, 'candidate mean price': 5.29, 'knower edition share': 0.071}
+candidate per-screen rates  name: real / structured / old
+  辐射: 0.042 / 0.043 / 0.031
+  孪生之冠: 0.038 / 0.039 / 0.004
+  上流阶层: 0.038 / 0.031 / 0.021
+  长风之冠: 0.038 / 0.038 / 0.036
+  血蔷之冠: 0.034 / 0.033 / 0.032
+  双射之冠: 0.030 / 0.028 / 0.022
+  双子之冠: 0.030 / 0.029 / 0.018
+  特权: 0.030 / 0.027 / 0.028
+  安可: 0.025 / 0.025 / 0.021
+  偶合之冠: 0.025 / 0.023 / 0.034
+  同谋: 0.021 / 0.023 / 0.023
+  饱和集: 0.021 / 0.021 / 0.035
+  金月之冠: 0.021 / 0.020 / 0.032
+  二进之冠: 0.021 / 0.019 / 0.026
+  同盟: 0.021 / 0.020 / 0.020
+  偶数至上: 0.021 / 0.019 / 0.008
+  奇数至上: 0.021 / 0.020 / 0.010
+  储君之冠: 0.017 / 0.016 / 0.036
+  苦修: 0.017 / 0.016 / 0.038
+  霜雪之冠: 0.017 / 0.018 / 0.047
+  节俭: 0.013 / 0.017 / 0.023
+  默契之冠: 0.013 / 0.016 / 0.037
+  血亲之冠: 0.013 / 0.012 / 0.060
+  加冕: 0.013 / 0.013 / 0.020
+  顺与从: 0.013 / 0.013 / 0.024
+  首秀: 0.013 / 0.012 / 0.033
+  穷途之冠: 0.013 / 0.016 / 0.024
+  跳跃: 0.004 / 0.009 / 0.012
+  亲与爱: 0.004 / 0.006 / 0.004
+  最后一战: 0.004 / 0.005 / 0.020

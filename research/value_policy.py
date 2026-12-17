@@ -1,0 +1,198 @@
+"""Offline purchase policy that values every shop action by its effect on upcoming targets. Not used by the bot.
+
+Information used: the current shop screen, held cards, money, levels, round number and the target curve (shown in
+the game). Score estimates use independent probe hands from a fixed RNG, never the simulator's future deck or shops.
+
+Per shop step, every affordable action is scored:
+    gain  = V(state after) - V(state now)
+    V     = sum_j w_j * mean_i min(S_ij / T_{r+j}, 1)     (capped coverage of the next H targets)
+    score = gain - lam(left) * net_cost - mu * lost_interest - slot_penalty
+Actions: buy a lager (permanent level), buy a modeled knower into a free slot, swap (sell a non-宿命 knower for
+floor(paid/2) when sell=True, then buy), reroll (when nothing scores > 0 and the reserve allows).
+Growth knowers (双射之冠, 饱和集, 苦修) are valued with projected growth for later horizons; 白银生长 by its income.
+Knowers that advise.evaluate does not model are never bought (their effect is unknown to the simulator).
+"""
+import random
+from functools import lru_cache
+import advise, market
+import evaluate_mc as mc
+import evaluate_scenarios as scen
+import simulate
+
+MODELED = set('储君之冠 偶合之冠 首秀 上流阶层 加冕 金月之冠 霜雪之冠 血蔷之冠 长风之冠 奇数至上 偶数至上 安可 穷途之冠 '
+              '节俭 同谋 双子之冠 双射之冠 孪生之冠 默契之冠 二进之冠 同乐之冠 镜中之冠 血亲之冠 亲与爱 顺与从 流淌之冠 '
+              '承继之冠 最后一战 饱和集 弃子之冠 互斥集 辐射 同盟 跳跃 苦修 特权 白银生长'.split())
+IDS = {'穷途之冠': 'qiongtu', '同盟': 'alliance', '辐射': 'radiate', '苦修': 'kuxiu'}
+GROWTH = {'双射之冠': ('red', 8 * 1.5), '饱和集': ('red', 4 * 1.0), '苦修': ('mult', .3 * .5)}
+
+BASE = dict(lam=.01, mu=.004, sigma=.02, reserve=15, rmax=2, horizon=3, weights=(1, .5, .25), rounds=16,
+            sell=True, refund=.5, late_spend=True, buy_lagers=True)
+POLICIES = {
+    'value': dict(BASE),
+    'value_nosell': dict(BASE, sell=False),
+    'value_refund0': dict(BASE, refund=0.0),
+    'value_lam005': dict(BASE, lam=.005),
+    'value_lam02': dict(BASE, lam=.02),
+    'value_res10': dict(BASE, reserve=10),
+    'value_res25': dict(BASE, reserve=25),
+    'value_noreroll': dict(BASE, rmax=0),
+    'value_h1': dict(BASE, horizon=1, weights=(1,)),
+    # longer look-ahead: scaling cards only pay off against later, larger targets
+    'value_h6': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3)),
+    'value_h6r25': dict(BASE, horizon=6, weights=(1, .8, .6, .5, .4, .3), reserve=25),
+    'value_hall': dict(BASE, horizon=14, weights=tuple(.85 ** j for j in range(14))),
+    'value_hall_r25': dict(BASE, horizon=14, weights=tuple(.85 ** j for j in range(14)), reserve=25),
+}
+
+
+@lru_cache(maxsize=64)
+def probe_hands(hand_size, plays, discards, rounds, no_face=False):
+    deck = mc.unseen([], {'no_face': no_face})
+    rng = random.Random('value-policy-probes-v1')
+    size = min(len(deck), hand_size + min(2, discards))
+    return tuple(tuple(sorted(rng.sample(deck, size), key=mc.order)) for _ in range(rounds * plays))
+
+
+def knower_key(st):
+    return tuple((k['name'], k.get('red', 0), k.get('blue', 0), k.get('mult', 1), k.get('joy', 1)) for k in st['knowers'])
+
+
+class ValueTrial(scen.Trial):
+    def configure(self, **kw):
+        self.p = dict(BASE, **kw)
+        self.events_log = []
+        self._cache = {}
+
+    # ---------------- valuation ----------------
+    def hand_size_of(self, st):
+        return self.cfg.hand + sum(k['name'] == '特权' for k in st['knowers'])
+
+    def round_scores(self, st):
+        key = (knower_key(st), tuple(sorted((h, tuple(v)) for h, v in st['levels'].items())))
+        if key in self._cache:
+            return self._cache[key]
+        plays = st['max_plays']
+        hands = probe_hands(self.hand_size_of(st), plays, st['max_disc'], self.p['rounds'], st.get('no_face', False))
+        owned = {k['name'] for k in st['knowers']}
+        out, s = [], 0
+        for i, h in enumerate(hands, 1):
+            state = dict(st, last_play=(i % plays == 0))
+            s += max(advise.evaluate(c, state, discards=st['max_disc'])['分数'] for c in mc.proposals(h, owned))
+            if i % plays == 0:
+                out.append(s); s = 0
+        self._cache[key] = out
+        return out
+
+    def project(self, st, j):
+        if not j or not any(k['name'] in GROWTH for k in st['knowers']):
+            return st
+        ks = []
+        for k in st['knowers']:
+            k = dict(k)
+            if k['name'] in GROWTH:
+                field, step = GROWTH[k['name']]
+                k[field] = k.get(field, 1 if field == 'mult' else 0) + step * j
+            ks.append(k)
+        return dict(st, knowers=ks)
+
+    def value(self, st):
+        targets = self.cfg.targets; nxt = self.rnd  # index of the next round's target
+        v = 0.0
+        for j, w in enumerate(self.p['weights'][:self.p['horizon']]):
+            if nxt + j >= len(targets):
+                break
+            scores = self.round_scores(self.project(st, j))
+            t = targets[nxt + j]
+            v += w * sum(min(s / t, 1.0) for s in scores) / len(scores)
+        return v
+
+    # ---------------- actions ----------------
+    def rec_for(self, item):
+        n = item['name']; desc = item.get('desc', '')
+        rec = dict(id=IDS.get(n, 'named'), name=n, paid=item['price'], fated='宿命' in desc)
+        if '恐惧' in desc: rec['blue'] = 50
+        if '狡猾' in desc: rec['red'] = 10
+        if '愉悦' in desc or '怵悦' in desc: rec['joy'] = 1.5
+        return rec
+
+    def refund(self, k):
+        if not self.p['sell'] or k.get('fated') or not isinstance(k.get('paid'), int):
+            return None
+        return int(k['paid'] * self.p['refund'])
+
+    def candidates(self, shop):
+        st = self.st; held = {k['name'] for k in st['knowers']}
+        free = st['slots'] - len(st['knowers'])
+        for slot, item in enumerate(shop):
+            if not item:
+                continue
+            n = item['name']
+            if n in market.LAGER and self.p['buy_lagers']:
+                h, b, r = market.LAGER[n]; a, c = st['levels'].get(h, advise.BASE[h])
+                yield ('buy', slot, None, dict(st, levels=dict(st['levels'], **{h: [a + b, c + r]})), item['price'], 0)
+            elif n in MODELED and n not in held:
+                if st.get('no_face') and n in ('加冕', '上流阶层', '首秀', '安可'):
+                    continue
+                rec = self.rec_for(item)
+                if free > 0:
+                    yield ('buy', slot, None, dict(st, knowers=st['knowers'] + [rec]), item['price'], 1)
+                else:
+                    for i, k in enumerate(st['knowers']):
+                        credit = self.refund(k)
+                        if credit is None:
+                            continue
+                        after = [x for j, x in enumerate(st['knowers']) if j != i] + [rec]
+                        yield ('swap', slot, i, dict(st, knowers=after), item['price'] - credit, 0)
+
+    def score_action(self, base, kind, slot, new_st, cost, uses_slot, shop):
+        p = self.p; left = len(self.cfg.targets) - self.rnd
+        gain = self.value(new_st) - base
+        name = shop[slot]['name']
+        if name == '白银生长':
+            gain += 4 * max(0, left - 1) * p['lam'] * (left > 2)  # income, priced in coins
+        last = left == 1 and p['late_spend']
+        lam = 0.0 if last else p['lam'] * min(left, 8) / 8
+        m = self.money
+        lost_interest = min(5, m // 5) - min(5, max(0, m - cost) // 5)
+        pen = 0.0 if last else p['mu'] * lost_interest
+        free = self.st['slots'] - len(self.st['knowers'])
+        if uses_slot and not last:
+            pen += p['sigma'] / max(free, 1)
+        return gain - lam * cost - pen, gain
+
+    def shop(self):
+        self.rng = self.stream('shop')
+        self._cache = {}
+        st = self.st; shop = self.draw_shop(); rerolls = 0
+        left = len(self.cfg.targets) - self.rnd
+        for _ in range(12):
+            base = self.value(st)
+            best = None
+            for kind, slot, i, new_st, cost, uses in self.candidates(shop):
+                if cost > self.money:  # a swap sells first, so the refund counts toward the price
+                    continue
+                sc, gain = self.score_action(base, kind, slot, new_st, cost, uses, shop)
+                if sc > 0 and (best is None or sc > best[0]):
+                    best = (sc, kind, slot, i, new_st, cost, gain)
+            if best:
+                sc, kind, slot, i, new_st, cost, gain = best
+                item = shop[slot]
+                sold = None
+                if kind == 'swap':
+                    sold = st['knowers'][i]['name']
+                    st['owned'].remove(sold)
+                self.money -= cost
+                st['knowers'], st['levels'] = new_st['knowers'], new_st['levels']
+                st['owned'].append(item['name'])
+                shop[slot] = None
+                self.events_log.append((self.rnd, kind, item['name'], item['price'], sold, round(gain, 3)))
+                continue
+            cost_r = self.cfg.reroll + getattr(self.cfg, 'reroll_step', 0) * rerolls
+            room = st['slots'] > len(st['knowers']) or any(self.refund(k) is not None for k in st['knowers'])
+            reserve = 0 if left == 1 else self.p['reserve']
+            if rerolls < self.p['rmax'] and room and self.money - cost_r >= reserve and left >= 1:
+                self.money -= cost_r; rerolls += 1
+                shop = self.draw_shop()
+                self.events_log.append((self.rnd, 'reroll', '', cost_r, None, 0))
+                continue
+            return

@@ -1,0 +1,4 @@
+﻿source,screens,knowers/screen,lagers/screen,seals/screen,bot candidates/screen,P(>=1 candidate),P(no lager),P(no knower),candidate mean price,knower edition share
+"real (all eras, 4-item first+reroll)",236,1.335,1.36,1.305,0.631,0.53,0.0,0.097,,
+"old simulator (independent, cards.json seen weights)",20000,1.502,1.274,1.224,0.779,0.578,0.217,0.152,5.79,0.461
+structured model,20000,1.316,1.365,1.319,0.628,0.531,0.0,0.117,5.29,0.071
