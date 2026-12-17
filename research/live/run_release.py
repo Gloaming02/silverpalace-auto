@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent            # research/live
 RES = HERE.parent                                 # research
 REPO = RES.parent                                 # shop-research worktree root
 RUNTIME = Path(os.environ.get('SP_RUNTIME', Path.home() / 'Documents/SilverPalace-Research/v1018'))
-CODE_VERSION = 'run_release v1'
+CODE_VERSION = "run_release v1 (frozen for formal batch)"
 
 
 # ------------------------------------------------------------------ module loading
