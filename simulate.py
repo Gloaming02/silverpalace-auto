@@ -98,6 +98,9 @@ class Run:
         seen = int(d[:i] + d[i + 1:]) if self.rng.random() < .5 else int(d[:i] + d[i] + d[i:])
         return opp if seen < 100 else seen  # pilot refuses a target under 100 and re-reads
 
+    def score_play(self, chosen):
+        return advise.evaluate(chosen, self.st, discards=self.st["disc"])
+
     def round(self, rnd, total, opp):
         st = self.st
         st.update(cur_round=f'{rnd}/{total}', disc=st['max_disc'], plays=st['max_plays'], pred=0, seen=[])
@@ -114,7 +117,7 @@ class Run:
             action, idx, best = getattr(self, 'decide', strategy.plan)(hand, st, seen - me)
             chosen = [hand[i - 1] for i in idx]
             if action == 'play':
-                got = advise.evaluate(chosen, st, discards=st['disc'])
+                got = self.score_play(chosen)
                 me += got['分数']
                 for k in st['knowers']:  # pilot.py grows these after each play
                     if k['name'] == '双射之冠' and got['牌型'] in strategy.PAIR: k['red'] = k.get('red', 0) + 8
