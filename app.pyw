@@ -453,10 +453,24 @@ class App(tk.Tk):
             m.grid(row=0, column=i, sticky="ew", padx=(0, 10) if i < len(COFFEE_MODES) - 1 else 0)
             self.mode_cards.append(m)
         self.controls = []
-        self.smart = tk.Checkbutton(self.settings, text="优化策略", variable=self.enhanced)
+        self.strategy_row = tk.Frame(main, bg=BG)
+        self.smart = tk.Checkbutton(
+            self.strategy_row, text="新策略（推荐）", variable=self.enhanced,
+            command=self.update_strategy_hint,
+        )
+        self.smart.pack(side="left")
+        self.strategy_hint = label(self.strategy_row, "", 14, MUTED)
+        self.strategy_hint.pack(side="left", padx=(8, 0))
+        self.update_strategy_hint()
+        self.compare = tk.Button(
+            self.strategy_row, text="模拟胜率", command=self.compare_strategies,
+            font=font(15, True), bg=BG, fg=GOLD, activebackground=BG,
+            activeforeground=TEXT, bd=0, highlightthickness=0, cursor="hand2",
+        )
+        self.compare.pack(side="right")
         self.reward = tk.Checkbutton(
             self.settings,
-            text="自动领奖（5 行程，不购买补充）",
+            text="自动领奖",
             variable=self.rewards,
             command=self.refresh,
         )
@@ -467,12 +481,13 @@ class App(tk.Tk):
                 fg=TEXT,
                 activebackground=BG,
                 activeforeground=GOLD,
-                font=font(14),
+                font=font(18, True),
                 highlightthickness=0,
                 bd=0,
                 cursor="hand2",
             )
-        self.help = label(self.settings, "操作说明", 13, MUTED, cursor="hand2")
+        self.reward_hint = label(self.settings, "每次 5 行程，不自动补充", 14, MUTED)
+        self.help = label(self.settings, "操作说明", 15, MUTED, cursor="hand2")
         self.help.pack(side="right")
         self.help.bind("<Button-1>", self.inspect)
         actions = row(main, top=12)
@@ -572,14 +587,16 @@ class App(tk.Tk):
         for k, (lbl, line) in self.tabs.items():
             lbl.config(fg=GOLD if key == k else MUTED)
             line.config(bg=GOLD if key == k else BG)
-        for c in (self.reward, self.smart, *self.controls):
+        for c in (self.reward, self.reward_hint, *self.controls):
             c.pack_forget()
-        for c in ([self.reward, self.smart] if key == "card" else self.controls):
+        for c in ([self.reward, self.reward_hint] if key == "card" else self.controls):
             c.pack(side="left", padx=(0, 13))
         if key == "card":
             self.coffee_hint.pack_forget()
             self.modes.pack_forget()
+            self.strategy_row.pack(fill="x", pady=(6, 0), after=self.settings)
         else:
+            self.strategy_row.pack_forget()
             self.coffee_hint.pack(side="left")
             self.modes.pack(fill="x", pady=(10, 0), after=self.settings)
         self.refresh()
@@ -588,6 +605,27 @@ class App(tk.Tk):
         self.toast_label.config(text=msg)
         self.toast_label.place(relx=0.5, rely=0.91, anchor="s")
         self.after(3500, self.toast_label.place_forget)
+
+    def update_strategy_hint(self):
+        self.strategy_hint.config(text=(
+            "部分对局可能不如旧策略" if self.enhanced.get() else "当前使用旧策略"
+        ))
+
+    def compare_strategies(self):
+        from tkinter import messagebox
+
+        messagebox.showinfo(
+            "新策略 · 离线模拟胜率",
+            "建议先勾选新策略。它会推演后续抽牌，尽量少出几手，"
+            "并优先升级常用牌型。想用旧打法时，取消勾选即可。\n\n"
+            "每关用相同的 600 组牌局做配对模拟\n"
+            "以下为实验对照组 → 新策略原型\n\n"
+            "阿芙 III　　  40.0% → 48.0%（提高 8 个百分点）\n"
+            "红蔷薇 VIII　76.3% → 83.3%（提高 7 个百分点）\n\n"
+            "这些是离线模拟结果，实机胜率尚未验证。实验对照组与"
+            "取消勾选后的旧策略不同，实际提升可能有差异，部分对局也可能由胜转负。",
+            parent=self,
+        )
 
     def inspect(self, event=None):
         from tkinter import messagebox
