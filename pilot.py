@@ -186,8 +186,7 @@ def shop(st,ls):
             if cost==99:
                 log('价格未识别，跳过',n)
                 continue
-            if cost>money or not 1<=cost<=18 or (money-cost<5 and w<10):continue
-            if rec and not count:continue
+            if not market.affordable(w,cost,money,rec,bool(count)):continue
             verify=look.look()[0]
             if not any(row[1:4]==(n,x,y) for row in market.offers(st,verify)) or '下一回合' not in text(verify):return False
             if displayed_price(verify,x,y) not in (None,cost):
@@ -204,7 +203,7 @@ def shop(st,ls):
             st['pending']=None;st.setdefault('owned',[]).append(n);save(st);log('买入',n,cost,after,rec)
             break
         else:
-            if money>=23 and turn<3 and any(l['t'].strip()=='更换' and abs(l['cx']-748)<25 for l in ls):
+            if money>=market.REROLL_MIN and turn<market.REROLL_TURNS and any(l['t'].strip()=='更换' and abs(l['cx']-748)<25 for l in ls):
                 click(748,967,1.55)
                 if game.money()==money:log('更换未确认');return False
                 continue

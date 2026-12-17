@@ -8,6 +8,13 @@ WEIGHTS={'二进之冠':13,'双射之冠':16,'同盟':12,'苦修':13,'节俭':14
 LAGER={'孤独拉格':('散证',10,2),'完美拉格':('族中秘闻',40,5),'四彩拉格':('四家族',40,4),
 '琥珀拉格':('成对',15,2),'双料拉格':('双发',20,2),'同心拉格':('同族',15,3),
 '五月拉格':('连环',30,3),'三花拉格':('三方',20,2),'烟熏拉格':('三二互证',25,3)}
+REROLL_MIN=23  # reroll only with at least this much money
+REROLL_TURNS=3  # and only in the first few shop passes
+def affordable(w,cost,money,rec,count=True):
+    """Buy rule shared by pilot.shop and the simulator. cost 99 = price unread."""
+    if cost>money or not 1<=cost<=18:return False
+    if money-cost<5 and w<10:return False  # keep a small reserve except for strong cards
+    return not (rec and not count)  # a knower only when the 知情者 x/y count is on screen
 def offers(st,ls):
     held=names(st);slots=st.get('slots',6)-len(held);rnd=int((st.get('cur_round') or '1/1').split('/')[0])
     rows=[]
