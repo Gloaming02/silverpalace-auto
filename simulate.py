@@ -50,6 +50,7 @@ def catalog():
 
 
 POOL = catalog()
+CATALOG_BY_NAME = {item[0]:item for item in POOL}
 WEIGHTS = [p[1] for p in POOL]
 
 
@@ -146,11 +147,18 @@ class Run:
         """Optional offline policies may trade after ordinary purchases."""
         return False
 
+    def draw_shop(self):
+        if getattr(self.cfg, 'shop_screens', None):
+            names = self.rng.choice(self.cfg.shop_screens)
+            return [draw_offer(self.rng, [CATALOG_BY_NAME.get(n,(n,1,99,'',False))], [1])
+                    for n in names]
+        return [draw_offer(self.rng, *self.pool) for _ in SLOTS]
+
     def shop_rows(self, shop):
         return market.offers(self.st, screen(shop))
 
     def shop(self):
-        st = self.st; shop = [draw_offer(self.rng, *self.pool) for _ in SLOTS]
+        st = self.st; shop = self.draw_shop()
         refreshed = False
         for turn in range(7):
             rows = self.shop_rows(shop)
@@ -168,7 +176,7 @@ class Run:
                     continue
                 if market.should_reroll(st, self.money, turn, refreshed=refreshed):
                     refreshed = True
-                    self.money -= self.cfg.reroll; shop = [draw_offer(self.rng, *self.pool) for _ in SLOTS]
+                    self.money -= self.cfg.reroll; shop = self.draw_shop()
                     self.log(f'  刷新 余 {self.money}')
                     continue
                 return
