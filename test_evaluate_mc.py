@@ -73,3 +73,63 @@ class RolloutTests(unittest.TestCase):
         # The two unknown cards are unnecessary for this lower bound.
         final = advise.evaluate(['6R','6F'],dict(st,last_play=True),discards=0)
         self.assertEqual(sum(points)+final['分数'],20334)
+
+
+class KickerTests(unittest.TestCase):
+    def setUp(self):
+        self.st = dict(offline_eval=True, plays=3, disc=1, last_play=False,
+                       seen='2S 5S 9S TR 6S QR AM AF'.split(),
+                       levels={'成对':[75,8], '散证':[30,5], '四家族':[120,12], '连环':[160,16]},
+                       knowers=[dict(id='named', name='顺与从', red=10),
+                                dict(id='named', name='节俭')])
+        self.cards = 'KM 6M 6R 6F 5M 4S 4F 2R'.split()
+
+    def test_same_drop_and_distinct_draw_counts(self):
+        choices = advise.solve(self.cards,self.st,discards=1)
+        base = ('discard', [7,3,4,1], choices[0])
+        moves = mc.kicker_moves(self.cards,self.st,choices,base)
+        self.assertIn([1,3,4,7],[m['位置'] for m in moves])
+        self.assertEqual({len(m['位置']) for m in moves},{3,4,5})
+        for m in moves:
+            self.assertEqual(m['分数'],2016)
+            self.assertEqual(m['牌型'],'成对')
+            self.assertEqual(len(m['计分牌']),2)
+            self.assertEqual(len(m['位置']),len(set(m['位置'])))
+
+    def test_guards(self):
+        for change in [dict(plays=1),dict(disc=2),dict(knowers=[dict(id='radiate',name='辐射')])]:
+            st = dict(self.st,**change)
+            choices = advise.solve(self.cards,st,discards=st['disc'])
+            base = ('play',choices[0]['位置'],choices[0])
+            self.assertFalse(mc.kicker_moves(self.cards,st,choices,base))
+        for enabled in (False,True):
+            a,idx,b = mc.plan(self.cards,self.st,2000,Counter(),kickers=enabled)
+            self.assertEqual(a,'play')
+            self.assertGreaterEqual(b['分数'],2000)
+
+    def test_afu_11_logged_batches(self):
+        # The agent cannot see the next batch until its action is fixed.
+        cards = 'TR 9S 6S 5M 5S 4S 2R 2S'.split()
+        st = dict(self.st,disc=3,seen=[])
+        batches = ['6M AF AM QR','4F 6F 6R KM','3R 7R 8S AR','2F 7M AS JF KS']
+        scores = []
+        for i in range(5):
+            st['last_play'] = st['plays']==1
+            before = deepcopy((cards,st))
+            action,idx,move = mc.plan(cards,st,15000-sum(scores),Counter(),kickers=True)
+            self.assertEqual(before,(cards,st))
+            chosen = [cards[j-1] for j in idx]
+            if action == 'play':
+                hand = advise.evaluate(chosen,st,discards=st['disc'])
+                scores.append(hand['分数'])
+                st['plays'] -= 1
+            else:
+                st['disc'] -= 1
+            st['seen'].extend(chosen)
+            if i < len(batches):
+                batch = batches[i].split()
+                self.assertEqual(len(chosen),len(batch))
+                cards = sorted([c for c in cards if c not in chosen]+batch,
+                               key=lambda c:(-advise.RANKS.index(c[0]),'MRSF'.index(c[1])))
+        self.assertEqual(scores,[2016,12470,2196])
+        self.assertEqual((sum(scores),st['disc']),(16682,1))

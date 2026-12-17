@@ -51,7 +51,9 @@ class Trial(temp.Trial):
 
 
 def run(args):
-    seed,plays,policy=args
+    if len(args) == 3:
+        args = (*args, False)
+    seed,plays,policy,kickers=args
     cfg=simulate.parser().parse_args([])
     cfg.targets=mc.TARGETS
     cfg.plays,cfg.disc,cfg.hand,cfg.slots=plays,3,8,9-plays
@@ -59,7 +61,7 @@ def run(args):
     t=Trial(cfg,seed,'baseline')
     t.policy=policy
     stats=Counter()
-    t.decide=lambda cards,st,need: mc.plan(cards,st,need,stats)
+    t.decide=lambda cards,st,need: mc.plan(cards,st,need,stats,kickers=kickers)
     t.sell,t.possible,t.buys,t.trades,t.extra=True,False,[],[],[]
     return seed,plays,t.play()['lost_at'] or 0,t.extra
 
@@ -67,6 +69,7 @@ def run(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--runs',type=int,default=200)
+    p.add_argument('--kickers', action='store_true', help='consider non-scoring cards on pair plays')
     p.add_argument('--seed',type=int,default=0)
     p.add_argument('--jobs',type=int,default=4)
     p.add_argument('--policy',choices=['wide','third','rescue','budget'],default='wide')
@@ -75,6 +78,6 @@ if __name__=='__main__':
     with Pool(args.jobs) as workers,open(args.out,'w',encoding='utf-8-sig',newline='') as f:
         writer=csv.writer(f)
         writer.writerow(['seed','plays','lost','extra'])
-        for row in workers.imap_unordered(run,[(s,n,args.policy) for s in range(args.seed,args.seed+args.runs) for n in (3,4)]):
+        for row in workers.imap_unordered(run,[(s,n,args.policy,args.kickers) for s in range(args.seed,args.seed+args.runs) for n in (3,4)]):
             writer.writerow(row)
             f.flush()

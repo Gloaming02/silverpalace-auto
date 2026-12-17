@@ -98,6 +98,43 @@ def candidates(cards, st, base, choices):
     return actions
 
 
+def kicker_moves(cards, st, choices, base):
+    """Score the proposed discard as a play and consider tied kicker sets."""
+    # With two redraws left, spending a play for turnover is rarely urgent.
+    if st['plays'] < 2 or st['disc'] > 1 or '辐射' in strategy.names(st):
+        return []
+    best = choices[0]
+    if best['牌型'] not in strategy.PAIR or len(best['计分牌']) >= 5:
+        return []
+    result = []
+    if base[0] == 'discard':
+        drop = sorted(base[1])
+        same = next((c for c in choices if c['位置'] == drop), None)
+        if same and same['分数'] == best['分数'] and same['牌型'] == best['牌型']:
+            result.append(same)
+
+    # Compare equal scores separately by draw count. Keep duplicate ranks,
+    # four-card runs and long suits rather than always shedding low cards.
+    def potential(move):
+        left = [c for i,c in enumerate(cards,1) if i not in move['位置']]
+        ranks, suits = groups(left, '同盟' in owned)
+        run = max(sum(r in ranks for r in advise.RANKS[i:i+5]) for i in range(9))
+        suit = max(map(len,suits.values()),default=0)
+        pairs = sum(len(group)-1 for group in ranks.values())
+        return (int(run>=4)+int(suit>=4), pairs, max(run,suit), sum(map(advise.val,left)))
+
+    owned = strategy.names(st)
+    by_size = defaultdict(list)
+    for c in choices:
+        if c['分数'] < best['分数']:
+            break
+        if c['牌型'] == best['牌型'] and len(c['位置']) > len(c['计分牌']):
+            by_size[len(c['位置'])].append(c)
+    for group in by_size.values():
+        result.append(max(group,key=potential))
+    return result
+
+
 def search(cards, st, need, base, actions, stats):
     owned = strategy.names(st)
     pool = unseen(cards, st)
@@ -181,7 +218,7 @@ def preserves_flush_draw(cards, st, base):
     return any(len(group)>=4 for group in suits.values())
 
 
-def plan(cards, st, need, stats):
+def plan(cards, st, need, stats, *, kickers=False):
     base = strategy.plan(cards,st,need)
     kind, _, b = base
     plays, disc = st['plays'], st['disc']
@@ -199,6 +236,13 @@ def plan(cards, st, need, stats):
     if plays==2 and strategy.two_play_finish(choices,st,need,b):
         return base
     actions = candidates(cards,st,base,choices)
+    if kickers:
+        keys = {(kind,tuple(sorted(idx))) for kind,idx,_ in actions}
+        for move in kicker_moves(cards,st,choices,base):
+            key = 'play',tuple(move['位置'])
+            if key not in keys:
+                actions.append(('play',move['位置'],move))
+                keys.add(key)
     if len(actions)<2:
         return base
     return search(cards,st,need,base,actions,stats)

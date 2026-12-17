@@ -40,10 +40,11 @@ def compare(before, after):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mc")
+    parser.add_argument("--baseline-field", choices=["new_loss_round", "lost"], default="new_loss_round")
     parser.add_argument("extra")
     parser.add_argument("--reference", help="also compare losses against another extra policy")
     args = parser.parse_args()
-    baseline = read_results(args.mc, "new_loss_round")
+    baseline = read_results(args.mc, args.baseline_field)
     candidate = read_results(args.extra, "lost")
     previous = {}
     if args.reference:
