@@ -41,8 +41,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mc")
     parser.add_argument("extra")
+    parser.add_argument("--reference", help="also compare losses against another extra policy")
     args = parser.parse_args()
     baseline = read_results(args.mc, "new_loss_round")
     candidate = read_results(args.extra, "lost")
+    previous = {}
+    if args.reference:
+        reference = read_results(args.reference, "lost")
+        previous = {p: set(seeds) for p, _, seeds in compare(baseline, reference)}
     for plays, stats, seeds in compare(baseline, candidate):
         print(plays, stats, "lost previously won seeds", seeds)
+        if previous:
+            print("recovered regressions", sorted(previous[plays].difference(seeds)),
+                  "new regressions", sorted(set(seeds) - previous[plays]))

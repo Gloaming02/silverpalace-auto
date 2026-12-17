@@ -7,6 +7,7 @@ import evaluate_temporary as temp
 import evaluate_mc as mc
 import market
 import simulate
+import shop_policy
 
 # Explicitly modeled by advise.evaluate or simulate.Run.income. Permanent buys.
 EXTRA = {'镜中之冠':11,'同乐之冠':11,'互斥集':10,'弃子之冠':10,
@@ -33,7 +34,11 @@ def pick(st,shop,money,rnd,mode):
 class Trial(temp.Trial):
     mode='third'
     def extra_purchase(self,shop):
-        result=pick(self.st,shop,self.money,self.rnd,self.policy)
+        if self.policy == 'budget':
+            result = shop_policy.choose(self.st, shop, self.money, self.rnd,
+                                        self.cfg.targets, self.hand_size(), EXTRA)
+        else:
+            result = pick(self.st,shop,self.money,self.rnd,self.policy)
         if not result:
             return super().extra_purchase(shop)
         i,rec=result
@@ -62,13 +67,14 @@ def run(args):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--runs',type=int,default=200)
+    p.add_argument('--seed',type=int,default=0)
     p.add_argument('--jobs',type=int,default=4)
-    p.add_argument('--policy',choices=['wide','third','rescue'],default='wide')
+    p.add_argument('--policy',choices=['wide','third','rescue','budget'],default='wide')
     p.add_argument('--out',default='extra.csv')
     args=p.parse_args()
     with Pool(args.jobs) as workers,open(args.out,'w',encoding='utf-8-sig',newline='') as f:
         writer=csv.writer(f)
         writer.writerow(['seed','plays','lost','extra'])
-        for row in workers.imap_unordered(run,[(s,n,args.policy) for s in range(args.runs) for n in (3,4)]):
+        for row in workers.imap_unordered(run,[(s,n,args.policy) for s in range(args.seed,args.seed+args.runs) for n in (3,4)]):
             writer.writerow(row)
             f.flush()
