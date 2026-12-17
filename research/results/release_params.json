@@ -1,0 +1,62 @@
+{
+ "frozen": "2026-12-17, before validation; chosen on seeds 71000-71199 only",
+ "leftover": {
+  "N": 256,
+  "K": 10,
+  "FLOOR": 0.5,
+  "MARGIN": 0.02,
+  "Z": 2.0
+ },
+ "value": {
+  "horizon": 6,
+  "weights": [
+   1,
+   0.8,
+   0.6,
+   0.5,
+   0.4,
+   0.3
+  ],
+  "reserve": 25
+ },
+ "value_sell_variant": {
+  "sell": true
+ },
+ "value_nosell_variant": {
+  "sell": false,
+  "reroll_full": true
+ },
+ "core_force": [
+  "双射之冠",
+  "饱和集"
+ ],
+ "F": {
+  "growth": "dynamic"
+ },
+ "presets": {
+  "afu": {
+   "plays": 3,
+   "disc": 3,
+   "hand": 8,
+   "slots": 6,
+   "money": 5
+  },
+  "rose": {
+   "plays": 4,
+   "disc": 3,
+   "hand": 8,
+   "slots": 5,
+   "money": 15
+  },
+  "erge": {
+   "plays": 4,
+   "disc": 3,
+   "hand": 10,
+   "slots": 4,
+   "money": 5
+  }
+ },
+ "release": "v1.0.18 (990d114); decision modules identical to v1.0.17 (cb9afc4), research/v1017_src",
+ "validation_seeds": "72000-72599",
+ "tuning_seeds": "71000-71199"
+}

@@ -112,9 +112,30 @@ class ValueTrial(scen.Trial):
             k = dict(k)
             if k['name'] in GROWTH and not k.get('static'):
                 field, step = GROWTH[k['name']]
+                if self.p.get('growth') == 'dynamic' and k['name'] in ('双射之冠', '饱和集'):
+                    step = self.growth_rate(st, k['name'])   # st here is the unprojected lineup
                 k[field] = k.get(field, 1 if field == 'mult' else 0) + step * j
             ks.append(k)
         return dict(st, knowers=ks)
+
+    def growth_rate(self, st, name):
+        """F (dynamic build): growth per round = step x plays x share of probe hands whose best play triggers it,
+        measured with THIS lineup and levels (so a pair lager speeds up 双射之冠, a straight/flush build 饱和集)."""
+        key = ('rate', name, knower_key(st), tuple(sorted((h, tuple(v)) for h, v in st['levels'].items())))
+        if key in self._cache:
+            return self._cache[key]
+        plays = st['max_plays']
+        hands = probe_hands(self.hand_size_of(st), plays, st['max_disc'], self.p['rounds'], st.get('no_face', False))
+        owned = {k['name'] for k in st['knowers']}
+        hit = 0
+        for i, h in enumerate(hands, 1):
+            state = dict(st, last_play=(i % plays == 0))
+            b = max((advise.evaluate(c, state, discards=st['max_disc']) for c in mc.proposals(h, owned)),
+                    key=lambda r: r['分数'])
+            hit += (b['牌型'] in ('成对', '双发', '三方', '三二互证', '四家族')) if name == '双射之冠' else (len(b['计分牌']) == 5)
+        rate = (8 if name == '双射之冠' else 4) * plays * hit / len(hands)
+        self._cache[key] = rate
+        return rate
 
     def value(self, st):
         targets = self.cfg.targets; nxt = self.rnd  # index of the next round's target
@@ -230,6 +251,7 @@ class ValueTrial(scen.Trial):
                 continue
             cost_r = self.cfg.reroll + getattr(self.cfg, 'reroll_step', 0) * rerolls
             room = st['slots'] > len(st['knowers']) or any(self.refund(k) is not None for k in st['knowers'])
+            room = room or self.p.get('reroll_full', False)   # no-sell fix: a full lineup can still buy lagers
             reserve = 0 if left == 1 else reserve_p
             if rerolls < rmax and room and self.money - cost_r >= reserve and left >= 1:
                 self.money -= cost_r; rerolls += 1

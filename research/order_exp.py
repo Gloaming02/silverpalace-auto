@@ -91,7 +91,9 @@ class V1017(Track, scen.Trial):
         market = REL['market']; st = self.st
         shop = self.draw_shop(); self.rerolls = 0
         for turn in range(7):
-            rows = market.select_lagers(st, market.offers(st, simulate.screen(shop)))
+            rows = market.offers(st, simulate.screen(shop))
+            if getattr(self, 'lager_filter', True):    # pilot.shop: only with ENHANCED (v1.0.18 default: off)
+                rows = market.select_lagers(st, rows)
             for w, n, x, y, rec in rows:
                 slot = simulate.SLOTS.index((x, y)); cost = shop[slot]['price']
                 if not market.affordable(w, cost, self.money, rec, True): continue
