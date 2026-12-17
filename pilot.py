@@ -122,7 +122,7 @@ def hand(st,ls):
             or [c['card'] for c in again]!=cards):
         raise SystemExit('手牌变化')
     st['selecting']=True;save(st)
-    game.select(idx)
+    game.select(idx, before=again)
     st.pop('selecting')
     if action=='play':
         click(*game.PLAY_BTN,.2)

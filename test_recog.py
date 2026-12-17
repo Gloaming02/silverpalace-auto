@@ -1,6 +1,6 @@
 """Card layout regression tests using the existing rank templates."""
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from target_guard import confirmed_target
 
 import numpy as np
@@ -65,6 +65,64 @@ class HandLayoutTests(unittest.TestCase):
 
     def test_ten_cards_on_resume(self):
         self.check_layout(10, (1, 2, 5, 7, 9))
+
+
+    def sleeve_case(self):
+        before = recog.read_hand(self.make_frame(8)[0])
+        frame, _ = self.make_frame(8, (3, 4, 5))
+        x, y = recog.cards(frame)[2]
+        frame[y-60:y-40, x+52:x+83] = 245
+        after = recog.read_hand(frame)
+        self.assertEqual([i+1 for i,c in enumerate(after) if c['selected']], [3,4,5,6])
+        return before, frame, after
+
+    def test_sleeve_and_three_selected_no_correction_click(self):
+        import game
+        before, frame, after = self.sleeve_case()
+        with patch.object(game, 'hand', return_value=(frame,after)), patch.object(game, 'act') as act, patch('time.sleep'):
+            game.select([4,5,6], before=before)
+            act.assert_not_called()
+
+    def test_genuine_missed_card_still_gets_clicked(self):
+        import game
+        before, frame, after = self.sleeve_case()
+        final = self.make_frame(8, (2, 3, 4, 5))[0]
+        done = (final, recog.read_hand(final))
+        scans = [(frame,after)] * 2 + [done] * 2
+        with patch.object(game, 'hand', side_effect=scans), patch.object(game, 'act') as act, patch('time.sleep'):
+            game.select([3,4,5,6], before=before)
+            act.assert_called_once_with('click', before[2]['x'], before[2]['y'])
+
+    def test_unreadable_rank_blocks_clicks(self):
+        import game
+        before, frame, after = self.sleeve_case()
+        x, y = before[2]['x'] - recog.CW//2, before[2]['y'] - 90
+        frame[y+6:y+46,x+6:x+42] = 245
+        with patch.object(game, 'hand', return_value=(frame,after)), patch.object(game, 'act') as act, patch('time.sleep'):
+            with self.assertRaisesRegex(SystemExit, '无法确认'):
+                game.select([4,5,6], before=before)
+            act.assert_not_called()
+
+    def test_selection_verification_across_layouts(self):
+        for n in (8, 9, 10):
+            before = recog.read_hand(self.make_frame(n)[0])
+            for raised in [(), (2,), (0,1,2,3,4), (0,2,n-1)]:
+                with self.subTest(n=n, raised=raised):
+                    frame, _ = self.make_frame(n, raised)
+                    after = recog.read_hand(frame)
+                    self.assertEqual(recog.checked_selection(frame, after, before), {i+1 for i in raised})
+                    self.assertIsNone(recog.checked_selection(frame, after[:-1], before))
+
+    def test_conflicting_suit_or_two_matching_heights_rejected(self):
+        before, frame, after = self.sleeve_case()
+        x, y = before[2]['x'] - recog.CW//2, before[2]['y'] - 90
+        frame[y-60:y, x:x+45] = frame[y:y+60, x:x+45]
+        # Both corners can be visible during transitions. Neither can prove a selection.
+        self.assertIsNone(recog.checked_selection(frame, recog.read_hand(frame), before))
+        before, frame, after = self.sleeve_case()
+        frame[y+60:y+95,x+35:x+65] = (20, 40, 200)
+        self.assertIsNone(recog.checked_selection(frame, after, before))
+
 
 class RecognitionChecks(unittest.TestCase):
     def test_hand_counter_and_confidence(self):
