@@ -32,7 +32,7 @@ def text(lines):return '|'.join(l['t'].replace(' ','').replace('／','/') for l 
 def num(box):return game.read_num(box,grab=False)
 from strategy import plan
 import planner
-ENHANCED = True
+ENHANCED = False
 VERIFY_SELECTION = True
 
 def pick_cards(idx, before):

@@ -378,7 +378,7 @@ class App(tk.Tk):
         self.restart_timer = None
         self.first = True
         self.mode = tk.StringVar(value="daily")
-        self.enhanced = tk.BooleanVar(value=True)
+        self.enhanced = tk.BooleanVar(value=False)
         self.verify_selection = tk.BooleanVar(value=True)
         self.rewards = tk.BooleanVar(value=True)
         self.log_key = None
@@ -456,7 +456,7 @@ class App(tk.Tk):
         self.controls = []
         self.strategy_row = tk.Frame(main, bg=BG)
         self.smart = tk.Checkbutton(
-            self.strategy_row, text="新策略（推荐）", variable=self.enhanced,
+            self.strategy_row, text="新策略（测试）", variable=self.enhanced,
             command=self.update_strategy_hint,
         )
         self.smart.pack(side="left")
@@ -613,7 +613,7 @@ class App(tk.Tk):
 
     def update_strategy_hint(self):
         self.strategy_hint.config(text=(
-            "部分对局可能不如旧策略" if self.enhanced.get() else "当前使用旧策略"
+            "已启用，效果因关卡而异" if self.enhanced.get() else "旧策略打不过时再试"
         ))
 
     def compare_strategies(self):
@@ -621,8 +621,8 @@ class App(tk.Tk):
 
         messagebox.showinfo(
             "新策略 · 离线模拟胜率",
-            "建议先勾选新策略。它会推演后续抽牌，尽量少出几手，"
-            "并优先升级常用牌型。想用旧打法时，取消勾选即可。\n\n"
+            "默认使用旧策略。遇到打不过的关卡时，可以勾选新策略试试。"
+            "新策略会推演后续抽牌，尽量少出几手，并优先升级常用牌型。\n\n"
             "每关用相同的 600 组牌局做配对模拟\n"
             "以下为实验对照组 → 新策略原型\n\n"
             "阿芙 III　　  40.0% → 48.0%（提高 8 个百分点）\n"
@@ -817,8 +817,7 @@ class App(tk.Tk):
         if self.card_active() or coffee_running():
             return self.note("没有启动：已有任务在运行，请先停止")
         args = sub("card") + (["--rewards"] if self.rewards.get() else [])
-        if not self.enhanced.get():
-            args.append("--classic")
+        args.append("--enhanced" if self.enhanced.get() else "--classic")
         if not self.verify_selection.get():
             args.append("--skip-selection-check")
         pos = self.log_size(CARD_LOG)

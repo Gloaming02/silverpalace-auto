@@ -112,7 +112,8 @@ class HandLayoutTests(unittest.TestCase):
 
     def test_enlarged_last_card_moves_left_while_tray_expands_right(self):
         for n in (8, 9, 10):
-            for raised in [(n-1,), (0, 1, 3, n-2, n-1), (1, 2, 3, 4, n-1)]:
+            for raised in [(n-1,), (0, 1, 3, n-2, n-1), (1, 2, 3, 4, n-1),
+                           (0, 1, 2, n-2, n-1), (0, 2, 4, n-2, n-1)]:
                 with self.subTest(n=n, raised=raised):
                     original, _ = self.make_frame(n)
                     before = recog.read_hand(original)
