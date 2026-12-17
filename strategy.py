@@ -1,10 +1,40 @@
-﻿"""Route choice and draw evaluation. No GUI or persistent writes."""
+"""Route choice and draw evaluation. No GUI or persistent writes."""
 import advise,random
 from itertools import combinations
 from collections import Counter
 from functools import lru_cache
 PAIR={'成对','双发','三方','三二互证','四家族'}
 def names(st): return {k['name'] for k in st['knowers']}
+def two_play_finish(choices, st, need, preferred):
+    """Find a finish with cards already in hand. Ignore all future draws."""
+    boosters = [k for k in st['knowers'] if k['name'] in ('双射之冠','饱和集')]
+    cache = {}
+    def followups(first):
+        bonus = tuple(8 if k['name']=='双射之冠' and first['牌型'] in PAIR else
+                      4 if k['name']=='饱和集' and len(first['计分牌'])==5 else 0
+                      for k in boosters)
+        if bonus not in cache:
+            if not any(bonus) and '最后一战' not in names(st):
+                cache[bonus] = [(x['分数'],set(x['位置'])) for x in choices]
+            else:
+                ks = [dict(k) for k in st['knowers']]
+                active = [k for k in ks if k['name'] in ('双射之冠','饱和集')]
+                for k, gain in zip(active,bonus):
+                    k['red'] = k.get('red',0) + gain
+                final = dict(st,knowers=ks,plays=1,last_play=True)
+                scores = [(advise.evaluate(x['出牌'],final,discards=st['disc'])['分数'],
+                           set(x['位置'])) for x in choices]
+                cache[bonus] = sorted(scores,key=lambda pair:-pair[0])
+        return cache[bonus]
+
+    for first in [preferred, *choices]:
+        for score, positions in followups(first):
+            if first['分数'] + score < need:
+                break
+            if positions.isdisjoint(first['位置']):
+                return first
+    return None
+
 def plan(cards,st,need):
     disc=st['disc'];plays=st['plays'];owned=names(st)
     choices=advise.solve(cards,st,discards=disc)
@@ -31,6 +61,9 @@ def plan(cards,st,need):
             high=sum(c[0] in 'KQ' for c in left) if '加冕' in owned else 0
             return 4*pairs+3*high+len(b['位置'])
         best=max((b for b in choices if b['分数']==score and b['牌型']==best['牌型'] and b['计分牌']==best['计分牌']),key=potential)
+    if st.get('offline_eval') and plays==2 and disc==0:
+        # Keep the normal tie-breaker if it already leaves a winning follow-up.
+        best=two_play_finish(choices,st,need,best) or best
     return 'play',best['位置'],best
 
 def draw(cards,st,goal,score):

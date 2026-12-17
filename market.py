@@ -1,4 +1,4 @@
-﻿"""Shop allowlist. Never buy seals or click an unrecognised offer."""
+"""Shop allowlist. Never buy seals or click an unrecognised offer."""
 import re
 from strategy import names
 WEIGHTS={'二进之冠':13,'双射之冠':16,'同盟':12,'苦修':13,'节俭':14,'加冕':13,'饱和集':10,'穷途之冠':12,
@@ -10,12 +10,38 @@ LAGER={'孤独拉格':('散证',10,2),'完美拉格':('族中秘闻',40,5),'四�
 '五月拉格':('连环',30,3),'三花拉格':('三方',20,2),'烟熏拉格':('三二互证',25,3)}
 REROLL_MIN=23  # reroll only with at least this much money
 REROLL_TURNS=3  # and only in the first few shop passes
+def should_reroll(st, money, turn, count_known=True, refreshed=False):
+    """Allow one extra search late in a run with at least three slots empty."""
+    if turn >= REROLL_TURNS:
+        return False
+    if money >= REROLL_MIN:
+        return True
+    if not st.get('offline_eval') or refreshed or not count_known or money < 15:
+        return False
+    slots = st.get('slots', 0)
+    progress = re.fullmatch(r'([0-9]+)/([0-9]+)', st.get('cur_round') or '')
+    if not progress or not slots or slots - len(st['knowers']) < 3:
+        return False
+    rnd, total = map(int, progress.groups())
+    return 0 < rnd < total and total - rnd <= 3
+
+def sale_status(card):
+    """Per instance only. None means no positive evidence of a sale."""
+    desc = re.sub(r'\s+', '', card.get('desc') or '')
+    if card.get('fated') or re.search(
+            r'宿命|(?:无|不|禁).{0,3}(?:卖出|出售)|(?:卖出|出售)或', desc):
+        return False
+    value = card.get('sellable')
+    return value if type(value) is bool else None
+
+
 def affordable(w,cost,money,rec,count=True):
     """Buy rule shared by pilot.shop and the simulator. cost 99 = price unread."""
     if cost>money or not 1<=cost<=18:return False
     if money-cost<5 and w<10:return False  # keep a small reserve except for strong cards
     return not (rec and not count)  # a knower only when the 知情者 x/y count is on screen
-def offers(st,ls):
+def offers(st,ls,*,weights=None):
+    if weights is None:weights=WEIGHTS
     held=names(st);slots=st.get('slots',6)-len(held);rnd=int((st.get('cur_round') or '1/1').split('/')[0])
     rows=[]
     for x,y in [(857,476),(1397,476),(857,698),(1397,698)]:
@@ -36,9 +62,9 @@ def offers(st,ls):
             if hand=='同族' and held&{'同盟','亲与爱','血亲之冠'}:w+=6
             if hand=='连环' and held&{'跳跃','顺与从'}:w+=5
             rec=None
-        elif n in WEIGHTS and n not in held and slots>0 and not (st.get('no_face') and n in ('加冕','上流阶层','首秀','安可')):  # these need J/Q/K in the deck
+        elif n in weights and n not in held and slots>0 and not (st.get('no_face') and n in ('加冕','上流阶层','首秀','安可')):  # these need J/Q/K in the deck
             if n=='二进之冠' and '辐射' in held:continue
-            w=WEIGHTS[n]
+            w=weights[n]
             rec=dict(id={'穷途之冠':'qiongtu','同盟':'alliance','辐射':'radiate','苦修':'kuxiu'}.get(n,'named'),name=n)
             if re.search('恐惧[：:]',desc):rec['blue']=50;w+=5
             if re.search('狡猾[：:]',desc):rec['red']=10;w+=3

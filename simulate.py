@@ -50,6 +50,7 @@ def catalog():
 
 
 POOL = catalog()
+CATALOG_BY_NAME = {item[0]:item for item in POOL}
 WEIGHTS = [p[1] for p in POOL]
 
 
@@ -98,6 +99,9 @@ class Run:
         seen = int(d[:i] + d[i + 1:]) if self.rng.random() < .5 else int(d[:i] + d[i] + d[i:])
         return opp if seen < 100 else seen  # pilot refuses a target under 100 and re-reads
 
+    def score_play(self, chosen):
+        return advise.evaluate(chosen, self.st, discards=self.st["disc"])
+
     def round(self, rnd, total, opp):
         st = self.st
         st.update(cur_round=f'{rnd}/{total}', disc=st['max_disc'], plays=st['max_plays'], pred=0, seen=[])
@@ -111,10 +115,10 @@ class Run:
             if me >= seen:  # pilot: my score >= target but no victory screen -> it stops (分数异常)
                 self.aborted = True; return me
             st['last_play'] = st['plays'] == 1
-            action, idx, best = strategy.plan(hand, st, seen - me)
+            action, idx, best = getattr(self, 'decide', strategy.plan)(hand, st, seen - me)
             chosen = [hand[i - 1] for i in idx]
             if action == 'play':
-                got = advise.evaluate(chosen, st, discards=st['disc'])
+                got = self.score_play(chosen)
                 me += got['分数']
                 for k in st['knowers']:  # pilot.py grows these after each play
                     if k['name'] == '双射之冠' and got['牌型'] in strategy.PAIR: k['red'] = k.get('red', 0) + 8
@@ -139,10 +143,25 @@ class Run:
         self.money += gain
 
     # ---- shop, as in pilot.shop() ----
+    def extra_purchase(self, shop):
+        """Optional offline policies may trade after ordinary purchases."""
+        return False
+
+    def draw_shop(self):
+        if getattr(self.cfg, 'shop_screens', None):
+            names = self.rng.choice(self.cfg.shop_screens)
+            return [draw_offer(self.rng, [CATALOG_BY_NAME.get(n,(n,1,99,'',False))], [1])
+                    for n in names]
+        return [draw_offer(self.rng, *self.pool) for _ in SLOTS]
+
+    def shop_rows(self, shop):
+        return market.offers(self.st, screen(shop))
+
     def shop(self):
-        st = self.st; shop = [draw_offer(self.rng, *self.pool) for _ in SLOTS]
+        st = self.st; shop = self.draw_shop()
+        refreshed = False
         for turn in range(7):
-            rows = market.offers(st, screen(shop))
+            rows = self.shop_rows(shop)
             for w, n, x, y, rec in rows:
                 slot = SLOTS.index((x, y)); cost = shop[slot]['price']
                 if not market.affordable(w, cost, self.money, rec, True): continue
@@ -153,8 +172,11 @@ class Run:
                 st['owned'].append(n); self.log(f'  买 {n} {cost} 余 {self.money}')
                 break
             else:
-                if self.money >= market.REROLL_MIN and turn < market.REROLL_TURNS:
-                    self.money -= self.cfg.reroll; shop = [draw_offer(self.rng, *self.pool) for _ in SLOTS]
+                if self.extra_purchase(shop):
+                    continue
+                if market.should_reroll(st, self.money, turn, refreshed=refreshed):
+                    refreshed = True
+                    self.money -= self.cfg.reroll; shop = self.draw_shop()
                     self.log(f'  刷新 余 {self.money}')
                     continue
                 return
