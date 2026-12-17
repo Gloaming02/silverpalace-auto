@@ -108,6 +108,32 @@ def learn(a, labels):
         if g.shape != GLYPH: continue  # cut off at the frame edge: would never match anything
         imwrite(os.path.join(TPL, f'{r}_{len(os.listdir(TPL))}.png'), g)
 
+def _check_raised(a, band, layout, at):
+    """Reject false tops on bright scenery only when the normal row is unambiguous."""
+    if len(layout) < 5:
+        return layout
+    base = max(t for _, t in layout)
+    if all(base - t <= 15 for _, t in layout):
+        return layout
+    row = sorted(t for _, t in layout)[len(layout) // 2]
+    if base - row > 3 or sum(abs(t - row) <= 3 for _, t in layout) * 2 <= len(layout):
+        return layout
+
+    def white_top(l, t):
+        y = t - 650
+        return (band[y:y+40, l+8:l+83] > 200).mean()
+
+    checked = []
+    for l, t in layout:
+        # A real raised card still has a white top and a readable corner.
+        if (row - t > 15 and at(l, t)[1] < .8 and white_top(l, t) < .5
+                and white_top(l, row) >= .7 and at(l, row)[1] >= .8
+                and suit(a, l, row)[1] >= .6):
+            t = row
+        checked.append((l, t))
+    return checked
+
+
 def read_hand(a):
     """[] for a frame that can't be read (wrong size, card cut off): the caller grabs a new one."""
     tpls = templates(); res = []
@@ -130,11 +156,13 @@ def read_hand(a):
             return sum(at(*pos)[1] for pos in layout) / len(layout)
         if quality(ten) > quality(cs):
             cs = ten
+    cs = _check_raised(a, band, cs, at)
     base = max(t for l, t in cs) if cs else 0
     raised = any(base - t > 15 for l, t in cs)
     if not raised: LAST_N[0] = len(cs)
     elif LAST_N[0] and LAST_N[0] != len(cs):
-        cs = _layout(band, LAST_N[0]); base = max(t for l, t in cs)
+        cs = _check_raised(a, band, _layout(band, LAST_N[0]), at)
+        base = max(t for l, t in cs)
     for l, t in cs:
         r, rs = at(l, t)
         if r == "?": return []

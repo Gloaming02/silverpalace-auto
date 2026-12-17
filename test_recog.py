@@ -12,7 +12,7 @@ class HandLayoutTests(unittest.TestCase):
         self.addCleanup(recog.LAST_N.__setitem__, 0, recog.LAST_N[0])
         recog.LAST_N[0] = None
 
-    def check_layout(self, n, raised=()):
+    def make_frame(self, n, raised=()):
         frame = np.zeros((1080, 1920, 3), np.uint8)
         templates = recog.templates()
         ranks = 'KQJT986543'[:n]
@@ -23,9 +23,39 @@ class HandLayoutTests(unittest.TestCase):
             glyph = templates[rank][0]
             frame[y+6:y+46, x+6:x+42][glyph > 127] = 0
             frame[y+60:y+95, x+35:x+65] = (180, 20, 20)
+        return frame, ranks
+
+    def check_layout(self, n, raised=()):
+        frame, ranks = self.make_frame(n, raised)
         cards = recog.read_hand(frame)
         self.assertEqual([c['card'] for c in cards], [r+'R' for r in ranks])
         self.assertEqual([i for i,c in enumerate(cards) if c['selected']], list(raised))
+
+    def test_bright_background_above_nine(self):
+        for n in (8, 9, 10):
+            frame, ranks = self.make_frame(n)
+            x, y = recog.cards(frame)[4]
+            frame[y-60:y-40, x+52:x+83] = 245
+            self.assertEqual(recog.cards(frame)[4][1], y-60)
+            recog.LAST_N[0] = 9 if n == 8 else None
+            cards = recog.read_hand(frame)
+            self.assertEqual([c['card'] for c in cards], [r+'R' for r in ranks])
+            self.assertFalse(any(c['selected'] for c in cards))
+
+    def test_real_selection_next_to_false_top(self):
+        frame, ranks = self.make_frame(8, (3,))
+        x, y = recog.cards(frame)[2]
+        frame[y-60:y-40, x+52:x+83] = 245
+        cards = recog.read_hand(frame)
+        self.assertEqual([i for i,c in enumerate(cards) if c['selected']], [3])
+        self.assertEqual(cards[2]['card'], ranks[2]+'R')
+
+    def test_uncertain_lower_suit_does_not_clear_selection(self):
+        frame, _ = self.make_frame(8)
+        x, y = recog.cards(frame)[2]
+        frame[y-60:y-40, x+52:x+83] = 245
+        frame[y+60:y+95, x+35:x+65] = 245
+        self.assertTrue(recog.read_hand(frame)[2]['selected'])
 
     def test_normal_and_overlapping_cards(self):
         for n in (8, 9, 10, 9, 8):
