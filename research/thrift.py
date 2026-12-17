@@ -2,12 +2,19 @@
 
 evaluate_mc.plan plays at once whenever score x plays_left roughly covers the target, so in easy rounds it
 spends all plays (e.g. 阿芙 III live run, round 2: 散证 90 x3 vs target 225) although discards are free.
-This planner compares the same candidate actions by Monte Carlo rollouts whose continuation policy is
-"finish now if possible, otherwise discard while discards remain, otherwise play the best hand", and scores
-    value = win + lam * plays_left_when_won + mu * growth_plays
-where growth_plays counts plays that grow 双射之冠 / 饱和集 (more plays = more growth, so saving plays has a cost).
-An action is only chosen over the highest-win action if its win rate is within `tol` of it.
+This planner compares candidate actions by Monte Carlo rollouts whose continuation policy is
+"finish now if possible, otherwise discard while discards remain, otherwise play the best hand", scoring
+    value = win * (1 + coin_value * plays_left_when_won + mu * growth_plays)
 Rollouts see only the unseen-card pool, never the simulator's future deck.
+
+v3 (2026-12-16, after the Codex review):
+  * rollouts remove the whole played combination (a 5-card 散证 refills 5 cards), not just its scoring cards;
+  * growth is only credited when the round is won;
+  * the action evaluate_mc.plan would actually take is a candidate and the protected reference;
+  * the final round (no shop left) defers to evaluate_mc.plan;
+  * the money value of a saved play depends on the balance (interest steps below the 25 cap) and on
+    how many shops remain; growth plays are worth less as the run nears its end.
+Knobs (module level) so experiments can switch parts off: SAVE, GROW, DYNAMIC.
 """
 import random
 from functools import lru_cache
@@ -17,35 +24,58 @@ import strategy
 import evaluate_mc as mc
 
 LAM, MU, TOL = 0.04, 0.02, 0.015
+SAVE, GROW, DYNAMIC = True, True, True
+CAP_ZERO = False   # coin value 0 at/above the 25 interest cap (ablation: red rose sits above it)
 
 
-def plan(cards, st, need, stats, lam=LAM, mu=MU, tol=TOL):
+def coin_value(money, left):
+    """Win-probability units per extra coin. One coin is worth more just below an interest step and while
+    shops remain; above the 25 interest cap a coin is only spending money. `money` None = unknown (live)."""
+    if left <= 0:
+        return 0.0
+    v = LAM * min(1.0, left / 6)
+    if not DYNAMIC or money is None:
+        return v
+    if money < 25:
+        bonus = 0.5 if (money + 1) % 5 == 0 else 0.2          # next coin completes an interest step
+        return v * (1 + bonus * min(left, 4) / 4)
+    if CAP_ZERO:
+        return 0.0
+    return v * (0.7 if money < 40 else 0.4)
+
+
+def plan(cards, st, need, stats, tol=TOL):
     plays, disc = st['plays'], st['disc']
     owned = strategy.names(st)
-    # Money from a saved play is only worth something if shops remain: none after the final round,
-    # little near the end. v2 (2026-12-16): 16/29 red-rose regressions of v1 were final-round losses.
     try:
         r, total = map(int, str(st.get('cur_round')).split('/'))
         left = total - r
     except ValueError:
         left = 8
+    reference = lambda: mc.plan(cards, st, need, stats)
     if left <= 0:
-        lam, mu, tol = 0.0, 0.0, 0.0
-    else:
-        lam = lam * min(1.0, left / 6)
+        return reference()                       # final round: no shop left, pure survival
     base = strategy.plan(cards, st, need)
     kind, _, b = base
     if plays == 1 or not disc or (kind == 'play' and b['分数'] >= need):
-        return mc.plan(cards, st, need, stats)
+        return reference()
     if '苦修' in owned or '辐射' in owned:          # 苦修 pays for unused discards; 辐射 is outside the rollout model
-        return mc.plan(cards, st, need, stats)
-    choices = advise.solve(cards, st, discards=disc)
-    actions = mc.candidates(cards, st, base, choices)
-    if len(actions) < 2:
-        return mc.plan(cards, st, need, stats)
+        return reference()
     pool = mc.unseen(cards, st)
     if len(pool) < 5 * (plays + disc - 1):
-        return mc.plan(cards, st, need, stats)
+        return reference()
+    ref = reference()
+    choices = advise.solve(cards, st, discards=disc)
+    actions = [ref]
+    keys = {(ref[0], tuple(sorted(ref[1])))}
+    for a in mc.candidates(cards, st, base, choices):
+        k = (a[0], tuple(sorted(a[1])))
+        if k not in keys:
+            keys.add(k); actions.append(a)
+    if len(actions) < 2:
+        return ref
+    lam = coin_value(st.get('money'), left) if SAVE else 0.0
+    mu = (MU * min(1.0, left / 6)) if GROW else 0.0
     grow = {'双射之冠', '饱和集'} & owned
     rng = random.Random('|'.join(cards) + f'/{need}/{disc}/{plays}/thrift')
 
@@ -59,31 +89,32 @@ def plan(cards, st, need, stats, lam=LAM, mu=MU, tol=TOL):
 
     @lru_cache(16384)
     def score(combo, last, d, pairs, fives):
-        r = advise.evaluate(combo, state(last, pairs, fives), discards=d)
-        return r['分数'], tuple(r['计分牌']), mc.gain(r)
+        res = advise.evaluate(combo, state(last, pairs, fives), discards=d)
+        return res['分数'], tuple(res['计分牌']), mc.gain(res)
 
     def rollout(action, deck):
         kind, idx, b0 = action
         hand = tuple(cards); picked = tuple(cards[i - 1] for i in idx)
-        p, d, left = plays, disc, need
+        p, d, rest = plays, disc, need
         pairs = fives = offset = growth = 0
         points, boost = b0['分数'], mc.gain(b0)
         while True:
             if kind == 'play':
-                left -= points; p -= 1
+                rest -= points; p -= 1
                 pairs += boost[0]; fives += boost[1]
                 growth += (boost[0] if '双射之冠' in grow else 0) + (boost[1] if '饱和集' in grow else 0)
-                if left <= 0: return 1, p, growth
-                if not p: return 0, 0, growth
+                if rest <= 0: return 1, p, growth
+                if not p: return 0, 0, 0
             else:
                 d -= 1
             end = offset + len(picked)
             hand = tuple(sorted([c for c in hand if c not in picked] + deck[offset:end], key=mc.order))
             offset = end
-            points, used, boost = max((score(x, p == 1, d, pairs, fives) for x in mc.proposals(hand, owned)),
-                                      key=lambda x: x[0])
-            if points >= left or not d:
-                kind, picked = 'play', used
+            best = max(((score(x, p == 1, d, pairs, fives), x) for x in mc.proposals(hand, owned)),
+                       key=lambda t: t[0][0])
+            (points, used, boost), combo = best
+            if points >= rest or not d:
+                kind, picked = 'play', tuple(combo)       # the whole played combination leaves the hand
             else:
                 kind = 'discard'
                 _, suits = mc.groups(hand, '同盟' in owned)
@@ -96,17 +127,11 @@ def plan(cards, st, need, stats, lam=LAM, mu=MU, tol=TOL):
     for _ in range(n):
         deck = rng.sample(pool, len(pool))
         for i, a in enumerate(actions):
-            w, left, g = rollout(a, deck)
-            wins[i] += w; value[i] += w * (1 + lam * left) + mu * g
+            w, saved, g = rollout(a, deck)
+            wins[i] += w; value[i] += w * (1 + lam * saved + mu * g)
     stats['thrift_searches'] += 1
-    best_win = max(wins)
-    ok = [i for i in range(len(actions)) if wins[i] >= best_win - tol * n]
+    ok = [i for i in range(len(actions)) if wins[i] >= wins[0] - tol * n]   # never below the MC reference
     top = max(ok, key=value.__getitem__)
-    # never trade the MC baseline's own win estimate away: base is actions[0]
-    if wins[top] < wins[0] - tol * n:
-        top = 0
-    if not lam and not mu and wins[top] <= wins[0]:
-        top = 0          # final round: only switch for a strictly higher win estimate
     if top != 0:
         stats['thrift_switches'] += 1
     return actions[top]

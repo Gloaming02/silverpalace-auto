@@ -87,10 +87,45 @@ class LagerFilter:
         return out
 
 
+class LiveFull:
+    """Mixin: the exact purchase rules of the live collector (Codex live_full = live_premium + early extra):
+    production market rows; while fewer than 3 knowers, also edition (blue/red) knowers from the resale weights
+    at w=10; in rounds 1-3 with fewer than 2 knowers, one extra row chosen by shop_policy.choose."""
+    def shop_rows(self, shop):
+        import market, evaluate_resale as er, evaluate_extra, shop_policy
+        st = self.st; ls = simulate.screen(shop)
+        rows = market.offers(st, ls)
+        if len(st['knowers']) < 3:
+            known = {r[1] for r in rows}
+            for w, n, x, y, rec in market.offers(st, ls, weights=er.WEIGHTS):
+                if n in known or not rec or not ('blue' in rec or 'red' in rec): continue
+                rows.append((10, n, x, y, rec))
+            rows = sorted(rows, key=lambda r: -r[0])
+        rnd = self.rnd
+        if len(st['knowers']) >= 2 or not 1 <= rnd <= 3: return rows
+        ext = market.offers(st, ls, weights=evaluate_extra.EXTRA)
+        if not ext: return rows
+        offer = [None] * 4
+        for w, n, x, y, rec in ext:
+            if rec and n not in {q[1] for q in rows}:
+                i = simulate.SLOTS.index((x, y))
+                offer[i] = dict(name=n, price=shop[i]['price'], desc=shop[i].get('desc', ''))
+        if not any(offer): return rows
+        res = shop_policy.choose(dict(st, offline_eval=True), offer, self.money, rnd, mc.TARGETS,
+                                 8 + int('特权' in st.get('owned', [])), evaluate_extra.EXTRA)
+        if res:
+            i, rec = res
+            rows.append((evaluate_extra.EXTRA[rec['name']], rec['name'], *simulate.SLOTS[i], rec))
+        return rows
+
+
 def build(policy, cfg, seed, stats):
     policy, _, planner = policy.partition('+')   # e.g. 'late+thrift': same purchases, 'save plays' play planner
     policy, _, lmode = policy.partition('@')     # e.g. 'prod@lag2': production rules, fewer lagers
-    if lmode:
+    if policy == 'livefull':
+        cls = type('T', (Track, LagerFilter, LiveFull, scen.Trial), {'lager_mode': lmode or None})
+        t = cls(cfg, seed, 'baseline')
+    elif lmode:
         cls = type('T', (Track, LagerFilter, scen.Trial), {'lager_mode': lmode})
         t = cls(cfg, seed, 'baseline')
     elif policy == 'late':  # previous best offline baseline: budget early buys + last-shop top-up, no selling
@@ -108,9 +143,18 @@ def build(policy, cfg, seed, stats):
         t = cls(cfg, seed, 'baseline')
         t.configure(**value_policy.POLICIES[policy])
     t.trace = []
-    if planner == 'thrift':
+    if planner.startswith('thrift'):
         import thrift
-        t.decide = lambda cards, st, need: thrift.plan(cards, st, need, stats)
+        # thrift = all parts; thrift_none = new search, no saving/growth reward; thrift_save / thrift_grow = one part;
+        # thrift_static = both parts, fixed coin value (v2-like valuation with v3 rollout fixes)
+        knobs = {'thrift': (1, 1, 1), 'thrift_none': (0, 0, 0), 'thrift_save': (1, 0, 1),
+                 'thrift_grow': (0, 1, 0), 'thrift_static': (1, 1, 0), 'thrift_cap': (1, 1, 1, 1)}[planner]
+        def decide(cards, st, need, t=t, knobs=knobs):
+            thrift.SAVE, thrift.GROW, thrift.DYNAMIC = map(bool, knobs[:3])
+            thrift.CAP_ZERO = len(knobs) > 3
+            st['money'] = t.money           # balance known to the planner (the live wrapper can read it too)
+            return thrift.plan(cards, st, need, stats)
+        t.decide = decide
     else:
         t.decide = lambda cards, st, need: mc.plan(cards, st, need, stats)
     return t
