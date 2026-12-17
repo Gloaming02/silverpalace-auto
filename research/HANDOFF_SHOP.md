@@ -42,3 +42,36 @@
 3. 让 value 策略的保留线随剩余回合递减；逐个检查由胜转负的种子（用 compare.py 找出基线赢、新策略输的种子，再加 `--seeds s:s+1` 单独复现）。
 4. 评估印章价值（改花色、加印记），目前机器人从不购买。
 5. 达到稳定提升后，再考虑把价值函数移植到 `pilot.shop`。实机上线前，需要先在实机做小样本 A/B 测试。
+
+---
+
+## 2026-12-16 第二轮（实机采集 + 重新校准）交接
+
+先读 `SHOP_RESEARCH_LIVE.md`，其中附录 A 是用户想法的评估；再读 `research/PLAY_THRIFT_FINDINGS.md`。
+
+**状态**
+- 提交 261fa57、c928c21 在本地分支 `claude/shop-research`，未推送。安装版未改动。
+- `research/shop_params.json` 已用实机数据重拟合：附加属性 22.8%（恐惧 16.3、狡猾 4.3、愉悦 2.2）、宿命 23.9%。v1 参数保存在 `shop_params_v1_logs.json`。
+- 独立种子（20000–20599）上的结果：阿芙 III prod 38.2%、value_h6r25+thrift 61.8%；红蔷薇 VIII prod 74.7%、value_h6r25+thrift 85.0%。
+
+**怎么接着跑实机采集**
+- 游戏开着、clicker 在运行（`python act.py ping` 返回 ok）时，在 `C:\Users\huz\Documents` 下执行：
+  `python E:/piastech/silverpalace-auto/shop-research/research/live/collect.py --runs N`
+- 中途被打断时，用 `--resume <run_id>` 续写同一局。
+- 打完第 N 局后干净停止：`sh research/live/stop_after.sh N`。
+- 用户动鼠标会导致点击被拒，采集程序会自动等待重试。请用户采集时别碰电脑。
+- `start_run` 目前只认"难度Ⅲ"和 14 回合，用于红蔷薇 VIII 之前要先参数化。
+
+**建议的下一步（按优先级）**
+1. 把省出牌规划器（`research/thrift.py`）接到实机 wrapper 上，先试 3 局，重点看多出来的弃牌和点击有没有引入识别错误。需要用户同意。
+2. 实机买卡规则：
+   - 最小改动：`prod@lagsel`（只升主打牌型的拉格），加上"利息满 25 后用余钱刷新"（A5，还没测）。
+   - 更大改动：直接用 `value_policy`（value_h6r25），它需要 MODELED 列表里卡的效果模型。
+3. 逐局分析反而输的局：红蔷薇 thrift 反而输 40 局，主要在第 11–14 回合；`thrift.LAM / MU / TOL` 是手工设定的，要做敏感度测试。
+4. "只在第 1–4 回合激进买"（A3 的折中方案）还没测。
+5. 采集红蔷薇 VIII 3–4 局，看属性率是否随角色变化；从现有 hand 事件验证跨回合牌组是否重置。
+
+**注意**
+- `experiments.py` 的策略名语法：`采购策略[@拉格模式][+thrift]`，例如 `prod@lagsel+thrift`、`value_h6r25+thrift`。
+- 不要在实验运行时重写 `shop_params.json`（每个进程只读取一次，但仍有读到半截文件的风险）。
+- 不要用 `&` 在 Bash 工具里起后台任务：曾有两个进程同时写同一个 CSV，导致文件损坏。
