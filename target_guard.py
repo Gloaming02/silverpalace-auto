@@ -1,4 +1,4 @@
-"""Target verification for offline fault injection."""
+"""Target verification shared between offline fault injection and the live pilot."""
 
 
 def confirmed_target(first, read_again, previous=None, full=None, log=None):

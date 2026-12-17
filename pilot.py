@@ -30,6 +30,31 @@ def click(x,y,delay=.7):
 def text(lines):return '|'.join(l['t'].replace(' ','').replace('／','/') for l in lines)
 def num(box):return game.read_num(box,grab=False)
 from strategy import plan
+def hand_size(lines):
+    # Below the cards, away from the round counter and the draw pile.
+    for line in lines:
+        if abs(line['cx']-965) <= 80 and 980 <= line['cy'] <= 1030:
+            match = re.fullmatch(r'(\d{1,2})/(\d{1,2})',text([line]))
+            if match and 5 <= int(match[1]) <= int(match[2]) <= 12:
+                return int(match[1])
+
+def confident(cards, expected=None):
+    return (len(cards) >= 5 and (expected is None or len(cards) == expected)
+            and all(c['rank_conf'] >= .8 and c['suit_conf'] >= .6 for c in cards))
+
+def verify_target(box, first, previous, full=None):
+    from target_guard import confirmed_target
+    value=confirmed_target(first,lambda:game.read_num(box,grab=True),previous,full,log)
+    if value is None:
+        raise SystemExit('目标分未确认')
+    return value
+
+def check_action(action, idx, size, discards):
+    if (action not in ('play','discard') or not 1 <= len(idx) <= 5
+            or any(type(i) is not int or not 1 <= i <= size for i in idx)
+            or len(set(idx)) != len(idx) or (action == 'discard' and discards < 1)):
+        raise SystemExit('选牌指令异常，未点击')
+
 def hand(st,ls):
     status,_=game.status(ls);rnd=status.get('round') or st.get('banner')
     if not rnd:raise SystemExit('回合未识别')
@@ -41,10 +66,13 @@ def hand(st,ls):
         st.pop('selecting');save(st)
         return
     a,h=game.hand()
-    if not h:return
-    if len(h)<5 or any(c['rank_conf']<.8 or c['suit_conf']<.6 for c in h):
+    expected=hand_size(ls)
+    if not confident(h,expected):
         st['unsure']=st.get('unsure',0)+1  # cards still dealing in: re-read a few times before giving up
         if st['unsure']<8:time.sleep(.8);return
+        log('手牌识别',len(h),'界面张数',expected,'低置信位置',
+            [(i,c['rank_conf'],float(c['suit_conf'])) for i,c in enumerate(h,1)
+             if c['rank_conf']<.8 or c['suit_conf']<.6])
         raise SystemExit('手牌不确定')
     st['unsure']=0
     if any(c['selected'] for c in h):raise SystemExit('已选牌，检查状态')
@@ -61,8 +89,8 @@ def hand(st,ls):
     opp=num(box)
     # A boss can exceed the previous target by several times. Never synthesize a score.
     if st.get('verified_round') != rnd or opp != st.get('verified_target'):
-        confirm=game.read_num(box,grab=True)
-        if not opp or opp<100 or confirm!=opp:raise SystemExit('目标分未确认')
+        previous=st.get('verified_target') if st.get('verified_round')!=rnd else None
+        opp=verify_target(box,opp,previous,status.get('opp'))
         st.update(verified_round=rnd,verified_target=opp)
         log('目标已核对',rnd,opp)
     if me is None or me!=st.get('pred',0):
@@ -76,9 +104,13 @@ def hand(st,ls):
     st['last_play']=st['plays']==1
     st['targets'].setdefault(n,{})[r]=opp
     action,idx,best=plan(cards,st,opp-me)
+    check_action(action,idx,len(cards),st["disc"])
     log(rnd,me,'/',opp,'出弃',st['plays'],st['disc'],' '.join(cards),best['牌型'],best['分数'],action,idx)
     check()
-    if [c['card'] for c in game.hand(False)[1]]!=cards:raise SystemExit('手牌变化')
+    again=game.hand(False)[1]
+    if (not confident(again,len(cards)) or any(c['selected'] for c in again)
+            or [c['card'] for c in again]!=cards):
+        raise SystemExit('手牌变化')
     st['selecting']=True;save(st)
     game.select(idx)
     st.pop('selecting')
@@ -94,6 +126,34 @@ def hand(st,ls):
     st.setdefault('seen',[]).extend(cards[i-1] for i in idx)
     st['last_discards']=st['disc'];save(st)
     time.sleep(2.6 if action=='play' else 1.0)  # hand() re-reads if cards are still moving
+def displayed_price(lines, x, y):
+    # Full-screen OCR can read a 5 that the small thresholded crop misreads as 1.
+    digits = []
+    for line in lines:
+        if abs(line['cy'] - y) > 12:
+            continue
+        label = line['t'].replace(' ', '')
+        # OCR often combines the price, button divider and label into "5|购买".
+        merged = label.endswith('购买')
+        if abs(line['cx'] - (x if merged else x-22)) > (20 if merged else 14):
+            continue
+        match = re.fullmatch(r'值?([1-9]|1[0-8])(?:[|丨]购买)?', label)
+        if match:
+            digits.append(int(match[1]))
+    return digits[0] if len(digits) == 1 else None
+
+def settled_balance(expected):
+    # A lager upgrade hides the whole shop for several seconds. Never
+    # infer a purchase merely because the offer is absent mid-animation.
+    balance=game.money()
+    for delay in (.9, .8, .8, 1.0, 1.0):
+        if balance==expected:
+            return balance
+        time.sleep(delay)
+        check()
+        balance=game.money()
+    return balance
+
 def shop(st,ls):
     import market,auto
     for turn in range(7):
@@ -117,21 +177,24 @@ def shop(st,ls):
         if money is None and turn>0:return True  # already shopped this round: just go on to the next round
         if money is None or money>150:log('停止，钱读不到',money);return False
         for w,n,x,y,rec in rows:
-            cost=auto.price((x,y))
+            local=auto.price((x,y))
+            full=displayed_price(ls,x,y)
+            if full and local not in (99,full):
+                log('价格不一致，跳过',n,full,local)
+                continue
+            cost=full or local
             if cost==99:
                 log('价格未识别，跳过',n)
                 continue
             if not market.affordable(w,cost,money,rec,bool(count)):continue
             verify=look.look()[0]
             if not any(row[1:4]==(n,x,y) for row in market.offers(st,verify)) or '下一回合' not in text(verify):return False
+            if displayed_price(verify,x,y) not in (None,cost):
+                log('价格不一致，跳过',n)
+                continue
             st['pending']=rec;save(st)  # remembered in case we are stopped before the purchase is recorded
             click(x,y,1.25)
-            after=game.money()
-            if after!=money-cost:
-                time.sleep(.9);after=game.money()
-            if after is None:  # money label unreadable: the offer vanishing from its slot proves the purchase
-                gone=not any(row[1:4]==(n,x,y) for row in market.offers(st,look.look()[0]))
-                if gone:after=money-cost;log('钱读不到，商品已消失，视为买入',n)
+            after=settled_balance(money-cost)
             if after!=money-cost:log('交易待核实',money,n,cost,after);return False
             if rec:
                 st['knowers'].append(rec)

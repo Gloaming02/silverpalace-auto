@@ -12,22 +12,35 @@ def clean(s):
     return re.sub(r'(?<=[^\x00-\x7f]) (?=[^\x00-\x7f])', '', s).strip()
 
 _srv = None
-_rapid = None
+_engine = None
+_last_backend = None
+
+def ocr_v6(path):
+    """PP-OCRv6 small, without the angle classifier. Game labels are horizontal."""
+    global _engine
+    import cv2, logging, numpy as np
+    from onnxocr.onnx_paddleocr import ONNXPaddleOcr
+    if _engine is None:
+        _engine = ONNXPaddleOcr(use_angle_cls=False, use_gpu=False, det_limit_side_len=1600,
+                                logger=logging.getLogger('silverpalace.ocr'))
+    image = cv2.imdecode(np.fromfile(path, dtype=np.uint8), cv2.IMREAD_COLOR)
+    if image is None:
+        raise ValueError('Unreadable OCR input')
+    return _engine.ocr(image, cls=False)[0]
+
 def ocr(path, lang='zh-Hans-CN'):
-    """RapidOCR (PaddleOCR models, in-process): more accurate on game fonts, never hangs. Windows OCR is the fallback."""
-    global _rapid
+    global _last_backend
     try:
-        if _rapid is None:
-            from rapidocr_onnxruntime import RapidOCR
-            _rapid = RapidOCR()
-        res, _ = _rapid(path, use_cls=False)
+        res = ocr_v6(path)
+        _last_backend = 'PP-OCRv6'
         out = []
-        for box, t, conf in res or []:
+        for box, (t, conf) in res:
             xs = [p[0] for p in box]; ys = [p[1] for p in box]
             x, y = int(min(xs)), int(min(ys))
             out.append({'t': t, 'w': [{'t': t, 'x': x, 'y': y, 'w': int(max(xs)) - x, 'h': int(max(ys)) - y}]})
         return out
     except Exception:
+        _last_backend = 'Windows'
         return ocr_win(path, lang)
 
 def ocr_win(path, lang='zh-Hans-CN'):

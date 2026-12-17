@@ -22,7 +22,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: python -m pip install pyinstaller rapidocr_onnxruntime opencv-python numpy pillow mss
+        run: python -m pip install pyinstaller onnxocr-ppocrv6==0.0.1 onnxruntime opencv-python numpy pillow mss
 
       - name: Check tag matches launcher version
         if: startsWith(github.ref, 'refs/tags/')
@@ -43,7 +43,7 @@ jobs:
           $exe = "dist_public\SilverPalace-v$ver.exe"
           $zip = "dist_public\SilverPalace-v$ver-win64.zip"
           if (-not (Test-Path $exe)) { throw "missing $exe" }
-          Copy-Item build\payload.zip $zip
+          if (-not (Test-Path $zip)) { throw "missing $zip" }
           Get-Item $exe, $zip | Format-Table Name, Length
           "ver=$ver" >> $env:GITHUB_OUTPUT
 
