@@ -143,11 +143,14 @@ class Run:
         """Optional offline policies may trade after ordinary purchases."""
         return False
 
+    def shop_rows(self, shop):
+        return market.offers(self.st, screen(shop))
+
     def shop(self):
         st = self.st; shop = [draw_offer(self.rng, *self.pool) for _ in SLOTS]
         refreshed = False
         for turn in range(7):
-            rows = market.offers(st, screen(shop))
+            rows = self.shop_rows(shop)
             for w, n, x, y, rec in rows:
                 slot = SLOTS.index((x, y)); cost = shop[slot]['price']
                 if not market.affordable(w, cost, self.money, rec, True): continue
