@@ -9,22 +9,35 @@ import game
 import look
 import market
 import pilot
+import name_check
 from es_value import ValueShop, TARGETS, MODELED
 
 SLOTS = [(857, 476), (1397, 476), (857, 698), (1397, 698)]
 REROLL = (748, 967)
-ALIAS = {'李生之冠': '孪生之冠', '烟中拉格': '烟熏拉格'}
+KNOWN = set(MODELED) | set(market.LAGER)
+
+
+def reread(region, cy):
+    """Name line read again from an enlarged crop (look.look with a region OCRs it at 2x)."""
+    lines = look.look(region)[0]
+    return min(lines, key=lambda l: abs(l['cy'] - cy))['t'] if lines else ''
 
 
 def parse_slot(ls, x, y):
-    names = [re.sub('[^一-鿿]', '', l['t']) for l in ls
-             if abs(l['cx'] - (x - 211)) <= 55 and abs(l['cy'] - (y - 167)) <= 12]
-    name = names[0] if len(names) == 1 else ''
-    name = ALIAS.get(name, name)
-    if name not in MODELED and name not in market.LAGER:
+    names = [l['t'] for l in ls if abs(l['cx'] - (x - 211)) <= 55 and abs(l['cy'] - (y - 167)) <= 12]
+    if any('暂无道具' in l['t'] for l in ls if x - 340 < l['cx'] < x + 95 and y - 205 < l['cy'] < y + 25):
         return None
     desc = ''.join(l['t'].replace(' ', '') for l in ls
                    if x - 294 < l['cx'] < x + 80 and y - 150 < l['cy'] < y - 42)
+    name, why = name_check.shop_name(names[0] if len(names) == 1 else '', desc, KNOWN)
+    t = name_check.hanzi(names[0]) if len(names) == 1 else ''
+    partial = len(t) < 2 or any(t in n for n in KNOWN if n != t)     # '双' or '双射' of 双射之冠: read again
+    if name is None and (len(names) != 1 or partial or 'unconfirmed' in why):   # a clean seal name needs no re-read
+        name, why2 = name_check.shop_name(reread((x - 290, y - 182, x - 130, y - 152), y - 167), desc, KNOWN)
+    if name is None:
+        return None
+    if name not in MODELED and name not in market.LAGER:
+        return None
     if name in market.LAGER and ('提升' not in desc or market.LAGER[name][0] not in desc):
         return None
     local, full = auto.price((x, y)), pilot.displayed_price(ls, x, y)
@@ -45,7 +58,11 @@ def knower_slot_y(ls):
     return (lab['cy'] + 48) if lab else None
 
 
-PITCH = 55        # knower list pitch (measured 2026-12-17: centres ~280, 335, 390, 445, 495, 550 at 6 slots)
+def pitch(held):
+    """Knower list pitch depends on how many knowers are held (calibrated live 2026-12-17):
+    1-5 held: centres ~280, 344, 407, 471, 535 (63 px); 6 held: ~280, 334, 389, 442, 497, 551 (55 px).
+    7 held (狂热) was never measured: the popup name check still decides, so a wrong row only means no sale."""
+    return 63 if held <= 5 else 55
 
 
 def sell_price_crop(b):
@@ -63,7 +80,9 @@ def sell_price_crop(b):
 
 
 
-def sale_button(pop, y, name):
+def sale_button(pop, y, name, held):
+    """The 出售 button of this popup, only if the popup shows held knower `name`: its name line (only that line)
+    read as `name` and its own description lines agreeing (name_check.held_name), not 宿命."""
     text = ''.join(l['t'].replace(' ', '') for l in pop)
     if market.sale_status({'desc': text}) is False:
         return None
@@ -74,7 +93,30 @@ def sale_button(pop, y, name):
     btn = buttons[0]
     titles = [l['t'].replace(' ', '') for l in pop if abs(l['cx']-548) < 40
               and abs(l['cy']-btn['cy']-43) < 13]
-    return btn if titles == [name] else None
+    # the popup's own description lines are left-aligned at x ~440; the shop offer to the right starts at x ~563,
+    # so a line counts only if its left edge (centre minus ~9 px per character) is left of 500
+    desc = ''.join(l['t'] for l in sorted((l for l in pop if 430 < l['cx'] < 630
+                                           and l['cx'] - 9 * len(l['t'].replace(' ', '')) < 500
+                                           and btn['cy'] + 75 < l['cy'] < btn['cy'] + 200),
+                                          key=lambda l: (l['cy'], l['cx'])))
+    got, why = name_check.held_name(titles[0] if len(titles) == 1 else '', desc, held)
+    if got is None:
+        got, why = name_check.held_name(reread((btn['cx'] - 20, btn['cy'] + 26, btn['cx'] + 90, btn['cy'] + 60),
+                                               btn['cy'] + 43), desc, held)
+    if got != name:
+        pilot.log('出售核对', name, why, '| 描述', desc[:40])
+    return btn if got == name else None
+
+
+def keep_popup_shot(name):
+    """Masked copy (UID corner blacked out) of a popup that did not pass the checks, for later review."""
+    try:
+        from PIL import Image, ImageDraw
+        im = Image.open(look.SHOT).convert('RGB'); ImageDraw.Draw(im).rectangle((0, 1035, 420, 1080), fill=0)
+        d = pilot.root / 'sell_check_shots'; d.mkdir(exist_ok=True)
+        im.save(d / f'{time.strftime("%H%M%S")}_{name}.jpg', quality=80)
+    except Exception:
+        pass
 
 
 def sell_knower(st, i, money, item_price):
@@ -88,11 +130,13 @@ def sell_knower(st, i, money, item_price):
     if y0 is None or not 245 <= y0 <= 310:
         return False
     for j in sorted(range(len(st['knowers'])), key=lambda j: abs(j-i)):
-        y = y0 + j * PITCH
+        y = y0 + j * pitch(len(st['knowers']))
         pilot.click(340, y, 1.0)
         lines = look.look()[0]
         pop = [l for l in lines if 400 < l['cx'] < 610 and y-75 < l['cy'] < y+230]
-        btn = sale_button(pop, y, name)
+        btn = sale_button(pop, y, name, [k['name'] for k in st['knowers']])
+        if not btn:
+            keep_popup_shot(name)
         if btn:
             prices = [int(l['t'].strip().lstrip('+')) for l in pop if abs(l['cx']-442) < 20
                       and abs(l['cy']-btn['cy']) < 18 and re.fullmatch(r'\+?\d{1,2}', l['t'].strip())]
@@ -130,7 +174,9 @@ def ready(ls):
 def shop(st):
     rnd = int(st['cur_round'].split('/')[0])
     rerolls = 0
-    for step in range(12):
+    bought = set()
+    blocked = set()
+    while True:
         pilot.check()
         ls = look.look()[0]
         if not ready(ls):
@@ -153,10 +199,15 @@ def shop(st):
             money = stable_money()
         if money is None:
             return False
-        items = [parse_slot(ls, *xy) for xy in SLOTS]
+        # Within a page a purchased slot cannot be bought again, even with stale OCR.
+        items = [None if j in bought else parse_slot(ls, *xy) for j, xy in enumerate(SLOTS)]
         policy = ValueShop(st, money, rnd, TARGETS)
+        if blocked:
+            policy.st['knowers'] = [dict(k, paid=None) if k['name'] in blocked else k
+                                    for k in st['knowers']]
         kind, slot, i = policy.choose(items, rerolls)
-        pilot.log('E_s商店', money, [(a['name'],a['price']) for a in items if a], kind)
+        pilot.log('E_s商店', money, [(a['name'],a['price']) for a in items if a], kind,
+                  '已刷', rerolls, '下次费用', 4 + rerolls, '刷新后至少留', policy.refresh_floor())
         if kind == 'leave':
             return True
         if kind == 'reroll':
@@ -166,13 +217,16 @@ def shop(st):
             if stable_money() != money - 4 - rerolls:
                 pilot.log('更换未确认')
                 return False
+            bought.clear()
             rerolls += 1
             continue
         item = items[slot]
         x, y = SLOTS[slot]
         if kind == 'swap':
             if not sell_knower(st, i, money, item['price']):
-                return ready(look.look()[0])
+                blocked.add(st['knowers'][i]['name'])
+                pilot.log('本轮跳过无法核对的知情者', st['knowers'][i]['name'])
+                continue
             money = stable_money()
         ls = look.look()[0]
         if not ready(ls) or money is None or money < item['price']:
@@ -198,5 +252,5 @@ def shop(st):
         st['pending'] = None
         st.setdefault('owned', []).append(item['name'])
         pilot.save(st)
+        bought.add(slot)
         pilot.log('买入', item['name'], item['price'], after, rec)
-    return ready(look.look()[0])

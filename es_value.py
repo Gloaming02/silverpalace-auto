@@ -32,7 +32,7 @@ class ValueShop:
         self.money, self.rnd, self.targets = money, rnd, targets
         self._cache = {}
         self.hand = st.get('base_hand', 8)
-        self.p = dict(lam=.01, mu=.004, sigma=.02, reserve=25, rmax=2, horizon=6,
+        self.p = dict(lam=.01, mu=.004, sigma=.02, reserve=25, horizon=6,
                       weights=(1, .8, .6, .5, .4, .3), rounds=16)
 
     def hand_size_of(self, st):
@@ -146,10 +146,17 @@ class ValueShop:
                 best = (score, kind, slot, i)
         if best:
             return best[1:]
-        left = len(self.targets) - self.rnd
-        room = (self.st['slots'] > len(self.st['knowers'])
-                or any(self.refund(k) is not None for k in self.st['knowers']))
-        reserve = 0 if left == 1 else self.p['reserve']
-        if left > 0 and room and rerolls < self.p['rmax'] and self.money - (4 + rerolls) >= reserve:
+        if self.rnd < len(self.targets) and self.money - (4 + rerolls) >= self.refresh_floor():
             return 'reroll', None, None
         return 'leave', None, None
+
+    def refresh_floor(self):
+        """Reserve one interest bracket per future shop, capped at the interest limit."""
+        future_shops = len(self.targets) - self.rnd - 1
+        # Even with a full locked lineup, a 3-coin lager can improve the hand.
+        if future_shops <= 0:
+            return 3
+        # Reuse the valuation probes. Only waive savings if every probe failed.
+        if max(self.round_scores(self.st)) < self.targets[self.rnd]:
+            return 3
+        return min(self.p['reserve'], 5 * future_shops)
