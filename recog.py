@@ -189,13 +189,59 @@ def read_hand(a):
                         selected=bool(base - t > 15)))
     return res
 
+def edge_selection(a, before):
+    """Which confirmed cards are raised, from the strip just above each card's lower edge (old y + 56..64,
+    x - 10..x + 20: the part of card i that its right neighbour never covers). A card in place shows white
+    there; a raised card shows the table. Measured live on an 11-card hand: 0.72-1.00 white in place,
+    0.00 raised. Anything in between (a card still moving) -> None, rescan."""
+    out = set()
+    for i, old in enumerate(before, 1):
+        if old['selected']:
+            return None
+        band = a[old['y'] + 56:old['y'] + 64, old['x'] - 10:old['x'] + 20]
+        if band.shape[:2] != (8, 30):
+            return None
+        white = np.all(band > 200, axis=2).mean()
+        if white < .1:
+            out.add(i)
+        elif white < .6:
+            return None
+    return out
+
+
 def checked_selection(a, current, before, *, tpls=None):
+    """Corner check (_checked_selection). Only when the hand reader lost the layout (raised cards of a big
+    hand overlap: a different card count, or cards found away from their confirmed places) each card's lower
+    edge decides instead (edge_selection). In a tight hand the lower edge must also agree with the reader's
+    raised flags. Every other doubt of the corner check stays a None."""
+    got = _checked_selection(a, current, before, tpls=tpls)
+    if got is LOST:
+        return edge_selection(a, before)
+    if got is None and before and len(before) >= 2 and before[1]['x'] - before[0]['x'] < 100 \
+            and len(current) == len(before) and a.shape[:2] == GLYPH_FRAME:
+        # Tight hand (pitch < 100 px, raised cards 126 px wide): a raised card's corner can be covered by the
+        # next raised card, so its rank cannot be read. Accept only when two independent signals agree:
+        # the reader's raised flags and each card's lower edge.
+        edge = edge_selection(a, before)
+        if edge is not None and edge == {i for i, c in enumerate(current, 1) if c['selected']}:
+            return edge
+    return got
+
+
+LOST = object()          # _checked_selection: the reader lost the hand layout
+
+
+def _checked_selection(a, current, before, *, tpls=None):
     """Verify vertical movement against the confirmed hand, never the desired move.
 
     Return None on an ambiguous frame. The caller must then rescan without clicking.
     """
-    if not before or len(current) != len(before) or a.shape[:2] != GLYPH_FRAME:
+    if not before or a.shape[:2] != GLYPH_FRAME:
         return None
+    if len(current) != len(before):
+        return LOST
+    if any(abs(o['x'] - n['x']) > 12 for o, n in zip(before, current)) and not any(o['selected'] for o in before):
+        return LOST
     if tpls is None:
         tpls = templates()
     selected = set()

@@ -35,35 +35,41 @@ class EnhancedTests(unittest.TestCase):
         self.assertEqual(ValueShop(st,9,3,TARGETS).choose(shop,0)[0],'leave')
 
     def test_sale_name_and_position(self):
-        pop = [line('出售',511,493),line('加冕',548,536),line('流淌之冠',548,596)]
-        self.assertIsNone(es_shop.sale_button(pop,495,'流淌之冠'))
-        self.assertIsNone(es_shop.sale_button(pop,440,'加冕'))
-        self.assertIsNone(es_shop.sale_button(pop+[line('宿命',510,600)],495,'加冕'))
-        self.assertEqual(es_shop.sale_button(pop,495,'加冕'),pop[0])
+        # the name only counts on the name line under 出售, with its own description agreeing
+        pop = [line('出售',511,493),line('加冕',548,536),line('计分时，K与Qx2可信度',533,590),
+               line('流淌之冠',640,596)]
+        held = ['加冕','流淌之冠']
+        with patch.object(es_shop,'reread',return_value=''), patch.object(es_shop.pilot,'log'):
+            self.assertIsNone(es_shop.sale_button(pop,495,'流淌之冠',held))
+            self.assertIsNone(es_shop.sale_button(pop,440,'加冕',held))
+            self.assertIsNone(es_shop.sale_button(pop+[line('宿命',510,600)],495,'加冕',held))
+            self.assertEqual(es_shop.sale_button(pop,495,'加冕',held),pop[0])
 
     def test_wrong_slot_then_correct_popup(self):
         ks = [dict(name=n,id='named',paid=8,fated=False)
               for n in ['苦修','储君之冠','加冕','流淌之冠','安可']]
         st = dict(knowers=ks)
         shop = [line('知情者5/6',340,232),line('桌边服务',300,150),line('下一回合',1203,967)]
+        desc = {'加冕':'计分时，K与Qx2可信度','流淌之冠':'打出的传闻包含连环类型+12可信度'}
         def pop(y, n):
-            return [line('出售',511,y),line('4',442,y),line(n,548,y+43)]
-        frames = [shop,pop(445,'加冕'),shop,pop(390,'流淌之冠'),[line('知情者4/6',340,232)]]
-        with patch.object(es_shop.look,'look',side_effect=[(f,) for f in frames]), \
+            return [line('出售',511,y),line('4',442,y),line(n,548,y+43),line(desc[n],533,y+95)]
+        # 5 held: the list pitch is 63 px (measured live), so knower 3 is at 280+3*63=469, knower 2 at 406
+        frames = [shop,pop(469,'加冕'),shop,pop(406,'流淌之冠'),[line('知情者4/6',340,232)]]
+        with patch.object(es_shop.look,'look',side_effect=[(f,) for f in frames]), patch.object(es_shop,'keep_popup_shot'), \
              patch.object(es_shop.pilot,'settled_balance',return_value=14), \
              patch.object(es_shop.pilot,'save'), patch.object(es_shop.pilot,'log'), \
-             patch.object(es_shop.pilot,'click') as click:
+             patch.object(es_shop.pilot,'click') as click, patch.object(es_shop,'reread',return_value=''):
             self.assertTrue(es_shop.sell_knower(st,3,10,8))
         self.assertEqual([c.args[:2] for c in click.call_args_list],
-                         [(340,445),(1700,160),(340,390),(511,390)])
+                         [(340,469),(1700,160),(340,406),(511,406)])
         self.assertEqual([k['name'] for k in ks],['苦修','储君之冠','加冕','安可'])
 
     def test_unreadable_or_wrong_price_cannot_sell(self):
         shop = [line('知情者1/6',340,232),line('桌边服务',300,150),line('下一回合',1203,967)]
         st = dict(knowers=[dict(name='安可',paid=6,fated=False)])
         for price in (None,2):
-            frames = [shop,[line('出售',511,280),line('安可',547,323)],shop]
-            with patch.object(es_shop.look,'look',side_effect=[(f,) for f in frames]), \
+            frames = [shop,[line('出售',511,280),line('安可',547,323),line('计分时，人物传闻将额外触发1次',533,375)],shop]
+            with patch.object(es_shop.look,'look',side_effect=[(f,) for f in frames]), patch.object(es_shop,'keep_popup_shot'), \
                  patch.object(es_shop,'sell_price_crop',return_value=price), \
                  patch.object(es_shop.pilot,'log'),patch.object(es_shop.pilot,'click') as click:
                 self.assertFalse(es_shop.sell_knower(st,0,8,6))
