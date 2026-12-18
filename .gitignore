@@ -30,3 +30,8 @@ clicker.log.old
 char_done.png
 
 cache/onnxruntime/
+
+sell_check_shots/
+release_check_shots/
+release_check.log
+*.out
