@@ -203,24 +203,25 @@ def known_cards():
 
 
 def fix_shop_name(raw, desc, reread=None):
-    """Buying side of the three tiers, for a shop title that is not a known card name.
-    A corrected name needs both: the title within 1 wrong character of exactly one known name (3+ characters),
-    and that card's reference description matching the slot (>= 85%, 0.10 better than any other known card).
-    Otherwise tier 3: re-read the title from an enlarged crop (reread()) and try once more.
-    A description alone never names a card. Returns (name or None, detail)."""
+    """Buying side of the three tiers, for a knower title in a shop slot (raw None = the title line was not read).
+    The name read and the description must agree among the names it could be confused with: every known name
+    within 2 characters (1 for 2-character names), the name itself included. So a 双射之冠 read as the legal name
+    双子之冠 becomes 双射之冠 when its description says so, and stays unconfirmed when the description cannot
+    tell. A description alone never names a card; tier 3 re-reads the title from an enlarged crop.
+    Returns (name, detail); name None = do not offer this slot (unconfirmed), name == raw = kept as read
+    (a card never seen before, with no reference description to compare)."""
     known = KNOWN_CARDS
 
     def by_title(t):
-        if t in known:
-            return t, 'known'
-        close = [n for n in known if len(n) >= 3 and _dist(t, n) == 1]
-        if len(close) != 1:
-            return None, f'{t}: {len(close)} names 1 char away'
-        n = close[0]
-        sc = {m: desc_score(m, desc) or 0 for m in REF_DESC}
-        if sc.get(n, 0) >= .85 and all(sc[n] - v >= .1 for m, v in sc.items() if m != n):
-            return n, f'fuzzy {t}->{n} + desc {sc[n]:.2f}'
-        return None, f'fuzzy {t}->{n} but desc {sc.get(n, 0):.2f} not confirmed'
+        near = [n for n in known if _dist(t, n) <= (1 if min(len(n), len(t)) <= 2 else 2)]
+        if not near:
+            return t, f'{t}: unknown, kept as read'
+        got, d = desc_choice(desc, near)
+        if got and (got == t or _dist(t, got) <= (1 if len(got) <= 2 else 2)):
+            return got, (f'known {t} + {d}' if got == t else f'{t}->{got} + {d}')
+        if t in known and not any(n in REF_DESC for n in near if n != t):
+            return t, f'known {t}, nothing similar to confuse'
+        return None, f'{t}: unconfirmed ({d}; similar {sorted(near)[:4]})'
 
     got, how = by_title(raw) if raw else (None, 'no title')
     if got is None and reread:
@@ -239,14 +240,13 @@ def parse_slot(ls, x, y):
     raw = re.sub('[^一-鿿]', '', title[0]['t']) if len(title) == 1 else None
     kind, name = names_mod.norm(raw) if raw else (None, None)
     fixed = None
-    if raw is not None and KNOWN_CARDS and kind == 'knower' and name not in KNOWN_CARDS:
+    empty = any('暂无道具' in l['t'] for l in box)
+    if KNOWN_CARDS and not empty and (raw is None or kind == 'knower'):
         def reread():
             r = look.look((x - 290, y - 182, x - 130, y - 152))[0]
             return re.sub('[^一-鿿]', '', min(r, key=lambda l: abs(l['cy'] - (y - 167)))['t']) if r else None
-        got, fixed = fix_shop_name(name, desc, reread)
-        if got:
-            kind, name = names_mod.norm(got)
-        # unconfirmed: the name stays as read, exactly as before this change (a card never seen before stays buyable)
+        got, fixed = fix_shop_name(name if raw else None, desc, reread)
+        kind, name = names_mod.norm(got) if got else (kind, None)     # None: unconfirmed, not offered
     rarity = [l['t'].strip() for l in row if l['t'].strip() in RARITY]
     empty = any('暂无道具' in l['t'] for l in box)
     return dict(slot=SLOTS.index((x, y)), name=name, raw=raw, kind=kind, name_fix=fixed, rarity=rarity[0] if rarity else None,
@@ -393,59 +393,79 @@ def title_of(pop):
 REF_DESC = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ref_desc.json'), encoding='utf8'))
 
 
-def desc_score(name, txt):
-    """Share of the card's reference description (read from live shop screens) found, in order, in the popup."""
-    ref = REF_DESC.get(name)
-    if not ref:
-        return None
+def desc_core(text):
+    """A card description as compared: full-width / half-width forms unified (（ vs ( ), spaces dropped,
+    edition and 宿命 text cut off."""
+    import unicodedata
+    t = unicodedata.normalize('NFKC', re.sub(r'\s', '', text or ''))
+    return re.split('(?:宿命|恐惧|狡猾|愉悦|怵悦|狂热|节俭|镀银)[:：]', t)[0]
+
+
+REF_CORE = {n: desc_core(v) for n, v in REF_DESC.items()}
+
+
+def desc_score(name, text):
+    """Similarity (0..1, both directions: missing and extra characters both count) of a description read on screen
+    with the card's reference description. None when the card has no reference."""
     import difflib
-    m = difflib.SequenceMatcher(None, ref, txt, autojunk=False)
-    return sum(b.size for b in m.get_matching_blocks()) / len(ref)
+    ref = REF_CORE.get(name)
+    return difflib.SequenceMatcher(None, ref, desc_core(text), autojunk=False).ratio() if ref else None
 
 
-def match_name(pop, names, title=None, desc_only=False):
-    """Which held knower does this popup show? Three tiers, each one only among the held knowers:
-      1 exact: exactly one held name appears in the popup text
-      2a title: the name line has <= 1 wrong character (names of 3+ characters), no other held name as close
-      2b description only (desc_only=True; never used for selling): the title is unreadable or ambiguous -> the
-         card whose own description matches (>= 85% of its reference text), 0.20 better than every other
-    (tier 3, re-reading an enlarged crop of the name line, is done by the caller and passed in as title.)
-    Tiers 1 and 2a must also agree with the descriptions (a name damaged by 2 characters can turn into another
-    held name; the description then still points at the real card, so the sale is refused).
+def desc_choice(text, cands):
+    """Which of cands does this description belong to? The best similarity must be >= 0.92 and 0.06 above the
+    next candidate. Measured on 710 live shop reads: the true card scores 1.00 in 99% of reads (lowest 0.87,
+    then refused), the most similar other card at most 0.88, the gap at least 0.117. So a card whose own reference
+    is missing cannot be replaced by a same-template card (流淌之冠 vs 众者之冠: 0.88).
+    Returns (name or None, detail)."""
+    sc = sorted(((desc_score(n, text), n) for n in cands if n in REF_CORE), reverse=True)
+    if not sc:
+        return None, 'no reference description'
+    (v, n), second = sc[0], (sc[1][0] if len(sc) > 1 else 0)
+    if v >= .92 and v - second >= .06:
+        return n, f'desc {n} {v:.2f} (next {second:.2f})'
+    return None, f'desc unsure {n} {v:.2f} (next {second:.2f})'
+
+
+def popup_desc(pop):
+    """The description lines of a knower popup: below the name and rarity lines (出售 + ~75 .. +200 px), in the
+    popup's own column, so shop offers beside the popup do not mix in."""
+    b = next((l for l in pop if l['t'].replace(' ', '') == '出售'), None)
+    if not b:
+        return ''
+    rows = sorted((l for l in pop if 430 < l['cx'] < 630 and b['cy'] + 75 < l['cy'] < b['cy'] + 200),
+                  key=lambda l: (l['cy'], l['cx']))
+    return ''.join(l['t'] for l in rows)
+
+
+def match_name(pop, names, title=None):
+    """Which held knower does this popup show (for selling)? Only the popup's name line is read as a name
+    (any other text in the popup box, e.g. a shop offer next to it, is ignored for names):
+      1 exact: a held name appears in the name line
+      2 fuzzy: the name line is <= 1 character off exactly one held name (names of 3+ characters)
+    and in both cases the description must point at the same card (desc_choice among the held knowers).
+    A card without a reference description is accepted only by an exact name read.
+    A description alone never names the card. tier 3 (enlarged re-read of the name line) is done by identify().
     Returns (name or None, detail). None means: do not sell."""
-    txt = ptext(pop)
-    sc = sorted(((desc_score(n, txt) or 0), n) for n in names)[::-1]
-    score = {n: v for v, n in sc}
+    txt = popup_desc(pop)
+    title = title or title_of(pop)
+    if not title:
+        return None, 'no name line'
 
     def agree(n, how):
-        """A name read must not be contradicted by the descriptions: when the card has a reference description it
-        must match (>= 85%) and be the best match among held cards by at least 0.10 (the 之冠 cards are worded
-        alike: 霜雪之冠 vs 血蔷之冠 score 1.00 / 0.86 on a real popup)."""
-        if n not in REF_DESC:     # an exact name read stands alone; a corrected one needs a description to agree
-            return (n, how + ' (no reference description)') if how == 'exact' else (None, how + ' but no reference description')
-        if score[n] >= .85 and all(score[n] - v >= .1 for v, m in sc if m != n):
-            return n, how + f' + desc {score[n]:.2f}'
-        return None, how + f' but desc disagrees {[(m, round(v, 2)) for v, m in sc[:2]]}'
+        if n not in REF_DESC:
+            return (n, how + ' (no reference description)') if how.startswith('exact') else (None, how + ' but no reference description')
+        got, d = desc_choice(txt, names)
+        return (n, f'{how} + {d}') if got == n else (None, f'{how} but {d}')
 
-    exact = [n for n in names if n in txt]
+    exact = [n for n in names if n in title]
     if len(exact) == 1:
-        return agree(exact[0], 'exact')
-    title = title or title_of(pop)
-    why = 'no title'
-    if title:
-        ranked = sorted((_dist(title, n), n) for n in names)
-        best = ranked[0]
-        if best[0] == 0 or (best[0] == 1 and len(best[1]) >= 3):
-            if len(ranked) == 1 or ranked[1][0] > best[0]:
-                return agree(best[1], f'fuzzy {title}->{best[1]} d={best[0]}')
-            why = f'ambiguous {title}: {ranked[:2]}'
-        else:
-            why = f'no match {title} d={best[0]}'
-    if desc_only and sc and sc[0][0] >= .85 and all(sc[0][0] - v >= .2 for v, _ in sc[1:]):  # never for a sale
-        return sc[0][1], f'desc {why} -> {sc[0][1]} {sc[0][0]:.2f}/{sc[1][0] if len(sc) > 1 else 0:.2f}'
-    return None, f'{why}; desc {[(n, round(v, 2)) for v, n in sc[:2]]}'
-
-
+        return agree(exact[0], f'exact {title}')
+    ranked = sorted((_dist(title, n), n) for n in names)
+    best = ranked[0]
+    if best[0] == 1 and len(best[1]) >= 3 and (len(ranked) == 1 or ranked[1][0] > 1):
+        return agree(best[1], f'fuzzy {title}->{best[1]}')
+    return None, f'no unique name for {title}: {ranked[:2]}'
 
 
 def reread_title(pop):
