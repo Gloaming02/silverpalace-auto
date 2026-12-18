@@ -99,7 +99,8 @@ def _main():
             if '领取奖励' in t:
                 reward=btn(ls,'领取奖励')
                 retry=btn(ls,'重新挑战')
-                skip=btn(ls,'跳过')
+                # 兼容通关结算页的“跳过”与“跳过并退出”按钮文案
+                skip=btn(ls,'跳过') or btn(ls,'跳过并退出')
                 if not reward or not (retry or skip):return log('STOP 结算按钮未确认')
                 lost='失败' in t or bool(retry and not skip and last!='win')
                 if lost:last='loss'
@@ -129,7 +130,8 @@ def _main():
                 tried=False;last=None
                 new_run(); log('开新局', re.search(r'难度\S{0,4}', t)[0] if re.search(r'难度\S{0,4}', t) else ''); click(*FIX['开始竞秘'], 6); continue
             if btn(ls, '挑战'):  # character page (OCR often garbles 已通关 into 已通）)
-                if re.search(r'已通.?3[/／]3', t):  # character done: right arrow (1844,530) -> next character
+                # 01 红蔷薇为 8/8，其余角色为 3/3
+                if re.search(r'已通.?(?:3[/／]3|8[/／]8)', t):  # character done: right arrow (1844,530) -> next character
                     for hop in range(8):  # skip every character that is already 3/3; stop at a locked one
                         click(*FIX['右箭头'], 3); ls2 = t2 = None
                         for _ in range(3):  # the slide animation can take a moment
@@ -137,7 +139,7 @@ def _main():
                             if btn(ls2, '挑战') or re.search('未解锁|解锁条件', t2): break
                             time.sleep(1.5)
                         if re.search('未解锁|解锁条件', t2): return log('STOP 下一个角色未解锁，全部角色已打完')
-                        if btn(ls2, '挑战') and not re.search(r'已通.?3[/／]3', t2): break
+                        if btn(ls2, '挑战') and not re.search(r'已通.?(?:3[/／]3|8[/／]8)', t2): break
                     else:
                         from PIL import Image, ImageDraw; im = Image.open(look.SHOT).convert('RGB'); ImageDraw.Draw(im).rectangle((0, im.height - 45, 420, im.height), fill=0); im.save(root / 'char_done.png')
                         return log('STOP 切换下一个角色失败（看 char_done.png）')

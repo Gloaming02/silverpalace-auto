@@ -246,7 +246,8 @@ def run():
             b=next((l for l in ls if l['t'].strip()=='取消'),None)
             if b:click(b['cx'],b['cy'])
             return log('停止，补充提示')
-        if '竞秘失败' in t or '领取奖励' in t or '重新挑战' in t or '红藤尽头' in t or '结算' in t:
+        # 难度 1~3 通关结算页无“回合”字样且无红藤尽头按钮，普通回合小胜页含“回合”交由下方分支跳过
+        if '竞秘失败' in t or ('竞秘成功' in t and '回合' not in t) or '领取奖励' in t or '重新挑战' in t or '红藤尽头' in t or '结算' in t:
             return log('停止，结算',t[:250])
         if '桌边服务' in t and '下一回合' in t:
             if not shop(st,ls):return
