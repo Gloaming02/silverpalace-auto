@@ -1,7 +1,9 @@
 """Elevated click helper for SilverPalace. Listens on 127.0.0.1:47321 only.
 Accepts one JSON per connection: {"op":"click","x":cx,"y":cy} (game client px),
 {"op":"drag","x":..,"y":..,"x2":..,"y2":..}, {"op":"ping"}, {"op":"quit"}.
-Acts only while the SilverPalace window is in the foreground. Logs to clicker.log."""
+Optional "mode" on click/drag/move: "front" (default) brings the game forward and moves the real
+mouse; "background" posts window messages and never brings the game forward (see bg_input).
+Logs to clicker.log."""
 
 import ctypes, ctypes.wintypes as wt, json, os, socket, sys, time
 
@@ -102,6 +104,87 @@ def shot(h):
     return dict(ok=bool(ok) and not blank, w=W, h=H, blank=blank)
 
 
+WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, MK_LBUTTON = 0x200, 0x201, 0x202, 0x1
+WM_ACTIVATE, WM_SETFOCUS, WM_ACTIVATEAPP = 0x6, 0x7, 0x1C
+u.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+
+
+def wait_idle(still=0.25, limit=5.0):
+    """Background clicks borrow the real cursor: only once the user has not moved it (or held a
+    button) for `still` seconds, so a hand on the mouse cannot drag it off the button mid-click."""
+    end = time.monotonic() + limit
+    last, since = pos(), time.monotonic()
+    while time.monotonic() < end:
+        time.sleep(0.03)
+        p = pos()
+        if p != last or any(u.GetAsyncKeyState(k) & 0x8000 for k in (0x01, 0x02, 0x04)):
+            last, since = p, time.monotonic()
+        elif time.monotonic() - since >= still:
+            return True
+    return False
+
+
+def bg_input(op, cmd):
+    """Background input: post mouse messages to the game window and never bring it forward (covered
+    is fine, minimized is not). Posted messages alone only reach buttons that fire on press (the Q/E
+    arrows): Unreal takes hover from the real cursor and ignores buttons that fire on release (挑战,
+    返回, hand cards, 出牌) while it thinks it is inactive. So tell it it is active for the click and
+    inactive again afterwards, and park the cursor on the target while the messages are processed
+    (about 0.25 s), then put it back where the user had it."""
+    h, box, _ = game()
+    if (box["width"], box["height"]) != (1920, 1080):
+        return dict(ok=False, err="invalid mode or game size")
+    ends = [(cmd["x"], cmd["y"])] + ([(cmd["x2"], cmd["y2"])] if op == "drag" else [])
+    if not all(0 <= x < 1920 and 0 <= y < 1080 for x, y in ends):
+        return dict(ok=False, err="outside game")
+    if not wait_idle():
+        return dict(ok=False, err="鼠标正在使用，未点击")  # campaign retries this as transient
+    old, n, moved = pos(), 0, False
+
+    def at(x, y, wp=0, msg=WM_MOUSEMOVE):
+        u.SetCursorPos(int(box["left"] + x), int(box["top"] + y))
+        return u.PostMessageW(h, msg, wp, (int(y) << 16) | int(x))
+
+    x, y = ends[0]
+    for m, w in ((WM_ACTIVATEAPP, 1), (WM_ACTIVATE, 1), (WM_SETFOCUS, 0)):
+        u.PostMessageW(h, m, w, 0)
+    time.sleep(0.1)
+    try:
+        u.SetCursorPos(int(box["left"] + x), int(box["top"] + y))
+        time.sleep(0.03)
+        n += at(x, y)
+        time.sleep(0.08)
+        if op == "click":
+            n += at(x, y, MK_LBUTTON, WM_LBUTTONDOWN)
+            time.sleep(0.06)
+            n += at(x, y, 0, WM_LBUTTONUP)
+        elif op == "drag":
+            ex, ey = ends[1]
+            n += at(x, y, MK_LBUTTON, WM_LBUTTONDOWN)
+            for k in range(1, 13):
+                time.sleep(0.03)
+                at(x + (ex - x) * k / 12, y + (ey - y) * k / 12, MK_LBUTTON)
+            time.sleep(0.15)
+            n += at(ex, ey, 0, WM_LBUTTONUP)
+        time.sleep(0.03)
+        last, q = ends[-1], pos()  # the user's hand pushed the cursor off: click may be lost
+        moved = abs(q[0] - box["left"] - last[0]) > 3 or abs(q[1] - box["top"] - last[1]) > 3
+    finally:
+        u.SetCursorPos(*old)
+        time.sleep(0.1)
+        u.PostMessageW(h, WM_ACTIVATE, 0, 0)
+        u.PostMessageW(h, WM_ACTIVATEAPP, 0, 0)
+    want = {"click": 3, "drag": 3, "move": 1}[op]
+    return dict(
+        ok=n == want,
+        sent=n,
+        mode="background",
+        **({"moved": True} if moved else {}),
+        target=(box["left"] + x, box["top"] + y),
+        **({} if n == want else {"err": "后台消息发送失败，未操作"}),
+    )
+
+
 _saved = {"hwnd": None, "pos": None, "t": 0.0}
 
 
@@ -152,6 +235,8 @@ def handle(cmd):
         return dict(ok=True, fg=fg, box=box, pos=pos())
     if op == "quit":
         return dict(ok=True, quit=True)
+    if cmd.get("mode") == "background" and op in ("click", "drag", "move"):
+        return bg_input(op, cmd)
     h, box, fg = game()
     if not fg:
         remember()

@@ -380,6 +380,7 @@ class App(tk.Tk):
         self.mode = tk.StringVar(value="daily")
         self.enhanced = tk.BooleanVar(value=False)
         self.verify_selection = tk.BooleanVar(value=True)
+        self.background = tk.BooleanVar(value=False)
         self.rewards = tk.BooleanVar(value=True)
         self.log_key = None
         self.demo = "--preview" in sys.argv
@@ -479,7 +480,11 @@ class App(tk.Tk):
             self.settings, text="选牌校验", variable=self.verify_selection,
             command=self.refresh,
         )
-        for c in [self.reward, self.smart, self.verify, *self.controls]:
+        self.bg_click = tk.Checkbutton(
+            self.settings, text="后台点击", variable=self.background,
+            command=self.refresh,
+        )
+        for c in [self.reward, self.smart, self.verify, self.bg_click, *self.controls]:
             c.config(
                 bg=BG,
                 selectcolor=CARD,
@@ -592,9 +597,9 @@ class App(tk.Tk):
         for k, (lbl, line) in self.tabs.items():
             lbl.config(fg=GOLD if key == k else MUTED)
             line.config(bg=GOLD if key == k else BG)
-        for c in (self.reward, self.reward_hint, self.verify, *self.controls):
+        for c in (self.reward, self.reward_hint, self.verify, self.bg_click, *self.controls):
             c.pack_forget()
-        for c in ([self.reward, self.reward_hint, self.verify] if key == "card" else self.controls):
+        for c in ([self.reward, self.reward_hint, self.verify, self.bg_click] if key == "card" else self.controls):
             c.pack(side="left", padx=(0, 13))
         if key == "card":
             self.coffee_hint.pack_forget()
@@ -641,7 +646,7 @@ class App(tk.Tk):
             "已连接" if self.link else "开始竞秘时请求管理员权限"
         )
         info += "\n运行目录    " + ("可写" if self.valid else "请解压到可写目录")
-        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，每次需 5 行程，不购买补充。日常营业会消耗空闲行程领取奖励。\n日常·速刷每次领奖消耗 20 行程，峰值营业按当前选择自动领奖，行程消耗以游戏显示为准。\n两种循环模式均在行程不足时停止，不自动补充。"
+        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘勾选「后台点击」时游戏不会被切到前台，可以照常用电脑；每次点击会把鼠标借到游戏里约 0.2 秒再放回。\n竞秘默认自动领奖，每次需 5 行程，不购买补充。日常营业会消耗空闲行程领取奖励。\n日常·速刷每次领奖消耗 20 行程，峰值营业按当前选择自动领奖，行程消耗以游戏显示为准。\n两种循环模式均在行程不足时停止，不自动补充。"
         messagebox.showinfo("环境检查与操作说明", info, parent=self)
 
     def lines(self):
@@ -818,6 +823,8 @@ class App(tk.Tk):
         args.append("--enhanced" if self.enhanced.get() else "--classic")
         if not self.verify_selection.get():
             args.append("--skip-selection-check")
+        if self.background.get():
+            args.append("--input=background")
         pos = self.log_size(CARD_LOG)
         with open(ROOT / "pilot_run.txt", "a", encoding="utf8") as out:
             self.proc = subprocess.Popen(
@@ -916,7 +923,8 @@ class App(tk.Tk):
                 "只读预览  ·  不会操作游戏"
                 if self.demo
                 else (
-                    "运行时请勿移动鼠标或最小化游戏"
+                    ("后台点击：游戏不切前台，点击瞬间借用鼠标，请勿最小化游戏"
+                     if card and self.background.get() else "运行时请勿移动鼠标或最小化游戏")
                     if ready
                     else "请打开中文版游戏，游戏画面分辨率设为 1920 × 1080"
                 )

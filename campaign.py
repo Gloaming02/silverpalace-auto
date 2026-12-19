@@ -59,6 +59,9 @@ def watchdog():
 def main():
     pilot.ENHANCED = '--enhanced' in sys.argv and '--classic' not in sys.argv
     pilot.VERIFY_SELECTION = '--skip-selection-check' not in sys.argv
+    act.MODE = act.mode_arg(sys.argv)
+    if act.MODE != 'front':
+        log('后台点击：游戏不切前台，点击瞬间借用鼠标')
     if not pilot.VERIFY_SELECTION:
         log('选牌后校验已关闭，漏点可能导致出错牌')
     kernel = ctypes.windll.kernel32
