@@ -13,9 +13,14 @@ def order(card):
 
 
 def unseen(cards, st):
-    known = set(cards) | set(st.get('seen', []))
-    return [r+s for r in advise.RANKS if not (st.get('no_face') and r in 'JQK')
-            for s in 'MRSF' if r+s not in known]
+    return strategy.unseen(cards, st)
+
+
+def without(hand, picked):
+    left = list(hand)
+    for card in picked:
+        left.remove(card)
+    return left
 
 
 def groups(hand, alliance):
@@ -79,7 +84,14 @@ def candidates(cards, st, base, choices):
             add('play', alt['位置'], alt)
     if st['disc']:
         def keep(group):
-            add('discard', [i for i,c in reversed(list(enumerate(cards,1))) if c not in group][:5], best)
+            saved = list(group)
+            drop = []
+            for i, card in enumerate(cards, 1):
+                if card in saved:
+                    saved.remove(card)
+                else:
+                    drop.append(i)
+            add('discard', drop[::-1][:5], best)
         keep(best['计分牌'])
         ranks, suits = groups(cards, '同盟' in strategy.names(st))
         keep([c for v in ranks.values() if len(v)>=2 for c in v])
@@ -165,7 +177,7 @@ def search(cards, st, need, base, actions, stats):
             else:
                 disc -= 1
             end = offset+len(picked)
-            hand = tuple(sorted([c for c in hand if c not in picked]+deck[offset:end], key=order))
+            hand = tuple(sorted(without(hand, picked)+deck[offset:end], key=order))
             offset = end
             (points, used, boost), combo = max(
                 ((score(x, plays == 1, disc, pairs, fives), x) for x in proposals(hand, owned)),
@@ -177,7 +189,7 @@ def search(cards, st, need, base, actions, stats):
                 _, suits = groups(hand,'同盟' in owned)
                 suit = max(suits.values(),key=len)
                 keep = suit if len(suit)==4 and len(used)<4 else used
-                picked = tuple(c for c in reversed(hand) if c not in keep)[:5]
+                picked = tuple(reversed(without(hand, keep)))[:5]
             else:
                 kind, picked = 'play', combo  # non-scoring cards leave too
 

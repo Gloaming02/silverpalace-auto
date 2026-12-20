@@ -491,7 +491,7 @@ class App(tk.Tk):
                 bd=0,
                 cursor="hand2",
             )
-        self.reward_hint = label(self.settings, "每次 5 行程，不自动补充", 14, MUTED)
+        self.reward_hint = label(self.settings, "消耗行程，不自动补充", 14, MUTED)
         self.help = label(self.settings, "操作说明", 15, MUTED, cursor="hand2")
         self.help.pack(side="right")
         self.help.bind("<Button-1>", self.inspect)
@@ -641,7 +641,7 @@ class App(tk.Tk):
             "已连接" if self.link else "开始竞秘时请求管理员权限"
         )
         info += "\n运行目录    " + ("可写" if self.valid else "请解压到可写目录")
-        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，每次需 5 行程，不购买补充。日常营业会消耗空闲行程领取奖励。\n日常·速刷每次领奖消耗 20 行程，峰值营业按当前选择自动领奖，行程消耗以游戏显示为准。\n两种循环模式均在行程不足时停止，不自动补充。"
+        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，领奖会消耗行程，不自动补充。日常营业会消耗空闲行程领取奖励。\n日常·速刷每次领奖消耗 20 行程，峰值营业按当前选择自动领奖，行程消耗以游戏显示为准。\n两种循环模式均在行程不足时停止，不自动补充。"
         messagebox.showinfo("环境检查与操作说明", info, parent=self)
 
     def lines(self):
@@ -898,7 +898,7 @@ class App(tk.Tk):
         )
         if card:
             start_title = "开始竞秘"
-            self.reward_hint.config(text="每次 5 行程，不补充")
+            self.reward_hint.config(text="消耗行程，不自动补充")
             self.verify.config(fg=TEXT if self.verify_selection.get() else GOLD)
             mode = "自动领奖" if self.rewards.get() else "跳过领奖"
             caption = ("逐关挑战，通关后切换角色" if self.verify_selection.get()

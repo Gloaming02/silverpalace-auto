@@ -73,7 +73,7 @@ def evaluate(cards, st, joy=(), discards=4):
         if n=='双子之冠' and pair:red+=8
         if n=='双射之冠' and pair:red+=8
         # 同盟同族也可能含对子，孪生之冠只加一次。
-        if n=='孪生之冠' and (pair or (offline and flush and len(cnt)<len(used))):blue+=50
+        if n=='孪生之冠' and (pair or ((offline or st.get('moon_feather')) and flush and len(cnt)<len(used))):blue+=50
         if n=='默契之冠' and name in ('双发','三二互证'):blue+=60
         if n=='二进之冠' and len(used)==2:red+=15
         if offline and n=='同乐之冠' and flush:red+=10
