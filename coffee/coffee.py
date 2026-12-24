@@ -158,6 +158,16 @@ def save(a, name="state"):
     cv2.imwrite(name + ".jpg", cv2.resize(a, (960, 540)))
 
 
+def tap_heat():
+    check()
+    u.keybd_event(32, 57, 0, 0)
+    try:
+        time.sleep(0.06)
+    finally:
+        u.keybd_event(32, 57, 2, 0)
+    log("速刷：轻点空格 60 ms")
+
+
 def heat(a):
     # 找到精确火候文字位置，提前约一帧释放空格。
     r = cv2.matchTemplate(a[275:805, 1320:1460], UI["mark"], 5)
@@ -248,11 +258,12 @@ def run():
     time.sleep(0.8)
     log("开始，F8 停止")
     peak = sys.argv[1:2] == ["peak"]
-    # 速刷：反复打日常营业最后一关「理论与实践」，做完前 5 杯就退出经营，拿 1 星领奖（每局 20 体力）
+    # 速刷：第五关做完三杯后退出经营，关卡下标从 0 开始
     fast = sys.argv[1:] == ["fast"]
-    FAST_CUPS, FAST_LEVEL = 5, 6
+    FAST_CUPS, FAST_LEVEL = 3, 4
+    tapped_cup = None
     cups = 0  # 本局已做完的杯数
-    quitting = False  # 速刷：5 杯已做完，正在退出经营
+    quitting = False  # 速刷：目标杯数已完成，正在退出经营
     quits, quit_at = 0, 0.0
     ending = False  # 速刷：已确认结束经营，等结算页
     fast_runs = 0
@@ -399,7 +410,7 @@ def run():
                 save(a)
                 if fast:
                     if len(ls) <= FAST_LEVEL:
-                        raise SystemExit("「理论与实践」还没解锁")
+                        raise SystemExit("第五关还没解锁")
                     target = FAST_LEVEL
                     click(230, 248 + target * 106.67)
                     time.sleep(0.85)
@@ -422,7 +433,7 @@ def run():
                     continue
                 if fast:
                     fast_runs += 1
-                    log("速刷「理论与实践」，第", fast_runs, "局")
+                    log("速刷第五关，每局 3 杯，第", fast_runs, "局")
                 else:
                     log("开始第", target + 1, "关")
                 click(1666, 933)
@@ -577,12 +588,17 @@ def run():
         step = 0 if match(a, "beans") > 0.78 else 1 if match(a, "mix") > 0.78 else -1
         if step < 0:
             if match(a, "heat") > 0.75:
-                heat(a)
+                if not fast:
+                    heat(a)
+                elif tapped_cup != (fast_runs, retries, cups):
+                    # 同一杯的加热动画可能持续多帧，只按一次。
+                    tap_heat()
+                    tapped_cup = (fast_runs, retries, cups)
             elif match(a, "foam") > 0.69:
                 foam(a)
             continue
         if fast and cups >= FAST_CUPS:
-            # 第 6 杯的点单界面出现，说明前 5 杯（含火候/奶泡）都已做完
+            # 第 4 杯的点单界面出现，说明前 3 杯（含火候/奶泡）都已做完
             quitting = True
             continue
         if step not in planned:
