@@ -2,11 +2,16 @@
 import re
 from strategy import names
 WEIGHTS={'二进之冠':13,'双射之冠':16,'同盟':12,'苦修':13,'节俭':14,'加冕':13,'饱和集':10,'穷途之冠':12,
+'公信之冠':15,'孤行之冠':15,'稳定结构':13,'好事之徒':13,'镜中之冠':10,'同乐之冠':10,'众者之冠':9,'流淌之冠':9,
+'奇巧之冠':8,'白银生长':10,'群像':6,
 '辐射':9,'同谋':10,'上流阶层':9,'孪生之冠':11,'双子之冠':8,'最后一战':10,
 '安可':7,'亲与爱':9,'顺与从':8,'跳跃':7,'偶数至上':6,'奇数至上':6,'储君之冠':8,
 '特权':9,'首秀':7,'默契之冠':8,'血亲之冠':7,'偶合之冠':7,'金月之冠':7,'霜雪之冠':7,'长风之冠':7,'血蔷之冠':7}
 # 库拉蒂's classic shop. No additional item types or sale actions.
 KURATI_WEIGHTS = {**WEIGHTS,
+    '公信之冠': 0, '孤行之冠': 0, '稳定结构': 0, '好事之徒': 0,
+    '镜中之冠': 0, '同乐之冠': 0, '众者之冠': 0, '流淌之冠': 0,
+    '奇巧之冠': 0, '白银生长': 0, '群像': 0,
     '同盟': 0, '霜雪之冠': 0, '血蔷之冠': 0, '饱和集': 19, '亲与爱': 19,
     '血亲之冠': 13, '金月之冠': 12, '长风之冠': 12, '首秀': 11, '偶合之冠': 11,
     '特权': 14, '储君之冠': 12, '最后一战': 15, '苦修': 17, '节俭': 10,
@@ -23,10 +28,14 @@ def should_reroll(st, money, turn, count_known=True, refreshed=False):
         return False
     if money >= REROLL_MIN:
         return True
-    if not st.get('offline_eval') or refreshed or not count_known or money < 15:
-        return False
     slots = st.get('slots', 0)
     progress = re.fullmatch(r'([0-9]+)/([0-9]+)', st.get('cur_round') or '')
+    if progress and count_known and not refreshed and turn == 0 and money >= 14 and slots > len(st['knowers']) and len(st['knowers']) < 3:
+        rnd, total = map(int, progress.groups())
+        if 3 <= rnd < total:
+            return True
+    if not st.get('offline_eval') or refreshed or not count_known or money < 15:
+        return False
     if not progress or not slots or slots - len(st['knowers']) < 3:
         return False
     rnd, total = map(int, progress.groups())
@@ -70,19 +79,31 @@ def offers(st,ls,*,weights=None):
             if hand in ('成对','双发') and held&{'双射之冠','孪生之冠','双子之冠','默契之冠'}:w+=4
             if hand=='同族' and held&{'同盟','亲与爱','血亲之冠'}:w+=6
             if hand=='连环' and held&{'跳跃','顺与从'}:w+=5
+            if len(held)<3:w-=2
             rec=None
         elif n in weights and n not in held and slots>0 and not (st.get('no_face') and n in ('加冕','上流阶层','首秀','安可')):  # these need J/Q/K in the deck
-            if n=='二进之冠' and '辐射' in held:continue
+            if n in ('二进之冠','孤行之冠','稳定结构') and '辐射' in held:continue
+            if n=='辐射' and held & {'二进之冠','孤行之冠','稳定结构'}:continue
+            if n=='群像' and not (held & {'上流阶层','首秀','安可'}):continue
             w=weights[n]
             rec=dict(id={'穷途之冠':'qiongtu','同盟':'alliance','辐射':'radiate','苦修':'kuxiu'}.get(n,'named'),name=n)
-            if re.search('恐惧[：:]',desc):rec['blue']=50;w+=5
+            if n=='好事之徒':rec['blue']=20;rec['mult']=1.0
+            if re.search('恐惧[：:]',desc):rec['blue']=rec.get('blue',0)+50;w+=5
             if re.search('狡猾[：:]',desc):rec['red']=10;w+=3
             if re.search('[愉怵]悦[：:]',desc):rec['joy']=1.5;w+=6
             if '加冕' in held and n=='安可':w+=9
             if n=='苦修' and rnd>8:w-=6
+            if n=='好事之徒' and rnd>9:w-=5
+            if n=='白银生长' and rnd>6:w-=5
+            if n=='群像':w+=8
+            if n=='奇巧之冠' and '奇数至上' in held:w+=4
+            if st.get('no_face') and n in ('偶合之冠','偶数至上','奇数至上','奇巧之冠'):w+=3
+            if n=='同乐之冠' and '同盟' in held:w+=3
+            if n=='流淌之冠' and '跳跃' in held:w+=3
             if n=='安可' and '上流阶层' in held:w+=5
             if n=='亲与爱' and '同盟' in held:w+=5
             if n in ('特权','跳跃','首秀','同盟','金月之冠','长风之冠','血蔷之冠','霜雪之冠','偶合之冠') and '双射之冠' in held:w-=3
+            if n=='最后一战' and rnd>=7 and not (held & {'苦修','加冕','亲与爱','顺与从','最后一战','好事之徒'}):w+=2
             if slots<=2 and w<11:w-=4
             if '宿命' in desc and w<10:w-=3
         else:continue
