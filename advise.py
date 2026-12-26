@@ -38,7 +38,8 @@ def evaluate(cards, st, joy=(), discards=4):
     names = [k.get('name') for k in st['knowers']]
     if '跳跃' in names and name in ('三方', '双发', '成对', '散证', '同族') and len(cards) == 5:
         v = sorted(RANKS.index(c[0]) for c in cards)  # 跳跃: straight may skip one rank between cards
-        if len(set(v)) == 5 and all(1 <= b - a <= 2 for a, b in zip(v, v[1:])):
+        v_low = sorted(-1 if c[0] == 'A' else RANKS.index(c[0]) for c in cards)
+        if len(set(v)) == 5 and any(all(1 <= b - a <= 2 for a, b in zip(seq, seq[1:])) for seq in (v, v_low)):
             name = '族中秘闻' if name == '同族' else '连环'
     blue, red = st['levels'].get(name, BASE[name])
     cnt = Counter(c[0] for c in cards)
