@@ -92,6 +92,16 @@ class GrabTests(unittest.TestCase):
 
 
 class RecogTests(unittest.TestCase):
+    def test_720_glyph_is_scoped_to_720_capture(self):
+        with patch.object(capture, 'last_size', (1920,1080)):
+            native = recog.templates()
+        with patch.object(capture, 'last_size', (1280,720)):
+            scaled = recog.templates()
+        self.assertGreater(len(scaled['4']), len(native['4']))
+        for rank, templates in native.items():
+            for glyph in templates:
+                self.assertEqual(recog.rank(glyph, scaled)[0], rank)
+
     def test_wrong_frame_size_reads_nothing(self):
         self.assertEqual(recog.read_hand(np.full((720, 1280, 3), 255, np.uint8)), [])
 

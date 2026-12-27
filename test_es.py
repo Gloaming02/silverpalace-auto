@@ -10,6 +10,14 @@ def line(text, x, y):
 
 
 class EnhancedTests(unittest.TestCase):
+    def test_shop_count_enlarges_ambiguous_label(self):
+        ls = [line('知情者S/6', 325, 232)]
+        with patch.object(es_shop.look, 'look', return_value=([line('知情者5/6', 325, 232)],)) as read:
+            self.assertEqual(es_shop.shop_count(ls).groups(), ('5','6'))
+            read.assert_called_once_with((245,204,412,249))
+            read.return_value = (ls,)
+            self.assertIsNone(es_shop.shop_count(ls))
+
     def test_expanded_shop_names(self):
         import name_check
         from es_value import EXTRA

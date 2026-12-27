@@ -171,6 +171,17 @@ def ready(ls):
                     and abs(l['cy']-967) < 20 for l in ls))
 
 
+def shop_count(ls):
+    match = re.search(r'知情者(\d+)/(\d+)', pilot.text(ls))
+    if match:
+        return match
+    # At 720p the full-frame OCR may read 5 as S. Require a fresh numeric read.
+    if not any('知情者' in l['t'] and abs(l['cx']-325)<40 and abs(l['cy']-232)<15 for l in ls):
+        return None
+    zoom = look.look((245, 204, 412, 249))[0]
+    return re.fullmatch(r'知情者([0-9])/([1-9])', pilot.text(zoom))
+
+
 def shop(st):
     rnd = int(st['cur_round'].split('/')[0])
     rerolls = 0
@@ -179,7 +190,7 @@ def shop(st):
         ls = look.look()[0]
         if not ready(ls):
             return False
-        count = re.search(r'知情者(\d+)/(\d+)', pilot.text(ls))
+        count = shop_count(ls)
         if not count:
             pilot.log('知情者数量未确认，跳过交易')
             return True
