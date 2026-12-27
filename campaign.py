@@ -162,7 +162,7 @@ def _main():
             errors = 0
             seen = MOVES + pilot.CLICKS
             stuck = stuck + 1 if seen == before else 0
-            if stuck >= 5 and time.monotonic() - moved > 90: return log('STOP 页面一直没有进展（游戏语言需为简体中文、分辨率 1920×1080），最后：', pilot.LAST[:120])
+            if stuck >= 5 and time.monotonic() - moved > 90: return log('STOP 页面一直没有进展（游戏语言需为简体中文、分辨率 16:9 且至少 1280×720），最后：', pilot.LAST[:120])
         except SystemExit as e:
             if any(k in str(e) for k in ('鼠标', '前台', '失焦')):  # user moved the mouse / focus fight: transient
                 transient += 1

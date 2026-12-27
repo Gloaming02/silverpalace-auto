@@ -112,7 +112,8 @@ def game_status():
         return False, "请还原游戏窗口"
     r = wintypes.RECT()
     u.GetClientRect(h, ctypes.byref(r))
-    return (r.right, r.bottom) == (1920, 1080), f"{r.right} × {r.bottom}"
+    from capture import supported
+    return supported(r.right, r.bottom), f"{r.right} × {r.bottom}"
 
 
 def clicker_up():
@@ -635,7 +636,7 @@ class App(tk.Tk):
 
         ok, desc = game_status()
         info = (
-            "游戏窗口    " + desc + ("   ✓" if ok else "   ·  游戏画面需为 1920 × 1080")
+            "游戏窗口    " + desc + ("   ✓" if ok else "   ·  游戏画面需为 16:9（至少 1280 × 720）")
         )
         info += "\n点击助手    " + (
             "已连接" if self.link else "开始竞秘时请求管理员权限"
@@ -735,7 +736,7 @@ class App(tk.Tk):
         ok, desc = game_status()
         if not ok or not self.valid:
             self.note("没有启动：" + ("程序所在文件夹不能写入，请解压到桌面或 D 盘等普通文件夹"
-                                    if ok else f"游戏窗口 {desc}，需要中文版游戏、画面 1920 × 1080"), self.page != "card")
+                                    if ok else f"游戏窗口 {desc}，需要中文版游戏、画面 16:9（至少 1280 × 720）"), self.page != "card")
             return self.inspect()
         self.started, self.started_at = time.time(), time.strftime("%H:%M:%S")
         self.busy = True
@@ -811,7 +812,7 @@ class App(tk.Tk):
     def launch_card(self):
         ok, desc = game_status()
         if not ok:
-            return self.note(f"没有启动：游戏窗口 {desc}，需要画面 1920 × 1080 且不能最小化")
+            return self.note(f"没有启动：游戏窗口 {desc}，需要画面 16:9（至少 1280 × 720） 且不能最小化")
         if self.card_active() or coffee_running():
             return self.note("没有启动：已有任务在运行，请先停止")
         args = sub("card") + (["--rewards"] if self.rewards.get() else [])
@@ -918,7 +919,7 @@ class App(tk.Tk):
                 else (
                     "运行时请勿移动鼠标或最小化游戏"
                     if ready
-                    else "请打开中文版游戏，游戏画面分辨率设为 1920 × 1080"
+                    else "请打开中文版游戏，游戏画面分辨率设为 16:9（至少 1280 × 720）"
                 )
             )
         )

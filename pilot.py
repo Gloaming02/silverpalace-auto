@@ -24,7 +24,7 @@ def check():
     u=ctypes.windll.user32
     if (root/"card.stop").exists() or u.GetAsyncKeyState(119)&0x8001:raise SystemExit('F8')
     h=capture.find_window();b=capture.client_rect(h)
-    if u.IsIconic(h) or (b['width'],b['height'])!=(1920,1080):raise SystemExit('游戏最小化或尺寸变化')  # background mode: game may be covered
+    if u.IsIconic(h) or not capture.supported(b['width'],b['height']):raise SystemExit('游戏最小化或尺寸变化')  # background mode: game may be covered
 def click(x,y,delay=.7):
     global CLICKS
     check();act('click',x,y);CLICKS+=1;time.sleep(delay)

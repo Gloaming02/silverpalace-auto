@@ -10,13 +10,17 @@ def front():
         u.keybd_event(0x12, 0, 0, 0); u.keybd_event(0x12, 0, 2, 0); u.SetForegroundWindow(h); time.sleep(0.3)
 
 def act(op, *a):
-    if op in ('click','drag'):
+    cmd = {'op': op}
+    if op in ('click','drag','move'):
         import ctypes
         if Path(__file__).with_name("card.stop").exists() or ctypes.windll.user32.GetAsyncKeyState(0x77)&0x8001: raise SystemExit('F8')
         import capture
         h=capture.find_window()
-        if capture.u.IsIconic(h) or tuple(capture.client_rect(h)[k] for k in ('width','height'))!=(1920,1080): raise SystemExit('游戏最小化或尺寸改变')
-    cmd = {'op': op}
+        box = capture.client_rect(h)
+        size = box['width'], box['height']
+        if capture.u.IsIconic(h) or not capture.supported(*size) or capture.last_size not in (None, size):
+            raise SystemExit(capture.SIZE_ERR + '：游戏最小化或尺寸改变')
+        cmd['size'] = size
     if len(a) >= 2: cmd.update(x=int(a[0]), y=int(a[1]))
     if len(a) >= 4: cmd.update(x2=int(a[2]), y2=int(a[3]))
     s = socket.create_connection(('127.0.0.1', 47321), timeout=10)

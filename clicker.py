@@ -95,7 +95,7 @@ def shot(h):
         from PIL import ImageDraw
 
         im = im.copy()
-        ImageDraw.Draw(im).rectangle((0, H - 45, 420, H), fill=(0, 0, 0))  # UID corner
+        ImageDraw.Draw(im).rectangle((0, H - (H+23)//24, (W*7+31)//32, H), fill=(0, 0, 0))  # UID corner
         buf = io.BytesIO()
         im.save(buf, format="PNG", compress_level=1)
         return dict(ok=True, data=buf.getvalue())
@@ -140,9 +140,6 @@ def _giveback():
                 pass
 
 
-threading.Thread(target=_giveback, daemon=True).start()
-
-
 def handle(cmd):
     op = cmd.get("op")
     if op == "frame":
@@ -182,14 +179,12 @@ def handle(cmd):
             return dict(ok=False, err="游戏不在前台，切换失败，未操作")
     if op == "focus":
         return dict(ok=True, fg=True)
-    if op not in ("click", "move", "drag") or (box["width"], box["height"]) != (
-        1920,
-        1080,
-    ):
+    size = box["width"], box["height"]
+    if op not in ("click", "move", "drag") or tuple(cmd.get("size", capture.SIZE)) != size or not capture.supported(*size):
         return dict(ok=False, err="invalid mode or game size")
     for suffix in (("", "2") if op == "drag" else ("",)):
-        if not (0 <= cmd["x" + suffix] < 1920 and 0 <= cmd["y" + suffix] < 1080):
-            return dict(ok=False, err="outside game")
+        x, y = "x" + suffix, "y" + suffix
+        cmd[x], cmd[y] = capture.native_point(cmd[x], cmd[y], *size)
     sx, sy = box["left"] + cmd["x"], box["top"] + cmd["y"]
     n = (
         move_to(sx, sy) or move_to(sx, sy) or move_to(sx, sy)
@@ -198,14 +193,16 @@ def handle(cmd):
         return dict(
             ok=False, err="鼠标没移到目标位置，未点击", target=(sx, sy), pos=pos()
         )
-    if op == "click":
+    if op in ("click", "drag"):
         time.sleep(0.08)
+        if game() != (h, box, True):
+            return dict(ok=False, err="窗口位置、尺寸或焦点改变，未点击")
+    if op == "click":
         n += send(0x2)
         time.sleep(0.06)
         n += send(0x4)
     elif op == "drag":
         ex, ey = box["left"] + cmd["x2"], box["top"] + cmd["y2"]
-        time.sleep(0.08)
         n += send(0x2)
         for k in range(1, 13):
             time.sleep(0.03)
@@ -218,6 +215,7 @@ def handle(cmd):
 
 
 def main():
+    threading.Thread(target=_giveback, daemon=True).start()
     # Windows replaces a process's FIRST ShowWindow call with the show mode it was started with.
     # Started minimized, that first call would minimize the GAME, so spend it on a throwaway window.
     dummy = u.CreateWindowExW(

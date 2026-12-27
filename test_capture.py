@@ -1,4 +1,4 @@
-"""Frames that are not 1920x1080 must never reach recognition: retry, then stop with the size seen."""
+"""Normalize supported frames, reject mismatches and verify logical input coordinates."""
 import os, tempfile, unittest
 from unittest.mock import patch
 import numpy as np
@@ -26,12 +26,58 @@ class GrabTests(unittest.TestCase):
              patch.object(capture.time, 'sleep') as sleep:
             return capture.grab(self.path), sleep.call_count
 
+    def test_scaled_capture(self):
+        for size in [(1280,720), (1366,768), (1600,900), (2560,1440), (3840,2160)]:
+            with self.subTest(size=size):
+                (_, box), naps = self.grab([rect(*size)], [size])
+                self.assertEqual(box, rect(*size))
+                self.assertEqual(naps, 0)
+                with Image.open(self.path) as frame:
+                    self.assertEqual(frame.size, capture.SIZE)
+                w, h = size
+                self.assertEqual(capture.native_point(960,540,w,h), (w//2,h//2))
+                for x,y in [(0,0),(1919,1079),(1666,986),(699,969)]:
+                    a,b = capture.native_point(x,y,w,h)
+                    self.assertTrue(0 <= a < w and 0 <= b < h)
+                    self.assertLessEqual(abs(a*1920/w - x), 1)
+                    self.assertLessEqual(abs(b*1080/h - y), 1)
+
+    def test_invalid_size_or_point(self):
+        for size in [(0,0),(1024,576),(1280,800),(3440,1440)]:
+            self.assertFalse(capture.supported(*size))
+        for point in [(-1,0),(0,-1),(1920,0),(0,1080)]:
+            with self.assertRaises(ValueError):
+                capture.native_point(*point,1600,900)
+
+    def test_mouse_mapping_and_resize_guard(self):
+        import clicker
+        from contextlib import ExitStack
+        box = dict(left=30, top=80, width=1600, height=900)
+        with ExitStack() as stack:
+            def mock(name, **kw):
+                return stack.enter_context(patch.object(clicker, name, **kw))
+            game = mock("game", return_value=(1, box, True))
+            move = mock("move_to", return_value=1)
+            send = mock("send", return_value=1)
+            mock("pos", return_value=(830, 530))
+            mock("touch")
+            stack.enter_context(patch.object(clicker.time, "sleep"))
+            cmd = dict(op="drag", x=960, y=540, x2=1440, y2=810, size=[1600,900])
+            self.assertTrue(clicker.handle(cmd.copy())["ok"])
+            self.assertEqual(move.call_args_list[0].args, (830,530))
+            self.assertEqual(move.call_args.args, (1230,755))
+            send.reset_mock()
+            self.assertFalse(clicker.handle(dict(cmd, size=[1280,720]))["ok"])
+            game.side_effect = [(1,box,True),(1,dict(box,left=40),True)]
+            self.assertFalse(clicker.handle(cmd.copy())["ok"])
+            send.assert_not_called()
+
     def test_ok(self):
         (_, box), naps = self.grab([rect(1920, 1080)], [(1920, 1080)])
         self.assertEqual((box['width'], naps), (1920, 0))
 
     def test_retries_small_window_then_ok(self):
-        (_, _), naps = self.grab([rect(1280, 720), rect(1920, 1080)], [(1920, 1080)])
+        (_, _), naps = self.grab([rect(1280, 800), rect(1920, 1080)], [(1920, 1080)])
         self.assertEqual(naps, 1)
 
     def test_retries_small_frame(self):  # window rect fine, but PrintWindow saw another size
