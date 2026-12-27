@@ -210,6 +210,8 @@ def shop(st):
             if stable_money() != money - 4 - rerolls:
                 pilot.log('更换未确认')
                 return False
+            market.record_refresh(st)
+            pilot.save(st)
             rerolls += 1
             continue
         item = items[slot]
