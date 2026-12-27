@@ -112,7 +112,8 @@ def game_status():
         return False, "请还原游戏窗口"
     r = wintypes.RECT()
     u.GetClientRect(h, ctypes.byref(r))
-    return (r.right, r.bottom) == (1920, 1080), f"{r.right} × {r.bottom}"
+    from capture import supported
+    return supported(r.right, r.bottom), f"{r.right} × {r.bottom}"
 
 
 def clicker_up():
@@ -635,13 +636,13 @@ class App(tk.Tk):
 
         ok, desc = game_status()
         info = (
-            "游戏窗口    " + desc + ("   ✓" if ok else "   ·  游戏画面需为 1920 × 1080")
+            "游戏窗口    " + desc + ("   ✓" if ok else "   ·  游戏画面需为 16:9（至少 1280 × 720）")
         )
         info += "\n点击助手    " + (
             "已连接" if self.link else "开始竞秘时请求管理员权限"
         )
         info += "\n运行目录    " + ("可写" if self.valid else "请解压到可写目录")
-        info += "\n\n请打开中文版游戏，推荐窗口或无边框模式。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，领奖会消耗行程，不自动补充。日常营业会消耗空闲行程领取奖励。\n第五关速刷做三杯，轻点加热。第七关速刷做五杯，控制精准火候。两种速刷都会退出领奖并重开。耗时为实测估算，受加载速度和帧率影响。峰值营业按当前选择领奖。消耗以游戏显示为准。\n循环模式在行程不足时停止，不自动补充。"
+        info += "\n\n请使用简体中文，推荐窗口或无边框模式。\n推荐 1920×1080。若游戏没有此选项，可用 1280×720 等 16:9 分辨率。\n切换分辨率前请先停止任务。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，领奖会消耗行程，不自动补充。日常营业会消耗空闲行程领取奖励。\n第五关速刷做三杯，轻点加热。第七关速刷做五杯，控制精准火候。两种速刷都会退出领奖并重开。耗时为实测估算，受加载速度和帧率影响。峰值营业按当前选择领奖。消耗以游戏显示为准。\n循环模式在行程不足时停止，不自动补充。"
         messagebox.showinfo("环境检查与操作说明", info, parent=self)
 
     def lines(self):
@@ -735,7 +736,7 @@ class App(tk.Tk):
         ok, desc = game_status()
         if not ok or not self.valid:
             self.note("没有启动：" + ("程序所在文件夹不能写入，请解压到桌面或 D 盘等普通文件夹"
-                                    if ok else f"游戏窗口 {desc}，需要中文版游戏、画面 1920 × 1080"), self.page != "card")
+                                    if ok else f"游戏窗口 {desc}，需要中文版游戏、画面 16:9（至少 1280 × 720）"), self.page != "card")
             return self.inspect()
         self.started, self.started_at = time.time(), time.strftime("%H:%M:%S")
         self.busy = True
@@ -811,7 +812,7 @@ class App(tk.Tk):
     def launch_card(self):
         ok, desc = game_status()
         if not ok:
-            return self.note(f"没有启动：游戏窗口 {desc}，需要画面 1920 × 1080 且不能最小化")
+            return self.note(f"没有启动：游戏窗口 {desc}，需要画面 16:9（至少 1280 × 720）且不能最小化")
         if self.card_active() or coffee_running():
             return self.note("没有启动：已有任务在运行，请先停止")
         args = sub("card") + (["--rewards"] if self.rewards.get() else [])
@@ -918,7 +919,7 @@ class App(tk.Tk):
                 else (
                     "运行时请勿移动鼠标或最小化游戏"
                     if ready
-                    else "请打开中文版游戏，游戏画面分辨率设为 1920 × 1080"
+                    else "请使用简体中文和 16:9 画面，最低 1280×720"
                 )
             )
         )

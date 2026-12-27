@@ -33,33 +33,66 @@ def bg_shot(path):
         s = socket.create_connection(('127.0.0.1', 47321), timeout=5)
         with s, s.makefile('rb') as stream:
             s.sendall(json.dumps({'op':'frame'}).encode())
-            data = stream.read(12000000)
+            data = stream.read(36_000_000)
         if not data.startswith(b'\x89PNG') or data[-8:-4] != b'IEND': return False
         with open(path,'wb') as out: out.write(data)
         return True
     except Exception:
         return False
 
-SIZE = (1920, 1080)  # every crop and click coordinate is native 1920x1080 client px; never rescale
+SIZE = (1920, 1080)  # OCR, crops and strategy always use logical pixels
+last_size = None
+
+
+def supported(w, h):
+    # Allow rounded 16:9 modes such as 1366x768.
+    return w >= 1280 and h >= 720 and abs(9*w - 16*h) <= 0.005 * 16*h
+
+
+def native_point(x, y, w, h):
+    if not supported(w, h) or not (0 <= x < SIZE[0] and 0 <= y < SIZE[1]):
+        raise ValueError("outside game or unsupported size")
+    return min(w - 1, round(x*w/SIZE[0])), min(h - 1, round(y*h/SIZE[1]))
+
+
+def normalize(im):
+    if im.size == SIZE:
+        return im
+    if not supported(*im.size):
+        raise ValueError("unsupported game size")
+    import cv2, numpy as np
+    method = cv2.INTER_AREA if im.width > SIZE[0] else cv2.INTER_CUBIC
+    return Image.fromarray(cv2.resize(np.asarray(im.convert("RGB")), SIZE, interpolation=method))
+
+
 SIZE_ERR = '分辨率异常'  # campaign.py stops at once on this prefix instead of retrying
 
 def grab(path='shot.png', retries=3):
     """Capture the client area. The window can change size between the size check before a click and
     this capture (fullscreen switching, alt-tab), so check the client rect and the saved image both,
     wait and retry a few times, then stop with the size we saw."""
+    global last_size
     for i in range(retries + 1):
         if i: time.sleep(.3)
         h = find_window()
         if u.IsIconic(h): raise SystemExit('游戏窗口被最小化了')
         box = client_rect(h); size = (box['width'], box['height'])
-        if size != SIZE: continue
+        if not supported(*size): continue
         if not bg_shot(path):
             with mss.mss() as s:
                 img = s.grab(box)
                 mss.tools.to_png(img.rgb, img.size, output=path)
-        with Image.open(path) as im: size = im.size  # PrintWindow sizes the frame at its own moment
-        if size == SIZE: return path, box
-    raise SystemExit(f'{SIZE_ERR}：游戏画面是 {size[0]}×{size[1]}，需要 1920×1080')
+        with Image.open(path) as im:
+            if im.size != size:  # resize between checking the window and capture
+                size = im.size
+                continue
+            if size != SIZE:
+                frame = normalize(im)
+        if size != SIZE:
+            frame.save(path, format="PNG", compress_level=1)
+        last_size = size
+        return path, box
+    raise SystemExit(f'{SIZE_ERR}：游戏画面是 {size[0]}×{size[1]}，需要 16:9 且至少 1280×720')
 
 if __name__ == '__main__':
     print(grab(sys.argv[1] if len(sys.argv) > 1 else 'shot.png'))

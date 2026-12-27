@@ -10,6 +10,14 @@ def line(text, x, y):
 
 
 class EnhancedTests(unittest.TestCase):
+    def test_shop_count_enlarges_ambiguous_label(self):
+        ls = [line('知情者S/6', 325, 232)]
+        with patch.object(es_shop.look, 'look', return_value=([line('知情者5/6', 325, 232)],)) as read:
+            self.assertEqual(es_shop.shop_count(ls).groups(), ('5','6'))
+            read.assert_called_once_with((245,204,412,249))
+            read.return_value = (ls,)
+            self.assertIsNone(es_shop.shop_count(ls))
+
     def test_expanded_shop_names(self):
         import name_check
         from es_value import EXTRA
@@ -52,6 +60,23 @@ class EnhancedTests(unittest.TestCase):
                  patch.object(ValueShop, 'choose', side_effect=[('reroll', None, None), ('leave', None, None)]):
                 self.assertEqual(es_shop.shop(st), balance == 26)
                 self.assertEqual((k['blue'], k['mult']), (90, 1.1) if balance == 26 else (70, 1.0))
+
+    def test_reroll_resume_does_not_pay_again(self):
+        lines = [line('桌边服务', 340, 250), line('知情者1/6', 320, 230),
+                 line('下一回合', 1203, 967), line('更换', 748, 967)]
+        for after in (55, 60, 49):
+            k = dict(name='好事之徒', blue=20, mult=1.0)
+            st = dict(knowers=[k], cur_round='12/14', shop_refresh=dict(round='12/14',count=1))
+            with patch.object(es_shop.pilot,'check'), patch.object(es_shop.pilot,'save'), \
+                 patch.object(es_shop.pilot,'log'), patch.object(es_shop.pilot,'click') as click, \
+                 patch.object(es_shop.look,'look',return_value=(lines,)), \
+                 patch.object(es_shop,'stable_money',side_effect=[60,None,after]), \
+                 patch.object(ValueShop,'choose',side_effect=[('reroll',None,None),('leave',None,None)]) as choose:
+                self.assertFalse(es_shop.shop(st))
+                self.assertTrue(es_shop.shop(st))
+                click.assert_called_once()
+                self.assertEqual(choose.call_args.args[-1], 2 if after == 55 else 1)
+                self.assertEqual(k['blue'], 40 if after == 55 else 20)
 
     def test_afu_six_keep_king(self):
         cards = 'KF QR QS JF TR TF 7R 3R'.split()
@@ -125,7 +150,8 @@ class EnhancedTests(unittest.TestCase):
         def pop(y, n):
             return [line('出售',511,y),line('4',442,y),line(n,548,y+43),line(desc[n],533,y+95)]
         # 5 held: the list pitch is 63 px (measured live), so knower 3 is at 280+3*63=469, knower 2 at 406
-        frames = [shop,pop(469,'加冕'),shop,pop(406,'流淌之冠'),[line('知情者4/6',340,232)]]
+        frames = [shop,pop(469,'加冕'),shop,pop(406,'流淌之冠'),
+                  [line('知情者A/6',340,232)], [line('知情者4/6',340,232)]]
         with patch.object(es_shop.look,'look',side_effect=[(f,) for f in frames]), patch.object(es_shop,'keep_popup_shot'), \
              patch.object(es_shop.pilot,'settled_balance',return_value=14), \
              patch.object(es_shop.pilot,'save'), patch.object(es_shop.pilot,'log'), \

@@ -78,7 +78,11 @@ def suit(a, l, t):
 
 def templates():
     out = {}
+    # Extra 720p samples supplement the native set only for matching captures.
+    size = getattr(sys.modules.get('capture'), 'last_size', None)
     for f in os.listdir(TPL):
+        if '_720_' in f and size != (1280, 720):
+            continue
         if f.endswith('.png'):
             # cv2.imread returns None for non-ASCII paths on Windows (e.g. a folder named 桌面),
             # which later fails matchTemplate with (-215) !_templ.empty(); decode from bytes instead.

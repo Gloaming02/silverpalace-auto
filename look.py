@@ -98,7 +98,7 @@ def look(region=None):
         cx = ox + (x0 + x1) / 2 / f; cy = oy + (y0 + y1) / 2 / f
         if 'UID' in l['t'].upper() or (cx < 420 and cy > 1035): continue  # account id corner: never read or log it
         lines.append(dict(t=clean(l['t']), cx=int(cx), cy=int(cy),
-                          fx=round((box['left'] + cx) / SCALE), fy=round((box['top'] + cy) / SCALE)))
+                          fx=round((box['left'] + cx * box['width'] / 1920) / SCALE), fy=round((box['top'] + cy * box['height'] / 1080) / SCALE)))
     return lines, box
 
 if __name__ == '__main__':
