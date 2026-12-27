@@ -89,6 +89,14 @@ class StrategyTests(unittest.TestCase):
         self.assertTrue(1 <= len(drop) <= 5)
         self.assertTrue(set(drop) <= set(range(1, 9)))
 
+    def test_low_ace_straight_and_skip(self):
+        import advise, score
+        self.assertEqual(score.classify(['AM', '2R', '3S', '4F', '5M']), '连环')
+        self.assertEqual(score.classify(['AM', '2M', '3M', '4M', '5M']), '族中秘闻')
+        st = dict(knowers=[dict(id='named', name='跳跃')], levels={}, plays=4, disc=3, seen=[])
+        self.assertEqual(advise.evaluate(['AM', '3R', '4S', '5F', '6M'], st)['牌型'], '连环')
+        self.assertEqual(advise.evaluate(['AM', '3M', '5M', '7M', '9M'], st)['牌型'], '族中秘闻')
+
 
 
 class TwoPlayTests(unittest.TestCase):
