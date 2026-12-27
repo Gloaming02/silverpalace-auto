@@ -23,8 +23,10 @@ class ExtraTests(unittest.TestCase):
             self.assertEqual(after['可信度']-before['可信度'],gain)
 
     def test_experimental_only(self):
-        ls=simulate.screen(self.shop)
-        self.assertFalse(market.offers(self.st,ls))
+        exp_shop = [dict(name='互斥集', price=4, desc='宿命'), None, None, None]
+        self.assertFalse(market.offers(self.st, simulate.screen(exp_shop)))
+        ls = simulate.screen(self.shop)
+        self.assertEqual([r[1] for r in market.offers(self.st, ls)], ['同乐之冠'])
         before=deepcopy(self.st)
         self.assertIsNone(pick(self.st,self.shop,3,3,'wide'))
         self.assertIsNone(pick(self.st,self.shop,8,2,'third'))
@@ -33,7 +35,7 @@ class ExtraTests(unittest.TestCase):
         self.assertFalse(rec.get('temporary'))
         self.assertEqual(rec['name'],'同乐之冠')
         self.assertEqual(self.st,before)
-        self.assertFalse(market.offers(self.st,ls))
+        self.assertFalse(market.offers(self.st, simulate.screen(exp_shop)))
         self.st['knowers']=[rec]
         self.assertIsNone(pick(self.st,self.shop,8,3,'third'))
         self.shop[0]['name']='镜中之冠'
