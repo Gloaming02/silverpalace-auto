@@ -144,8 +144,7 @@ def sell_knower(st, i, money, item_price):
             if shown == expected:
                 pilot.click(btn['cx'], btn['cy'], 1.3)
                 after = pilot.settled_balance(money + shown)
-                t = pilot.text(look.look()[0])
-                count = re.search(r'知情者(\d+)/(\d+)', t)
+                count = shop_count(look.look()[0])
                 if after != money + shown or not count or int(count[1]) != len(st['knowers'])-1:
                     raise SystemExit('出售结果未确认，停止')
                 st['knowers'].pop(i)
@@ -182,9 +181,20 @@ def shop_count(ls):
     return re.fullmatch(r'知情者([0-9])/([1-9])', pilot.text(zoom))
 
 
+def confirm_refresh(st, refresh):
+    market.record_refresh(st)
+    refresh['count'] += 1
+    del refresh['expected']
+    pilot.save(st)
+    return refresh['count']
+
+
 def shop(st):
     rnd = int(st['cur_round'].split('/')[0])
-    rerolls = 0
+    refresh = st.get('shop_refresh')
+    if not refresh or refresh['round'] != st['cur_round']:
+        refresh = st['shop_refresh'] = dict(round=st['cur_round'], count=0)
+    rerolls = refresh['count']
     for step in range(12):
         pilot.check()
         ls = look.look()[0]
@@ -208,6 +218,11 @@ def shop(st):
             money = stable_money()
         if money is None:
             return False
+        if 'expected' in refresh:
+            if money != refresh['expected']:
+                pilot.log('刷新扣款仍未确认，跳过本轮交易')
+                return True
+            rerolls = confirm_refresh(st, refresh)
         items = [parse_slot(ls, *xy) for xy in SLOTS]
         policy = ValueShop(st, money, rnd, TARGETS)
         kind, slot, i = policy.choose(items, rerolls)
@@ -217,13 +232,14 @@ def shop(st):
         if kind == 'reroll':
             if not any(l['t'].strip() == '更换' and abs(l['cx']-748)<25 and abs(l['cy']-967)<25 for l in ls):
                 return True
-            pilot.click(*REROLL, 1.55)
-            if stable_money() != money - 4 - rerolls:
-                pilot.log('更换未确认')
-                return False
-            market.record_refresh(st)
+            # Persist before clicking so a retry cannot pay for another refresh.
+            refresh['expected'] = money - 4 - rerolls
             pilot.save(st)
-            rerolls += 1
+            pilot.click(*REROLL, 1.55)
+            if stable_money() != refresh['expected']:
+                pilot.log('更换未确认，重新核对余额')
+                return False
+            rerolls = confirm_refresh(st, refresh)
             continue
         item = items[slot]
         x, y = SLOTS[slot]

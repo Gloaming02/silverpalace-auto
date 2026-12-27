@@ -171,7 +171,7 @@ def _main():
                 try: os.utime(root / 'auto.log')  # waiting, not hung: keeps the 45 s watchdog quiet
                 except OSError: pass
                 nap(1.5); continue
-            if str(e).startswith((capture.SIZE_ERR, '模板缺失')): return log('STOP', e)  # retrying can't fix these
+            if str(e).startswith((capture.SIZE_ERR, '模板缺失', '出售结果未确认')): return log('STOP', e)  # retrying can't fix these
             errors += 1; log('出错，重试', errors, e)
             if str(e) == 'F8' or errors >= 6: return log('STOP', e)
             nap(2)
