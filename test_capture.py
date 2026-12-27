@@ -102,6 +102,20 @@ class RecogTests(unittest.TestCase):
             for glyph in templates:
                 self.assertEqual(recog.rank(glyph, scaled)[0], rank)
 
+    def test_uncertain_hand_reports_only_reliable_positions(self):
+        import pilot
+        hand = [dict(rank_conf=.8, suit_conf=.6) for _ in range(8)]
+        hand[5]['rank_conf'] = .79
+        self.assertFalse(pilot.confident(hand, 8))
+        with patch.object(capture, 'last_size', (1280,720)):
+            msg = pilot.hand_warning(hand, 8)
+            self.assertIn('第6张', msg)
+            self.assertIn('若游戏提供 1920×1080', msg)
+            self.assertIn('无遮挡后重试', msg)
+            self.assertIn('张数未确认', pilot.hand_warning(hand, 9))
+        with patch.object(capture, 'last_size', capture.SIZE):
+            self.assertNotIn('切换', pilot.hand_warning(hand, 8))
+
     def test_wrong_frame_size_reads_nothing(self):
         self.assertEqual(recog.read_hand(np.full((720, 1280, 3), 255, np.uint8)), [])
 

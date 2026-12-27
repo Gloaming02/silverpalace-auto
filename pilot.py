@@ -55,6 +55,19 @@ def confident(cards, expected=None):
     return (len(cards) >= 5 and (expected is None or len(cards) == expected)
             and all(c['rank_conf'] >= .8 and c['suit_conf'] >= .6 for c in cards))
 
+def hand_warning(cards, expected):
+    if len(cards) < 5 or (expected is not None and len(cards) != expected):
+        reason = '手牌张数未确认'
+    else:
+        pos = '、'.join(str(i) for i,c in enumerate(cards,1)
+                       if c['rank_conf'] < .8 or c['suit_conf'] < .6)
+        reason = f'从左数第{pos}张牌未识别清楚'
+    advice = '请等牌面稳定、无遮挡后重试'
+    if capture.last_size != capture.SIZE:
+        advice += '。若游戏提供 1920×1080，可停止任务后切换试试'
+    return f'{reason}，未出牌。{advice}'
+
+
 def verify_target(box, first, previous, full=None):
     from target_guard import confirmed_target
     value=confirmed_target(first,lambda:game.read_num(box,grab=True),previous,full,log)
@@ -86,7 +99,7 @@ def hand(st,ls):
         log('手牌识别',len(h),'界面张数',expected,'低置信位置',
             [(i,c['rank_conf'],float(c['suit_conf'])) for i,c in enumerate(h,1)
              if c['rank_conf']<.8 or c['suit_conf']<.6])
-        raise SystemExit('手牌不确定')
+        raise SystemExit(hand_warning(h, expected))
     st['unsure']=0
     if any(c['selected'] for c in h):raise SystemExit('已选牌，检查状态')
     cards=[c['card'] for c in h]
