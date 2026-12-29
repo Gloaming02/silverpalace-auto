@@ -63,6 +63,31 @@ Python 3.11，`pip install onnxocr-ppocrv6==0.0.1 onnxruntime opencv-python nump
 - `clicker.py` 管理员点击助手（127.0.0.1:47321）
 - `HANDOFF.md` 机制、攻略和交接说明
 
+## 模拟评测：改完策略先跑几百局
+
+不用打开游戏，就能在本地模拟红藤秘弈整局（发牌、出牌、弃牌、商店、过回合），批量测试策略。两个策略使用相同的种子逐局配对，除了比较总通关数，还能看到哪些局由负转胜、哪些局由胜转负。
+
+```
+python evaluate_mc.py --jobs 4 --runs 800 --out mc.csv
+python evaluate_extra.py --jobs 4 --runs 800 --policy wide --out wide.csv
+python compare_trials.py mc.csv wide.csv
+```
+
+上面的例子比较「多手推演」和「多手推演 + 前三回合放宽买卡」。只需 Python 3.10+，不用安装其他依赖。想先试跑，把两处 `--runs` 都改成 10。
+
+- `simulate.py` 整局模拟器，也可单独运行。加 `--log auto.log` 会从实机日志读取目标分等数值，并列出实机与模拟胜率
+- `evaluate_*.py` 各项策略实验，例如出牌推演、买卡、换卡和印章
+- `compare_trials.py` 按种子配对比较两份结果
+
+一次独立验证的结果（种子 2000–2299，每种配置 300 局）：
+
+| 配置 | 多手推演通关 | 放宽买卡通关 | 其中由胜转负 |
+|---|---:|---:|---:|
+| 阿芙 III | 213 | 220 | 6 |
+| 红蔷薇 VIII | 282 | 284 | 4 |
+
+商店概率、价格和部分奖励是假设值，**模拟胜率不等于实机胜率**，适合用来比较策略。表中是实验策略的历史结果，不代表当前版本的通关率。完整方法、更多实验和失败案例见 [OFFLINE_EVAL.md](OFFLINE_EVAL.md)。
+
 ## 声明
 
 非官方的个人自动化工具，与游戏开发商无关。使用前请确认符合游戏规则，风险自负。MIT 许可。
