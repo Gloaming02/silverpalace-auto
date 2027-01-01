@@ -2,11 +2,12 @@
 import ctypes
 import json
 import socket
-import time
 import tempfile
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
@@ -118,12 +119,12 @@ class GestureTests(InputTests):
 
     def test_switch_to_game_during_cleanup_stops_deactivation(self):
         def switch(h, msg, wp, lp):
-            if msg == 8:  # WM_KILLFOCUS
+            if msg == clicker.WM_KILLFOCUS:
                 self.fg = True
             return 1
         self.u.PostMessageW.side_effect = switch
         self.assertTrue(self.send()['ok'])
-        self.assertEqual(self.messages[-1], (8, 0, 0))
+        self.assertEqual(self.messages[-1], (clicker.WM_KILLFOCUS, 0, 0))
 
     def test_activation_failure_only_undoes_successful_messages(self):
         self.u.PostMessageW.side_effect = lambda h, m, w, lp: m != 6
@@ -344,6 +345,7 @@ class ProtocolTests(InputTests):
         self.replace(capture, 'find_window', lambda: 7)
         self.replace(capture, 'client_rect', lambda h: BOX)
         self.replace(capture, 'last_size', None)
+        self.u.GetForegroundWindow.return_value = 42
 
     def exchange(self, server, client):
         # A local pair, never the installed helper on 47321.
@@ -392,6 +394,15 @@ class ProtocolTests(InputTests):
         with self.assertRaisesRegex(act.BackgroundInputError, '旧助手'):
             self.exchange(legacy, lambda: act.act('click', 10, 20))
 
+    def test_helper_that_cannot_check_queued_focus_gets_no_input(self):
+        def legacy(s):
+            self.assertEqual(json.loads(s.recv(4096))['op'], 'ping')
+            old = dict(json.loads(act.BG_READY), background=3)
+            s.sendall(json.dumps(old).encode() + b'\n')
+            self.assertEqual(s.recv(4096), b'')
+        with self.assertRaises(act.BackgroundInputError):
+            self.exchange(legacy, lambda: act.act('click', 10, 20))
+
     def test_different_installation_cannot_miss_our_stop_file(self):
         with patch.object(clicker, 'BG_READY', act.ready_message(self.stop.parent / 'old' / 'card.stop')), \
              patch.object(clicker, 'handle') as handle:
@@ -400,12 +411,28 @@ class ProtocolTests(InputTests):
             handle.assert_not_called()
 
     def test_old_client_cannot_replay_uncertain_background_results(self):
-        # The original client treats every error as retryable, even after DOWN.
         with patch.object(clicker, 'handle') as handle:
             peer = Mock()
             peer.recv.return_value = b'{"op":"click","mode":"background","x":10,"y":20}'
             self.assertFalse(clicker.request(peer)['ok'])
             handle.assert_not_called()
+
+    def test_missing_or_invalid_game_foreground_never_reaches_input(self):
+        for extra in ({}, {'game_foreground': 'false'}, {'game_foreground': 0}):
+            with self.subTest(extra=extra), patch.object(clicker, 'bg_input', return_value=dict(ok=True)) as bg:
+                a, b = socket.socketpair()
+                with a, b, ThreadPoolExecutor(max_workers=1) as pool:
+                    a.settimeout(2)
+                    b.settimeout(2)
+                    task = pool.submit(clicker.request, b)
+                    a.sendall(json.dumps(act.BG_HELLO).encode())
+                    with a.makefile('rb') as stream:
+                        self.assertEqual(stream.readline(4096), act.BG_READY)
+                    payload = dict(op='click', mode='background', hwnd=7, x=10, y=20,
+                                   size=[1920, 1080], deadline=time.monotonic() + 8, **extra)
+                    a.sendall(json.dumps(payload).encode() + b'\n')
+                    self.assertFalse(task.result()['ok'])
+                bg.assert_not_called()
 
     def test_new_helper_uses_same_connection_and_keeps_logical_coordinates(self):
         self.replace(capture, 'client_rect', lambda h: dict(BOX, width=1280, height=720))
@@ -417,7 +444,7 @@ class ProtocolTests(InputTests):
                 payload = json.loads(stream.readline(4096))
             self.assertIn('deadline', payload)
             self.assertTrue(earliest <= payload.pop('deadline') <= time.monotonic() + act.BG_TIMEOUT)
-            self.assertEqual(payload, dict(op='drag', mode='background', hwnd=7,
+            self.assertEqual(payload, dict(op='drag', mode='background', hwnd=7, game_foreground=False,
                              x=960, y=540, x2=1800, y2=900, size=[1280, 720]))
             return dict(ok=True, mode='background')
         self.assertTrue(self.exchange(receive, lambda: act.act('drag', 960, 540, 1800, 900))['ok'])
@@ -461,6 +488,76 @@ class ProtocolTests(InputTests):
              patch.object(act, 'check_stop', side_effect=check):
             self.exchange(clicker.request, lambda: act.act('click', 10, 20))
         self.assertIsNone(pending[-1])
+
+    def queued_action(self, op, initial, queued):
+        self.u.GetForegroundWindow.return_value = initial
+        here = [OLD]
+        now = [0.0]
+        def read(ptr):
+            ptr._obj.x, ptr._obj.y = here[0]
+            return 1
+        def park(x, y):
+            here[0] = (x, y)
+            return 1
+        def sleep(dt):
+            now[0] += dt
+        self.u.GetCursorPos.side_effect = read
+        self.u.SetCursorPos.side_effect = park
+        self.replace(clicker, 'time', SimpleNamespace(sleep=sleep, monotonic=lambda: now[0]))
+        def respond(s):
+            self.assertTrue(s.recv(1, socket.MSG_PEEK))
+            self.u.GetForegroundWindow.return_value = queued
+            return clicker.request(s)
+        args = (100, 200, 200, 300) if op == 'drag' else (100, 200)
+        return self.exchange(respond, lambda: act.act(op, *args))
+
+    def test_game_takes_focus_in_queue_before_helper_reads_request(self):
+        for op in ('click', 'drag', 'move'):
+            with self.subTest(op=op):
+                with self.assertRaisesRegex(act.BackgroundInputError, '焦点'):
+                    self.queued_action(op, 42, 7)
+                self.u.SetCursorPos.assert_not_called()
+                self.u.PostMessageW.assert_not_called()
+
+    def test_queue_allows_switch_between_other_apps_and_unchanged_game(self):
+        for initial, queued in ((42, 99), (42, 42), (7, 7)):
+            with self.subTest(initial=initial, queued=queued):
+                self.u.PostMessageW.reset_mock()
+                self.assertTrue(self.queued_action('click', initial, queued)['ok'])
+                mouse = [c.args[1] for c in self.u.PostMessageW.call_args_list if c.args[1] in (MOVE, DOWN, UP)]
+                self.assertEqual(mouse, [MOVE, DOWN, UP])
+
+    def test_transient_game_focus_while_waiting_for_hello_invalidates_request(self):
+        foreground = [42]
+        seen = Event()
+        def active():
+            current = foreground[0]
+            if current == 7:
+                seen.set()
+            return current
+        self.u.GetForegroundWindow.side_effect = active
+        def server(s):
+            self.assertEqual(json.loads(s.recv(4096)), act.BG_HELLO)
+            foreground[0] = 7
+            seen.wait(0.5)
+            foreground[0] = 42
+            try:
+                s.sendall(act.BG_READY)
+                self.assertEqual(s.recv(4096), b'')
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                pass
+        with self.assertRaisesRegex(act.BackgroundInputError, '焦点'):
+            self.exchange(server, lambda: act.act('click', 10, 20))
+        self.assertTrue(seen.is_set())
+
+    def test_focus_change_after_client_send_is_rejected_by_helper(self):
+        def deliver(cmd, peer):
+            self.u.GetForegroundWindow.return_value = 7
+            return clicker.bg_input(cmd['op'], cmd, peer)
+        with patch.object(clicker, 'handle', side_effect=deliver), self.assertRaisesRegex(act.BackgroundInputError, '焦点'):
+            self.exchange(clicker.request, lambda: act.act('click', 10, 20))
+        self.u.SetCursorPos.assert_not_called()
+        self.u.PostMessageW.assert_not_called()
 
     def test_time_behind_the_handshake_counts_toward_expiry(self):
         now = [500.0]
@@ -506,7 +603,6 @@ class ProtocolTests(InputTests):
             self.exchange(disconnected, lambda: act.act('click', 10, 20))
 
     def campaign_step(self, reply):
-        # The word 鼠标 would previously trigger up to 120 retries in campaign.
         page = [dict(t='点击任意处继续')]
         with patch.object(campaign, 'f8', side_effect=[False, True]), patch.object(campaign, 'log') as log, \
              patch.object(campaign, 'watchdog'), patch.object(campaign.look, 'look', return_value=(page,)), \
