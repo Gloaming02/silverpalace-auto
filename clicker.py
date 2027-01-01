@@ -1,4 +1,5 @@
-"""Elevated click helper for SilverPalace. Listens on 127.0.0.1:47321 only.
+"""Elevated click helper for SilverPalace. Listens on 127.0.0.1:(47400 + Windows session id) only
+(main session -> 47401, RDP child session -> 47403 ...; a different desktop cannot see our windows).
 Accepts one JSON per connection: {"op":"click","x":cx,"y":cy} (game client px),
 {"op":"drag","x":..,"y":..,"x2":..,"y2":..}, {"op":"ping"}, {"op":"quit"}.
 Acts only while the SilverPalace window is in the foreground. Logs to clicker.log."""
@@ -140,19 +141,30 @@ def _giveback():
                 pass
 
 
+def vk_of(k):
+    """键盘按键名 -> 虚拟键码（给导航用：Tab 开功能轮盘、Esc 返回等）"""
+    if isinstance(k, int):
+        return k
+    return {
+        "tab": 0x09, "esc": 0x1B, "escape": 0x1B, "enter": 0x0D, "return": 0x0D, "space": 0x20,
+        "back": 0x08, "up": 0x26, "down": 0x28, "left": 0x25, "right": 0x27,
+        "alt": 0x12, "shift": 0x10, "ctrl": 0x11,
+    }.get(str(k).lower().strip()) or (ord(k.upper()) if isinstance(k, str) and len(k) == 1 and k.isalnum() else 0)
+
+
 def handle(cmd):
     op = cmd.get("op")
     if op == "frame":
         return shot(capture.find_window())
     if op == "ping":
         h, box, fg = game()
-        return dict(ok=True, fg=fg, box=box, pos=pos())
+        return dict(ok=True, fg=fg, box=box, pos=pos(), sid=capture.session_id())
     if op == "quit":
         return dict(ok=True, quit=True)
     h, box, fg = game()
     if not fg:
         remember()
-    elif op in ("click", "drag", "move"):
+    elif op in ("click", "drag", "move", "key"):
         touch()
     if not fg:  # bring the game forward (Alt tap lets SetForegroundWindow succeed)
         for _ in range(
@@ -179,6 +191,31 @@ def handle(cmd):
             return dict(ok=False, err="游戏不在前台，切换失败，未操作")
     if op == "focus":
         return dict(ok=True, fg=True)
+    if op == "key":
+        # {"op":"key","key":"tab"} 或 {"op":"key","keys":["alt","f"]}
+        names = cmd.get("keys") or [cmd.get("key")]
+        vks = [vk_of(k) for k in names]
+        if not all(vks):
+            return dict(ok=False, err="unknown key")
+        for v in vks:
+            u.keybd_event(v, 0, 0, 0)
+            time.sleep(0.05)
+        time.sleep(float(cmd.get("hold", 0.08)))
+        for v in reversed(vks):
+            u.keybd_event(v, 0, 2, 2)
+            time.sleep(0.03)
+        return dict(ok=True, key=vks, fg=True)
+    if op in ("keydown", "keyup"):
+        # 长按类菜单用：先 keydown，截图/悬停后再 keyup（分开两个连接）
+        names = cmd.get("keys") or [cmd.get("key")]
+        vks = [vk_of(k) for k in names]
+        if not all(vks):
+            return dict(ok=False, err="unknown key")
+        flag = 0 if op == "keydown" else 2
+        for v in vks:
+            u.keybd_event(v, 0, flag, 0)
+            time.sleep(0.04)
+        return dict(ok=True, key=vks, fg=True)
     size = box["width"], box["height"]
     if op not in ("click", "move", "drag") or tuple(cmd.get("size", capture.SIZE)) != size or not capture.supported(*size):
         return dict(ok=False, err="invalid mode or game size")
@@ -215,6 +252,12 @@ def handle(cmd):
 
 
 def main():
+    # 每个 Windows 会话只跑一个点击助手（本会话已有就不重复起，免得抢端口）
+    kernel = ctypes.windll.kernel32
+    kernel.CreateMutexW.restype = ctypes.c_void_p
+    mutex = kernel.CreateMutexW(None, False, r"Local\SilverPalaceClicker")
+    if not mutex or kernel.GetLastError() == 183:
+        return
     threading.Thread(target=_giveback, daemon=True).start()
     # Windows replaces a process's FIRST ShowWindow call with the show mode it was started with.
     # Started minimized, that first call would minimize the GAME, so spend it on a throwaway window.
@@ -226,7 +269,8 @@ def main():
         u.DestroyWindow(dummy)
     s = socket.socket()
     s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    s.bind(("127.0.0.1", 47321))
+    port = capture.clicker_port()  # 按 Windows 会话分开：主会话 47401，子会话 47403…
+    s.bind(("127.0.0.1", port))
     s.listen(1)
     try:
         if os.path.getsize(LOG) > 2_000_000:
@@ -234,7 +278,7 @@ def main():
     except OSError:
         pass
     with open(LOG, "a", encoding="utf-8") as log:
-        log.write(f"start admin={ctypes.windll.shell32.IsUserAnAdmin()}\n")
+        log.write(f"start admin={ctypes.windll.shell32.IsUserAnAdmin()} sid={capture.session_id()} port={port}\n")
         log.flush()
         while True:
             c, _ = s.accept()
@@ -243,7 +287,7 @@ def main():
                 try:
                     r = handle(json.loads(c.recv(4096).decode()))
                 except (Exception, SystemExit) as e:
-                    r = dict(ok=False, err=str(e) if isinstance(e, SystemExit) else repr(e))
+                    r = dict(ok=False, err=str(e) if isinstance(e, SystemExit) else repr(e), sid=capture.session_id())
                 data = r.pop("data", None)
                 if not (r.get("ok") and ("fg" in r or data)):  # skip successful ping/frame
                     log.write(json.dumps(r, ensure_ascii=False) + "\n")

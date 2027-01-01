@@ -35,3 +35,7 @@ sell_check_shots/
 release_check_shots/
 release_check.log
 *.out
+session/host/bin/
+session/host/obj/
+session/host/publish_sc/
+**/cache/onnxruntime/

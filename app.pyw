@@ -4,7 +4,7 @@
 咖啡工坊         : runs coffee/coffee.py elevated (日常营业, 第五关速刷, 第七关速刷 or 峰值营业)
 """
 
-import ctypes, json, os, re, socket, subprocess, sys, threading, time, tkinter as tk
+import ctypes, json, os, queue, re, socket, subprocess, sys, threading, time, tkinter as tk
 from ctypes import wintypes
 from pathlib import Path
 
@@ -26,6 +26,10 @@ def elevate():
     if h:  # already open (as administrator): just bring it forward
         ctypes.windll.user32.ShowWindow(h, 9)
         ctypes.windll.user32.SetForegroundWindow(h)
+        try:  # 窗口可能缩在托盘里（withdraw 后 ShowWindow 不一定弹得出来）：留个记号让它自己 show
+            (ROOT / "gui.show").touch()
+        except OSError:
+            pass
         return False
     if FROZEN:
         exe, args = sys.executable, ""
@@ -116,13 +120,80 @@ def game_status():
     return supported(r.right, r.bottom), f"{r.right} × {r.bottom}"
 
 
+def _my_session():
+    try:
+        k = ctypes.windll.kernel32
+        sid = wintypes.DWORD(0)
+        if k.ProcessIdToSessionId(k.GetCurrentProcessId(), ctypes.byref(sid)):
+            return int(sid.value) or 1
+    except Exception:
+        pass
+    return 1
+
+
+CLICKER_SESSION = _my_session()
+CLICKER_PORT = 47400 + CLICKER_SESSION  # 点击助手端口按 Windows 会话分开（同 capture.clicker_port）
+
+
 def clicker_up():
     try:
-        with socket.create_connection(("127.0.0.1", 47321), timeout=0.18) as s:
+        with socket.create_connection(("127.0.0.1", CLICKER_PORT), timeout=0.18) as s:
             s.sendall(b'{"op":"ping"}')
-            return bool(json.loads(s.recv(4096)).get("ok"))
+            r = json.loads(s.recv(4096))
+            return bool(r.get("ok")) and r.get("sid") in (None, CLICKER_SESSION)
     except (ValueError, OSError):
         return False
+
+
+# ---- 后台子会话（原生宿主 SilverPalaceSessionHost.exe，127.0.0.1:47322；脚本在 session\）----
+HOST_PORT = 47322
+SESSION = ROOT / "session"
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+
+def host_cmd(cmd, timeout=0.35):
+    """给子会话宿主发一条控制命令（一行文本 → 一行 JSON）；宿主没在跑返回 None。"""
+    try:
+        with socket.create_connection(("127.0.0.1", HOST_PORT), timeout=timeout) as s:
+            s.settimeout(timeout)
+            s.sendall((cmd + "\n").encode("utf-8"))
+            data = b""
+            while not data.endswith(b"\n") and len(data) < 4096:
+                chunk = s.recv(1024)
+                if not chunk:
+                    break
+                data += chunk
+            return json.loads(data.decode("utf-8", "replace").strip() or "null")
+    except (OSError, ValueError):
+        return None
+
+
+def host_status(timeout=0.35):
+    return host_cmd("status", timeout)
+
+
+def run_session_script(name, *args, timeout=480):
+    """后台跑 session\\ 下的 PowerShell 脚本（01_enter / 02_start …），返回 (rc, 输出文本)。"""
+    script = SESSION / name
+    if not script.is_file():
+        return 2, f"找不到 {script}"
+    try:
+        p = subprocess.run(
+            [
+                "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                "-File", str(script), *map(str, args),
+            ],
+            cwd=str(ROOT), capture_output=True, timeout=timeout,
+            creationflags=NO_WINDOW,
+        )
+        raw = (p.stdout or b"") + (p.stderr or b"")
+        try:
+            out = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            out = raw.decode("gbk", "replace")
+        return p.returncode, out.strip()
+    except (OSError, subprocess.TimeoutExpired) as e:
+        return 3, str(e)
 
 
 def tail(path, n=400):
@@ -153,6 +224,179 @@ def coffee_running():
         return pid_alive(int((COFFEE_DIR / "running.flag").read_text()))
     except (OSError, ValueError):
         return False
+
+
+# ---- 系统托盘图标（通知区域）：ctypes 直接调 Shell_NotifyIconW，不需要第三方库 ----
+class _GUID(ctypes.Structure):
+    _fields_ = [
+        ("Data1", wintypes.DWORD),
+        ("Data2", wintypes.WORD),
+        ("Data3", wintypes.WORD),
+        ("Data4", ctypes.c_ubyte * 8),
+    ]
+
+
+class _NOTIFYICONDATAW(ctypes.Structure):
+    _fields_ = [
+        ("cbSize", wintypes.DWORD),
+        ("hWnd", wintypes.HWND),
+        ("uID", wintypes.UINT),
+        ("uFlags", wintypes.UINT),
+        ("uCallbackMessage", wintypes.UINT),
+        ("hIcon", wintypes.HICON),
+        ("szTip", wintypes.WCHAR * 128),
+        ("dwState", wintypes.DWORD),
+        ("dwStateMask", wintypes.DWORD),
+        ("szInfo", wintypes.WCHAR * 256),
+        ("uVersion", wintypes.UINT),
+        ("szInfoTitle", wintypes.WCHAR * 64),
+        ("dwInfoFlags", wintypes.DWORD),
+        ("guidItem", _GUID),
+        ("hBalloonIcon", wintypes.HICON),
+    ]
+
+
+_WNDPROC = ctypes.WINFUNCTYPE(
+    ctypes.c_ssize_t, wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM
+)
+
+
+class _WNDCLASSW(ctypes.Structure):
+    _fields_ = [
+        ("style", wintypes.UINT),
+        ("lpfnWndProc", _WNDPROC),
+        ("cbClsExtra", ctypes.c_int),
+        ("cbWndExtra", ctypes.c_int),
+        ("hInstance", wintypes.HINSTANCE),
+        ("hIcon", wintypes.HICON),
+        ("hCursor", wintypes.HANDLE),
+        ("hbrBackground", wintypes.HANDLE),
+        ("lpszMenuName", wintypes.LPCWSTR),
+        ("lpszClassName", wintypes.LPCWSTR),
+    ]
+
+
+class TrayIcon:
+    """Windows 通知区域（系统托盘）图标：隐藏窗口 + 自己的消息循环（托盘线程）。
+
+    左键单击 / 双击 → events 队列里放 "show"；右键 → "menu"。
+    tkinter 只能在主线程里用，所以托盘线程只往 queue 里放事件，由 App 在主线程轮询取走。
+    """
+
+    WM_APP = 0x8000
+    WM_TRAY = WM_APP + 20
+    NIM_ADD, NIM_MODIFY, NIM_DELETE = 0, 1, 2
+    NIF_MESSAGE, NIF_ICON, NIF_TIP = 1, 2, 4
+    WM_LBUTTONUP, WM_LBUTTONDBLCLK, WM_RBUTTONUP, WM_CONTEXTMENU = 0x202, 0x203, 0x205, 0x7B
+
+    def __init__(self, icon_path, tip, events, class_name="SilverPalaceTrayWnd"):
+        self.icon_path = str(icon_path or "")
+        self.tip = tip
+        self.events = events
+        self.class_name = class_name
+        self.hwnd = None
+        self.ok = False
+        self._nid = None
+        self._wndproc = None
+        self._ready = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="tray-icon", daemon=True)
+
+    def start(self):
+        self._thread.start()
+        self._ready.wait(2.0)
+        return self.ok
+
+    # ---- 托盘线程 ----
+    def _run(self):
+        u, k = ctypes.windll.user32, ctypes.windll.kernel32
+        sh = ctypes.windll.shell32  # Shell_NotifyIconW 是 shell32.dll 的导出
+        u.DefWindowProcW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+        u.DefWindowProcW.restype = ctypes.c_ssize_t
+        u.CreateWindowExW.argtypes = [
+            wintypes.DWORD, wintypes.LPCWSTR, wintypes.LPCWSTR, wintypes.DWORD,
+            ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+            wintypes.HWND, wintypes.HMENU, wintypes.HINSTANCE, wintypes.LPVOID,
+        ]
+        u.CreateWindowExW.restype = wintypes.HWND
+        u.Shell_NotifyIconW = sh.Shell_NotifyIconW
+        u.Shell_NotifyIconW.argtypes = [wintypes.DWORD, ctypes.POINTER(_NOTIFYICONDATAW)]
+        u.Shell_NotifyIconW.restype = wintypes.BOOL
+        u.LoadImageW.argtypes = [
+            wintypes.HINSTANCE, wintypes.LPCWSTR, wintypes.UINT,
+            ctypes.c_int, ctypes.c_int, wintypes.UINT,
+        ]
+        u.LoadImageW.restype = wintypes.HANDLE
+        u.GetMessageW.argtypes = [ctypes.POINTER(wintypes.MSG), wintypes.HWND, wintypes.UINT, wintypes.UINT]
+        u.GetMessageW.restype = ctypes.c_int
+        u.TranslateMessage.argtypes = [ctypes.POINTER(wintypes.MSG)]
+        u.DispatchMessageW.argtypes = [ctypes.POINTER(wintypes.MSG)]
+
+        def proc(hwnd, msg, wp, lp):
+            if msg == self.WM_TRAY:
+                ev = lp & 0xFFFF
+                if ev in (self.WM_LBUTTONUP, self.WM_LBUTTONDBLCLK):
+                    self.events.put("show")
+                elif ev in (self.WM_RBUTTONUP, self.WM_CONTEXTMENU):
+                    self.events.put("menu")
+                return 0
+            if msg == 0x0002:  # WM_DESTROY
+                u.PostQuitMessage(0)
+                return 0
+            return u.DefWindowProcW(hwnd, msg, wp, lp)
+
+        self._wndproc = _WNDPROC(proc)  # 必须留引用，否则回调被回收
+        hinst = k.GetModuleHandleW(None)
+        cls = _WNDCLASSW()
+        cls.lpfnWndProc = self._wndproc
+        cls.hInstance = hinst
+        cls.lpszClassName = self.class_name
+        u.RegisterClassW(ctypes.byref(cls))
+        hwnd = u.CreateWindowExW(0, self.class_name, "SilverPalaceTray", 0, 0, 0, 0, 0, None, None, hinst, None)
+        if not hwnd:
+            self._ready.set()
+            return
+        self.hwnd = hwnd
+
+        hicon = 0
+        if self.icon_path:
+            hicon = u.LoadImageW(None, self.icon_path, 1, 0, 0, 0x10 | 0x40)  # IMAGE_ICON, LR_LOADFROMFILE | LR_DEFAULTSIZE
+        if not hicon:
+            hicon = u.LoadIconW(None, ctypes.c_void_p(32512))  # IDI_APPLICATION
+
+        nid = _NOTIFYICONDATAW()
+        nid.cbSize = ctypes.sizeof(_NOTIFYICONDATAW)
+        nid.hWnd = hwnd
+        nid.uID = 1
+        nid.uFlags = self.NIF_MESSAGE | self.NIF_ICON | self.NIF_TIP
+        nid.uCallbackMessage = self.WM_TRAY
+        nid.hIcon = hicon
+        nid.szTip = self.tip[:127]
+        self._nid = nid
+        self.ok = bool(u.Shell_NotifyIconW(self.NIM_ADD, ctypes.byref(nid)))
+        self._ready.set()
+        if not self.ok:
+            return
+
+        msg = wintypes.MSG()
+        while u.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            u.TranslateMessage(ctypes.byref(msg))
+            u.DispatchMessageW(ctypes.byref(msg))
+
+    def remove(self):
+        """删掉托盘图标并结束托盘线程的消息循环（退出软件时调用）。"""
+        if self._nid is not None:
+            try:
+                ctypes.windll.shell32.Shell_NotifyIconW(self.NIM_DELETE, ctypes.byref(self._nid))
+            except Exception:
+                pass
+            self.ok = False
+        if self.hwnd:
+            try:
+                u = ctypes.windll.user32
+                u.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+                u.PostMessageW(self.hwnd, 0x0010, 0, 0)  # WM_CLOSE → DestroyWindow → WM_DESTROY → 退出消息循环
+            except Exception:
+                pass
 
 
 class Button(tk.Canvas):
@@ -371,6 +615,7 @@ class App(tk.Tk):
         self.proc = None
         self.page = "card"
         self.busy = False
+        self._sub_result = None  # 子会话启动线程的结果，由主线程 tick() 取走（tkinter 不能跨线程调）
         self.pending = 0
         self.restart_timer = None
         self.first = True
@@ -378,12 +623,20 @@ class App(tk.Tk):
         self.enhanced = tk.BooleanVar(value=False)
         self.verify_selection = tk.BooleanVar(value=True)
         self.rewards = tk.BooleanVar(value=True)
+        # 后台子会话：默认不勾选（要子会话模式请手动勾上）；宿主状态照常读来显示
+        self.host = host_status()
+        self.subsession = tk.BooleanVar(value=False)
         self.log_key = None
         self.demo = "--preview" in sys.argv
         self.valid = False
         self.started, self.started_at = time.time(), time.strftime("%H:%M:%S")
         self.link = False
         self.last_watch = 0
+        self._quitting = False  # 托盘「退出软件」正在停任务 / 断开子会话
+        self._leaving = False   # 托盘「退出子窗口」进行中
+        self._leave_done = None  # 后台线程跑完 04_leave.ps1 的结果，由 tick() 取走
+        self._tray_events = queue.Queue()
+        self._tray = None
         self.minsize(504, 640)
         self.geometry(self.place())
         self.protocol("WM_DELETE_WINDOW", self.close)
@@ -393,6 +646,8 @@ class App(tk.Tk):
         )
         if ico:
             self.iconbitmap(default=str(ico))
+        self.init_tray(ico)
+        self.bind("<Unmap>", self._on_unmap)
         try:
             ctypes.windll.dwmapi.DwmSetWindowAttribute(
                 ctypes.windll.user32.GetParent(self.winfo_id()),
@@ -492,6 +747,21 @@ class App(tk.Tk):
         self.help = label(self.settings, "操作说明", 15, MUTED, cursor="hand2")
         self.help.pack(side="right")
         self.help.bind("<Button-1>", self.inspect)
+        # ---- 后台子会话（同账户原生子会话；宿主隐藏运行，可只读预览）----
+        self.sub_row = row(main, top=10)
+        self.sub_chk = tk.Checkbutton(
+            self.sub_row, text="后台子会话", variable=self.subsession, command=self.on_sub_toggle,
+        )
+        self.sub_chk.config(
+            bg=BG, selectcolor=CARD, fg=TEXT, activebackground=BG, activeforeground=GOLD,
+            font=font(16, True), highlightthickness=0, bd=0, cursor="hand2",
+        )
+        self.sub_chk.pack(side="left")
+        self.sub_hint = label(self.sub_row, "", 13, MUTED)
+        self.sub_hint.pack(side="left", padx=(8, 0))
+        self.preview_btn = label(self.sub_row, "预览窗口", 13, GOLD, cursor="hand2")
+        self.preview_btn.pack(side="right")
+        self.preview_btn.bind("<Button-1>", self.toggle_preview)
         actions = row(main, top=12)
         self.start_btn = Button(actions, "开始竞秘", self.start, True)
         self.start_btn.pack(side="left", fill="x", expand=True)
@@ -568,13 +838,165 @@ class App(tk.Tk):
         h = min(810, r.bottom - 65)
         return f"{w}x{h}+{r.right-w-18}+24"
 
-    def close(self):
+    def save_geometry(self):
         if self.state() == "normal" and not self.demo:
             try:
                 self.WIN_FILE.write_text(self.geometry())
             except OSError:
                 pass
+
+    # ---------------- 系统托盘图标（通知区域） ----------------
+
+    def init_tray(self, ico):
+        """建托盘图标（ctypes Shell_NotifyIconW）；建不出来就退回原样：关窗口 = 退出。"""
+        try:
+            self._tray = TrayIcon(ico, "SilverPalace 自动助手", self._tray_events)
+            if not self._tray.start():
+                self._tray = None
+        except Exception:
+            self._tray = None
+        if self._tray:
+            self.tray_menu = self._build_tray_menu()
+            self.after(120, self._poll_tray)
+
+    def _build_tray_menu(self):
+        m = tk.Menu(self, tearoff=0, postcommand=self._refresh_tray_menu)
+        m.add_command(label="打开主界面", command=self.show_window)
+        m.add_separator()
+        m.add_command(label="打开子窗口", command=self.preview_on)
+        m.add_command(label="隐藏子窗口", command=self.preview_off)
+        m.add_command(label="退出子窗口", command=self.exit_subwindow)
+        m.add_separator()
+        m.add_command(label="退出软件", command=self.quit_app)
+        return m
+
+    def _refresh_tray_menu(self):
+        """右键弹出前按宿主状态灰掉不可用的项。"""
+        h = host_status(0.4) or self.host or {}
+        on = h.get("state") == "connected"
+        try:
+            self.tray_menu.entryconfigure(2, state="normal" if on else "disabled")  # 打开子窗口
+            self.tray_menu.entryconfigure(3, state="normal" if on and h.get("preview") else "disabled")  # 隐藏子窗口
+            self.tray_menu.entryconfigure(4, state="normal" if on else "disabled")  # 退出子窗口
+        except tk.TclError:
+            pass
+
+    def _poll_tray(self):
+        """主线程轮询托盘线程放进来的事件（tkinter 不能从别的线程调用）。"""
+        if not self._tray:
+            return
+        try:
+            while True:
+                ev = self._tray_events.get_nowait()
+                if ev == "show":
+                    self.show_window()
+                elif ev == "menu":
+                    self.popup_tray_menu()
+        except queue.Empty:
+            pass
+        self.after(120, self._poll_tray)
+
+    def popup_tray_menu(self):
+        x, y = self.winfo_pointerxy()
+        try:
+            self.tray_menu.tk_popup(x, y)
+        finally:
+            try:
+                self.tray_menu.grab_release()
+            except tk.TclError:
+                pass
+
+    def show_window(self):
+        self.deiconify()
+        try:
+            self.state("normal")
+        except tk.TclError:
+            pass
+        self.lift()
+        self.focus_force()
+
+    def hide_to_tray(self):
+        """最小化 / 关窗口 → 藏到托盘（任务照常跑）；点托盘图标或「打开主界面」回来。"""
+        self.save_geometry()
+        self.withdraw()
+
+    def _on_unmap(self, event=None):
+        # 点最小化按钮（窗口变 iconic）→ 藏到托盘，任务栏不留按钮
+        if event is not None and event.widget is not self:
+            return
+        if self._tray and not self._quitting and self.state() == "iconic":
+            self.withdraw()
+
+    def close(self):
+        """窗口右上角 X：有托盘时 = 隐藏到托盘；真正退出走托盘右键「退出软件」。"""
+        if self._tray and not self._quitting:
+            return self.hide_to_tray()
+        self.save_geometry()
+        if self._tray:
+            try:
+                self._tray.remove()
+            except Exception:
+                pass
         self.destroy()
+
+    def preview_on(self):
+        if self.host is None and host_status() is None:
+            return self.toast("子会话宿主没在运行（先点开始或运行 01_enter.ps1）")
+        host_cmd("readonly on")
+        host_cmd("preview on")
+        self.host = host_status()
+        self.refresh()
+
+    def preview_off(self):
+        if self.host is None and host_status() is None:
+            return self.toast("子会话宿主没在运行")
+        host_cmd("preview off")
+        self.host = host_status()
+        self.refresh()
+
+    def exit_subwindow(self):
+        """托盘「退出子窗口」：停任务 + 断开并注销子会话（游戏一起关，同 04_leave.ps1）。界面不关。"""
+        if self._leaving or self._quitting:
+            return
+        h = host_status(0.4) or self.host or {}
+        if h.get("state") != "connected":
+            self.toast("子会话没在运行")
+            return self.refresh()
+        self._leaving = True
+        self.toast("正在退出子窗口：停止任务并注销子会话（游戏会关闭）…")
+        self.refresh()
+        threading.Thread(target=self._leave_worker, args=("leave",), daemon=True).start()
+
+    def quit_app(self):
+        """托盘「退出软件」：停任务 + 退出子会话（注销，游戏一起关）+ 关闭界面。"""
+        if self._quitting:
+            return
+        h = host_status(0.4) or self.host or {}
+        if h.get("state") == "connected" or self.card_active() or coffee_running():
+            self._quitting = True
+            self.toast("正在退出：停止任务并注销子会话（游戏会关闭）…")
+            self.refresh()
+            threading.Thread(target=self._leave_worker, args=("quit",), daemon=True).start()
+            return
+        self._do_quit()
+
+    def _leave_worker(self, what):
+        """后台线程：04_leave.ps1 = 写停止标志 → job.txt=stop → 注销子会话并断开；结果交给 tick()（不能跨线程碰 tk）。"""
+        rc, out = run_session_script("04_leave.ps1", timeout=180)
+        self._leave_done = (what, rc)
+
+    def _do_quit(self):
+        self._quitting = True
+        self.save_geometry()
+        if self._tray:
+            try:
+                self._tray.remove()
+            except Exception:
+                pass
+        try:
+            self.destroy()
+        except tk.TclError:
+            pass
 
     def cancel_restart(self):
         if self.restart_timer is not None:
@@ -641,6 +1063,14 @@ class App(tk.Tk):
         info += "\n点击助手    " + (
             "已连接" if self.link else "开始竞秘时请求管理员权限"
         )
+        h = self.host or {}
+        if self.host is None:
+            subline = "未启动（勾选「后台子会话」后点开始会自动连接）"
+        elif h.get("state") == "connected":
+            subline = f"已连接 · pid {h.get('pid', '?')}" + (" · 预览中" if h.get("preview") else "")
+        else:
+            subline = str(h.get("state") or "未连接")
+        info += "\n子会话      " + subline
         info += "\n运行目录    " + ("可写" if self.valid else "请解压到可写目录")
         info += "\n\n请使用简体中文，推荐窗口或无边框模式。\n推荐 1920×1080。若游戏没有此选项，可用 1280×720 等 16:9 分辨率。\n切换分辨率前请先停止任务。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，领奖会消耗行程，不自动补充。日常营业会消耗空闲行程领取奖励。\n第五关速刷做三杯，轻点加热。第七关速刷做五杯，控制精准火候。两种速刷都会退出领奖并重开。耗时为实测估算，受加载速度和帧率影响。峰值营业按当前选择领奖。消耗以游戏显示为准。\n循环模式在行程不足时停止，不自动补充。"
         messagebox.showinfo("环境检查与操作说明", info, parent=self)
@@ -733,6 +1163,8 @@ class App(tk.Tk):
             or self.pending > time.monotonic()
         ):
             return self.toast("请先停止正在运行的任务")
+        if self.subsession.get():
+            return self.start_sub()
         ok, desc = game_status()
         if not ok or not self.valid:
             self.note("没有启动：" + ("程序所在文件夹不能写入，请解压到桌面或 D 盘等普通文件夹"
@@ -791,6 +1223,89 @@ class App(tk.Tk):
         self.busy = False
         self.refresh()
 
+    # ---------------- 后台子会话（另一个 Windows 登录会话） ----------------
+
+    def on_sub_toggle(self):
+        self.refresh()
+        if self.subsession.get() and self.host is None:
+            self.toast("已选后台子会话：点「开始」时会自动启动并连接子会话")
+
+    def toggle_preview(self, event=None):
+        """切换子会话的只读预览窗口（宿主内嵌 RDP 控件窗口本身，原生画面）。"""
+        if self.host is None and host_status() is None:
+            return self.toast("子会话宿主没在运行（先点开始或运行 01_enter.ps1）")
+        if (self.host or {}).get("preview"):
+            self.preview_off()
+        else:
+            self.preview_on()
+
+    def sub_job_name(self):
+        if self.page == "card":
+            return "card"
+        return {"daily": "coffee", "fast": "fast", "fast3": "fast3", "peak": "peak"}.get(self.mode.get(), "coffee")
+
+    def sub_extra_args(self, job):
+        """把界面上的竞秘选项转给 bg.py run card。"""
+        if job != "card":
+            return ""
+        args = [
+            "--rewards" if self.rewards.get() else "--no-rewards",
+            "--enhanced" if self.enhanced.get() else "--classic",
+        ]
+        if not self.verify_selection.get():
+            args.append("--skip-selection-check")
+        return " ".join(args)
+
+    def start_sub(self):
+        if not (SESSION / "02_start.ps1").is_file():
+            return self.note("没有启动：找不到 session\\02_start.ps1（后台子会话脚本）")
+        job = self.sub_job_name()
+        extra = self.sub_extra_args(job)
+        self.busy = True
+        self.refresh()
+        self.toast("子会话：正在连接并投递任务…")
+
+        def work():
+            # 线程里只做网络/子进程，不碰任何 tk 控件：结果放 _sub_result，主线程 tick() 取走
+            h = host_status(0.4)
+            if not (h and h.get("state") == "connected"):
+                run_session_script("01_enter.ps1")  # 启动宿主 / 重连（最多约 90 秒）
+                h = host_status(0.4)
+            if not (h and h.get("state") == "connected"):
+                self._sub_result = (False, "子会话没有连上（看 logs\\session_host.log）")
+                return
+            args = ["-Job", job] + (["-Extra", extra] if extra else [])
+            rc, out = run_session_script("02_start.ps1", *args, timeout=1000)
+            ok = rc == 0 and "started job=" in out
+            tail_line = next((l.strip() for l in reversed(out.splitlines()) if l.strip()), f"rc={rc}")
+            msg = ("子会话任务已启动：" + job) if ok else ("子会话启动失败：" + tail_line[:70])
+            self._sub_result = (ok, msg)
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def sub_done(self, ok, msg):
+        self.busy = False
+        if ok:
+            self.toast(msg)
+        else:
+            self.note("没有启动：" + msg)
+        self.refresh()
+
+    def stop_sub(self):
+        """子会话里停任务：和 session\\03_stop.ps1 一样写三个停止标志，bg.py 看门进程会优雅收尾。"""
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        for p in (ROOT / "bg.stop", ROOT / "card.stop"):
+            try:
+                p.write_text(stamp, encoding="utf-8")
+            except OSError:
+                pass
+        try:
+            (COFFEE_DIR / "stop.flag").write_text("stop", encoding="utf-8")
+        except OSError:
+            pass
+        self.toast("已请求停止（子会话运行器）")
+        self.refresh()
+
     def wait_helper(self):
         if not self.busy:
             return
@@ -805,7 +1320,7 @@ class App(tk.Tk):
         else:
             why = self.crash_text("clicker")
             self.note("启动失败：点击助手 18 秒没有响应。"
-                      + (f"原因：{why}" if why else "可能被杀毒软件拦截，或本机端口 47321 被占用。请把本程序加入杀毒软件信任后重试。"))
+                      + (f"原因：{why}" if why else "可能被杀毒软件拦截，或本机端口被其他程序占用。请把本程序加入杀毒软件信任后重试。"))
         self.busy = False
         self.refresh()
 
@@ -839,6 +1354,8 @@ class App(tk.Tk):
             self.busy = False
             self.refresh()
             return self.toast("已取消启动")
+        if self.subsession.get():
+            return self.stop_sub()
         card_on, coffee_on = self.card_active(), coffee_running()
         if coffee_on or (self.page == "coffee" and not card_on):  # stop what is running, whichever tab is shown
             (COFFEE_DIR / "stop.flag").write_text("stop")
@@ -875,7 +1392,8 @@ class App(tk.Tk):
     def restart(self):
         self.stop()
 
-        deadline = time.monotonic() + 15
+        # 子会话里 bg.py 的看门进程最多等 45 s 收尾，所以多给点时间
+        deadline = time.monotonic() + (70 if self.subsession.get() else 15)
         def wait_stop():
             self.restart_timer = None
             if self.page != "card" or time.monotonic() > deadline:
@@ -892,11 +1410,22 @@ class App(tk.Tk):
         active = self.card_active()
         coffee = coffee_running() or self.pending > time.monotonic()
         running = active if card else coffee
+        sub = bool(self.subsession.get())
+        h = self.host or {}
         ready, desc = game_status()
-        self.status.config(
-            text=desc + ("   ·   助手在线" if self.link else ""),
-            fg=GREEN if ready else GOLD,
-        )
+        if sub:
+            state = h.get("state")
+            if self.host is None:
+                stxt, scol = "子会话 · 未启动（开始自动连接）", GOLD
+            elif state == "connected":
+                stxt, scol = "子会话 · 已连接" + (" · 预览中" if h.get("preview") else ""), GREEN
+            elif state in ("connecting", "retrying"):
+                stxt, scol = "子会话 · 连接中…", GOLD
+            else:
+                stxt, scol = "子会话 · 未连接", GOLD
+        else:
+            stxt, scol = desc + ("   ·   助手在线" if self.link else ""), GREEN if ready else GOLD
+        self.status.config(text=stxt, fg=scol)
         if card:
             start_title = "开始竞秘"
             self.reward_hint.config(text="消耗行程，不自动补充")
@@ -917,12 +1446,34 @@ class App(tk.Tk):
                 "只读预览  ·  不会操作游戏"
                 if self.demo
                 else (
-                    "运行时请勿移动鼠标或最小化游戏"
-                    if ready
-                    else "请使用简体中文和 16:9 画面，最低 1280×720"
+                    "子会话模式：任务在原生子会话里运行，主会话鼠标不受影响"
+                    if sub
+                    else (
+                        "运行时请勿移动鼠标或最小化游戏"
+                        if ready
+                        else "请使用简体中文和 16:9 画面（最低 1280×720），或勾选「后台子会话」"
+                    )
                 )
             )
         )
+        if self.host is None:
+            sub_hint = (
+                "开始前自动启动并连接（同账户原生子会话，隐藏运行）"
+                if sub
+                else "勾选后：任务改在子会话里跑，主会话不动鼠标"
+            )
+            preview_txt = "预览窗口"
+        else:
+            state = h.get("state")
+            if state == "connected":
+                sub_hint = "任务在原生子会话里跑，主会话鼠标不受影响" if sub else "子会话宿主空闲（已连接）"
+            elif state in ("connecting", "retrying", "starting"):
+                sub_hint = "正在连接子会话…"
+            else:
+                sub_hint = "子会话未连接，开始时会自动重连"
+            preview_txt = "隐藏预览" if h.get("preview") else "预览窗口"
+        self.sub_hint.config(text=sub_hint)
+        self.preview_btn.config(text=preview_txt)
         for c in [self.reward, self.smart, self.verify, *self.controls]:
             c.config(state="disabled" if running or self.busy else "normal")
         for m in self.mode_cards:
@@ -1001,6 +1552,13 @@ class App(tk.Tk):
             self.log.see("end")
 
     def tick(self):
+        flag = ROOT / "gui.show"
+        if flag.exists():
+            try:
+                flag.unlink()
+            except OSError:
+                pass
+            self.show_window()
         if self.first:
             try:
                 with tempfile.TemporaryFile(dir=ROOT):
@@ -1009,7 +1567,20 @@ class App(tk.Tk):
             except OSError:
                 self.valid = False
             self.first = False
+        result, self._sub_result = self._sub_result, None
+        if result is not None:
+            self.sub_done(*result)
+        done, self._leave_done = self._leave_done, None
+        if done is not None:
+            what, rc = done
+            if what == "quit":
+                return self._do_quit()
+            self._leaving = False
+            self.toast(
+                "已退出子窗口：任务已停止，子会话已注销（游戏已关闭）" if rc == 0 else f"退出子窗口失败（rc={rc}），看 logs 或运行 session\\04_leave.ps1"
+            )
         self.link = clicker_up() if game_status()[0] else False
+        self.host = host_status()
         self.refresh()
         self.after(1200, self.tick)
 
@@ -1101,6 +1672,10 @@ if __name__ == "__main__":
             if h:
                 u.ShowWindow(h, 9)
                 u.SetForegroundWindow(h)
+            try:  # 已在跑的那份可能缩在托盘里：让它自己弹出来
+                (ROOT / "gui.show").touch()
+            except OSError:
+                pass
             sys.exit()
         try:
             App().mainloop()

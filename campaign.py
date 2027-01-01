@@ -2,7 +2,7 @@
 - win  : 结算 (never 红藤尽头) -> continue -> 跳过 (never claim) -> 退出 -> next difficulty -> 开始竞秘
 - loss : 重新挑战 straight away (never claim)
 - 行程不足/补充 popup: always 取消
-- character fully cleared (已通关 3/3): advance unless --one-character was requested
+- character fully cleared (已通关 N/N, e.g. 8/8): advance unless --one-character was requested
 Stops on F8, 5 losses in a row, or 6 consecutive errors. Log: auto.log"""
 import ctypes, json, re, sys, time
 import os
@@ -33,6 +33,15 @@ def character_rules(t):
     moon_feather = '库拉蒂' in t or ('26张月亮' in t and '26张羽毛' in t)
     return dict(no_face='没有人物' in t, moon_feather=moon_feather)
 
+def cleared(t):
+    """Character page「已通关 X/Y」→ (X, Y). OCR may split the label and numbers, so allow a few chars / separators between."""
+    m = re.search(r'已通.{0,3}?(\d{1,2})\|?[/／]\|?(\d{1,2})', t)
+    return (int(m[1]), int(m[2])) if m else (0, 0)
+
+def all_cleared(t):
+    done, total = cleared(t)
+    return total > 0 and done >= total
+
 def new_run():
     old = advise.load_state()
     st = dict(levels={}, knowers=[], seals=[], last_discards=3, max_disc=old.get('max_disc', 3),
@@ -44,7 +53,7 @@ def new_run():
     pilot.save(st)
 
 # fixed button centres (game client px), measured from screenshots: OCR only decides WHICH page, never where to click
-FIX = {'挑战': (1680, 950), '开始竞秘': (1666, 986), '右箭头': (1844, 530), '结算': (699, 969), '跳过': (706, 989),
+FIX = {'挑战': (1680, 950), '开始竞秘': (1666, 986), '右箭头': (1858, 527), '左箭头': (58, 526), '结算': (699, 969), '跳过': (706, 989),
        '取消': (788, 763), '继续': (960, 900)}
 
 def watchdog():
@@ -98,6 +107,8 @@ def _main():
                 if not cancel:return log('STOP 未识别取消，不购买')
                 tried=True
                 click(cancel['cx'],cancel['cy'],2);log('取消补充，不购买');continue
+            if btn(ls, '继续游戏'):  # 关卡选择页：有未完成的一局（上次中途停下），点继续游戏接着打
+                b = btn(ls, '继续游戏'); log('关卡选择，点继续游戏'); click(b['cx'], b['cy'], 6); continue
             if '红藤尽头' in t and btn(ls, '结算'):
                 log('通关，点结算'); last = 'win'; losses = 0; click(*FIX['结算'], 5); continue
             if ('点击空白处继续' in t or '点击任意处继续' in t) and '回合' not in t:
@@ -136,16 +147,17 @@ def _main():
                 tried=False;last=None
                 new_run(); log('开新局', re.search(r'难度\S{0,4}', t)[0] if re.search(r'难度\S{0,4}', t) else ''); click(*FIX['开始竞秘'], 6); continue
             if btn(ls, '挑战'):  # character page (OCR often garbles 已通关 into 已通）)
-                if re.search(r'已通.?(?:3[/／]3|8[/／]8)', t):  # character done: right arrow (1844,530) -> next character
+                if all_cleared(t):  # character done (已通关 N/N，如 8/8 或 3/3): right arrow (1858,527) -> next character
                     if '--one-character' in sys.argv: return log('角色全通，停止')
-                    for hop in range(8):  # skip every character that is already done; stop at a locked one
+                    for hop in range(8):  # skip every character that is already cleared; stop at a locked one
                         click(*FIX['右箭头'], 3); ls2 = t2 = None
                         for _ in range(3):  # the slide animation can take a moment
                             ls2 = look.look()[0]; t2 = text(ls2)
                             if btn(ls2, '挑战') or re.search('未解锁|解锁条件', t2): break
                             time.sleep(1.5)
                         if re.search('未解锁|解锁条件', t2): return log('STOP 下一个角色未解锁，全部角色已打完')
-                        if btn(ls2, '挑战') and not re.search(r'已通.?(?:3[/／]3|8[/／]8)', t2): break
+                        log('切角色', hop + 1, cleared(t2), t2[:90])
+                        if btn(ls2, '挑战') and not all_cleared(t2): break
                     else:
                         from PIL import Image, ImageDraw; im = Image.open(look.SHOT).convert('RGB'); ImageDraw.Draw(im).rectangle((0, im.height - 45, 420, im.height), fill=0); im.save(root / 'char_done.png')
                         return log('STOP 切换下一个角色失败（看 char_done.png）')

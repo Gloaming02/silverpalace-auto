@@ -14,6 +14,8 @@
   <a href="#项目结构">项目结构</a>
 </p>
 
+> 本仓库另带「后台子会话」扩展版（同账户原生子会话、单文件安装器、选解压位置、托盘、清理/卸载脚本），说明见 [README_后台子会话.md](README_后台子会话.md)。
+
 ## 特性
 
 - **蒙特卡洛推演**：随机抽取未知牌序，把每个候选出法打到回合结束，比较过关次数
@@ -143,7 +145,7 @@ pythonw -I -X utf8 app.pyw
 - `es_play.py` / `es_value.py` / `es_shop.py` E_s 的出牌推演、买卡估值和商店操作
 - `simulate.py` 整局模拟器，`shop_model.py` 商店模型，`evaluate_roles.py` 各角色胜率，其他 `evaluate_*.py` 早期策略实验，`compare_trials.py` 逐局配对比较
 - `look.py` 文字识别（PP-OCRv6 small，Windows OCR 兜底）、`capture.py` 后台截图、`recog.py` 手牌识别
-- `clicker.py` 管理员点击助手（127.0.0.1:47321）
+- `clicker.py` 管理员点击助手（按 Windows 会话分端口：主会话 127.0.0.1:47401，子会话 47400+会话号）
 - `HANDOFF.md` 机制、攻略和交接说明
 
 ## 声明
