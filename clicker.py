@@ -280,7 +280,9 @@ def bg_input(op, cmd, peer=None):
     try:
         check()
         window = game()
-        h, box, _ = window
+        h, box, fg = window
+        if cmd.get("game_foreground", fg) is not fg:
+            raise RuntimeError("游戏窗口焦点已改变，已取消操作")
         size = box["width"], box["height"]
         if (h != cmd.get("hwnd") or u.IsIconic(h) or not capture.supported(*size)
                 or tuple(cmd.get("size", ())) != size):
@@ -451,6 +453,8 @@ def request(c):
             return dict(ok=False, err="invalid background operation")
         if "deadline" not in cmd:
             return dict(ok=False, mode="background", sent=0, err="后台请求缺少时限")
+        if type(cmd.get("game_foreground")) is not bool:
+            return dict(ok=False, mode="background", sent=0, err="后台请求缺少有效的游戏焦点状态")
         return handle(cmd, c)
     if cmd.get("mode") == "background":
         # An older campaign would retry even a result marked uncertain.

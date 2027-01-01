@@ -1,6 +1,6 @@
 """Send a command to the elevated clicker. Usage: act.py ping | click X Y | drag X Y X2 Y2 | move X Y | quit [--input=background]
 X/Y are game client pixels (as printed by look.py in c(...))."""
-import hashlib, json, socket, sys, time
+import hashlib, json, select, socket, sys, time
 from pathlib import Path
 
 def front():
@@ -20,7 +20,7 @@ def _scope(stop_file):
 
 
 def ready_message(stop_file):
-    return json.dumps({'background': 3, 'scope': _scope(stop_file)}).encode() + b'\n'
+    return json.dumps({'background': 4, 'scope': _scope(stop_file)}).encode() + b'\n'
 
 
 # The helper can outlive the GUI. Both must watch the same stop file.
@@ -38,21 +38,37 @@ def check_stop():
         raise SystemExit('F8')
 
 
+def _game_foreground(hwnd):
+    import ctypes
+    return ctypes.windll.user32.GetForegroundWindow() == hwnd
+
+
+def _wait_ready(s, cmd, deadline):
+    ready = b''
+    while ready != BG_READY:
+        if select.select([s], [], [], 0.03)[0]:
+            part = s.recv(4096)
+            ready += part
+            if not part or not BG_READY.startswith(ready):
+                raise BackgroundInputError('点击助手版本或运行目录不符，请退出旧助手后重启')
+        check_stop()
+        if time.monotonic() >= deadline:
+            raise BackgroundInputError('后台请求已过期，未发送操作')
+        if 'game_foreground' in cmd and _game_foreground(cmd['hwnd']) != cmd['game_foreground']:
+            raise BackgroundInputError('游戏窗口焦点已改变，未发送操作')
+
+
 def background_request(cmd):
     # Older helpers ignore "mode". Send only a ping until this connection is confirmed.
     deadline = time.monotonic() + BG_TIMEOUT
     sending_input = False
     try:
+        if cmd['op'] in INPUT_OPS:
+            cmd = dict(cmd, deadline=deadline, game_foreground=_game_foreground(cmd['hwnd']))
         with socket.create_connection(('127.0.0.1', 47321), timeout=10) as s, s.makefile('rb') as stream:
             s.sendall(json.dumps(BG_HELLO).encode())
-            if stream.readline(4096) != BG_READY:
-                raise BackgroundInputError('点击助手版本或运行目录不符，请退出旧助手后重启')
-            check_stop()
-            if time.monotonic() >= deadline:
-                raise BackgroundInputError('后台请求已过期，未发送操作')
-            if cmd['op'] in INPUT_OPS:
-                cmd = dict(cmd, deadline=deadline)
-                sending_input = True
+            _wait_ready(s, cmd, deadline)
+            sending_input = cmd['op'] in INPUT_OPS
             s.sendall(json.dumps(cmd).encode() + b'\n')
             r = json.loads(stream.readline(65536))
             if not isinstance(r, dict) or r.get('mode') != 'background' or type(r.get('ok')) is not bool:
