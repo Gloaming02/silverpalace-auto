@@ -1,13 +1,17 @@
 """Elevated click helper for SilverPalace. Listens on 127.0.0.1:47321 only.
-Accepts one JSON per connection: {"op":"click","x":cx,"y":cy} (game client px),
+One JSON command per connection. Examples include {"op":"click","x":cx,"y":cy} (game client px),
 {"op":"drag","x":..,"y":..,"x2":..,"y2":..}, {"op":"ping"}, {"op":"quit"}.
-Acts only while the SilverPalace window is in the foreground. Logs to clicker.log."""
+Default input brings the game forward. Background clients first exchange BG_HELLO / BG_READY
+on the same socket, then request click/drag/move with mode=background. This mode briefly moves
+the real cursor and posts messages to the game without pulling it to the foreground.
+Logs to clicker.log."""
 
-import ctypes, ctypes.wintypes as wt, json, os, socket, sys, time
+import ctypes, ctypes.wintypes as wt, json, os, select, socket, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import threading
 import capture
+from act import BG_HELLO, BG_READY, BG_TIMEOUT, INPUT_OPS, check_stop
 
 u = ctypes.windll.user32
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "clicker.log")
@@ -102,7 +106,214 @@ def shot(h):
     return dict(ok=bool(ok) and not blank, w=W, h=H, blank=blank)
 
 
+WM_MOUSEMOVE, WM_LBUTTONDOWN, WM_LBUTTONUP, MK_LBUTTON = 0x200, 0x201, 0x202, 1
+WM_ACTIVATE, WM_SETFOCUS, WM_KILLFOCUS, WM_ACTIVATEAPP = 6, 7, 8, 0x1C
+u.PostMessageW.argtypes = [wt.HWND, wt.UINT, wt.WPARAM, wt.LPARAM]
+
+
+def bg_pos():
+    p = wt.POINT()
+    if not u.GetCursorPos(ctypes.byref(p)):
+        raise ctypes.WinError()
+    return p.x, p.y
+
+
+def check_window(window):
+    if game() != window or u.IsIconic(window[0]):
+        raise RuntimeError("游戏窗口、位置、尺寸或焦点已改变")
+
+
+def buttons_down():
+    # The low bit can report a tap that ended between polls.
+    return any(u.GetAsyncKeyState(k) & 0x8001 for k in (1, 2, 4, 5, 6))
+
+
+def wait_idle(still=0.25, limit=5.0, check=check_stop, window=None):
+    """Return the last idle position so movement after the wait is detectable."""
+    last = None
+    since = time.monotonic()
+    end = since + limit
+    while True:
+        if window is not None:
+            check_window(window)
+        check()
+        pressed = buttons_down()
+        if pressed and window is not None and window[2]:
+            raise RuntimeError("等待期间游戏在前台，检测到鼠标按键，已取消操作")
+        p = bg_pos()
+        now = time.monotonic()
+        if now >= end:
+            return None
+        if p != last or pressed:
+            last, since = p, now
+        elif now - since >= still:
+            return last
+        time.sleep(min(0.03, end - now))
+
+
+class _MouseBusy(Exception):
+    pass
+
+
+class _Gesture:
+    """One background gesture. Once the user takes over, never move the cursor again."""
+
+    def __init__(self, window, old, check):
+        self.h, self.box, self.fg = window
+        self.check = check
+        self.old = self.expected = old
+        self.moved = self.pressed = False
+        self.sent = 0
+        self.undo = []
+
+    def taken(self):
+        if not self.moved:
+            self.moved = bg_pos() != self.expected or buttons_down()
+        return self.moved
+
+    def guard(self):
+        check_window((self.h, self.box, self.fg))
+        self.check()
+        if self.taken():
+            raise _MouseBusy
+
+    def pause(self, seconds):
+        end = time.monotonic() + seconds
+        while (remaining := end - time.monotonic()) > 0:
+            time.sleep(min(0.015, remaining))
+            self.check()
+            if self.taken():
+                raise _MouseBusy
+        self.guard()
+
+    def move(self, point, held=False):
+        x, y = point
+        target = self.box["left"] + x, self.box["top"] + y
+        if self.expected != target:
+            if not u.SetCursorPos(*target):
+                raise RuntimeError("无法移动光标")
+            self.expected = target
+        if held:
+            self.guard()
+        else:
+            self.pause(0.03)
+        self.post(WM_MOUSEMOVE, point, MK_LBUTTON if held else 0)
+
+    def post(self, msg, point, flags=0):
+        x, y = point
+        if not u.PostMessageW(self.h, msg, flags, (y << 16) | x):
+            raise RuntimeError(f"后台消息发送失败 0x{msg:04x}")
+        self.sent += 1
+
+    def run(self, op, start, end):
+        self.guard()  # wait_idle may have taken five seconds
+        if not self.fg:
+            for msg, wp, undo in ((WM_ACTIVATEAPP, 1, WM_ACTIVATEAPP),
+                                  (WM_ACTIVATE, 1, WM_ACTIVATE), (WM_SETFOCUS, 0, WM_KILLFOCUS)):
+                if not u.PostMessageW(self.h, msg, wp, 0):
+                    raise RuntimeError("后台激活消息发送失败")
+                self.undo.append(undo)
+            self.pause(0.1)
+        self.move(start)
+        self.pause(0.08)
+        if op == "move":
+            return
+        self.post(WM_LBUTTONDOWN, start, MK_LBUTTON)
+        self.pressed = True
+        last = start
+        try:
+            if op == "click":
+                self.pause(0.06)
+            else:
+                for k in range(1, 13):
+                    self.pause(0.03)
+                    point = tuple(round(a + (b - a) * k / 12) for a, b in zip(start, end))
+                    self.move(point, held=True)
+                    last = point
+                self.pause(0.15)
+        finally:
+            # Pair a delivered DOWN even on F8 or a failed drag. Never finish a
+            # cancelled drag at a new destination or send UP to a replacement window.
+            if game()[0] != self.h:
+                raise RuntimeError("按下后游戏窗口已更换")
+            self.post(WM_LBUTTONUP, last)
+        time.sleep(0.03)
+
+    def restore(self):
+        try:
+            if not self.taken() and self.expected != self.old:
+                if not u.SetCursorPos(*self.old):
+                    raise RuntimeError("无法还原光标")
+        finally:
+            if self.undo:
+                time.sleep(0.1)
+                # Only undo notifications we actually sent. The user may have
+                # switched to the game while the gesture was in progress.
+                failed = False
+                for msg in reversed(self.undo):
+                    h, _, fg = game()
+                    if h != self.h or fg:
+                        break
+                    if not u.PostMessageW(h, msg, 0, 0):
+                        failed = True
+                if failed:
+                    raise RuntimeError("后台激活状态还原失败")
+
+
+def bg_input(op, cmd, peer=None):
+    result = dict(ok=False, mode="background", sent=0)
+    gesture = None
+    # Both endpoints run on this computer and share the monotonic clock.
+    limit = time.monotonic() + BG_TIMEOUT
+    deadline = cmd.get("deadline", limit)
+    if type(deadline) not in (int, float) or not 0 < deadline < float("inf"):
+        return dict(result, err="后台请求已过期或时限无效")
+    deadline = min(deadline, limit)
+
+    def check():
+        check_stop()
+        # No more bytes are expected after the request. A readable socket
+        # means the client disconnected or violated the one-action protocol.
+        if time.monotonic() >= deadline or (peer is not None and select.select([peer], [], [], 0)[0]):
+            raise RuntimeError("后台请求已过期或连接已断开")
+
+    try:
+        check()
+        window = game()
+        h, box, fg = window
+        if cmd.get("game_foreground", fg) is not fg:
+            raise RuntimeError("游戏窗口焦点已改变，已取消操作")
+        size = box["width"], box["height"]
+        if (h != cmd.get("hwnd") or u.IsIconic(h) or not capture.supported(*size)
+                or tuple(cmd.get("size", ())) != size):
+            raise RuntimeError("游戏窗口已更换、最小化或尺寸改变")
+        start = capture.native_point(cmd["x"], cmd["y"], *size)
+        end = capture.native_point(cmd["x2"], cmd["y2"], *size) if op == "drag" else start
+        old = wait_idle(check=check, window=window)
+        if old is None:
+            raise RuntimeError("等待鼠标空闲超时，已取消操作")
+        gesture = _Gesture(window, old, check)
+        try:
+            gesture.run(op, start, end)
+        finally:
+            gesture.restore()
+        result["ok"] = True
+    except _MouseBusy:
+        if gesture and gesture.pressed:
+            result["err"] = "按下后鼠标被接管"
+        else:
+            result["err"] = "鼠标被接管，已取消操作"
+    except (Exception, SystemExit) as e:
+        result["err"] = str(e)
+    if gesture:
+        result.update(sent=gesture.sent, moved=gesture.moved)
+        if gesture.pressed and not result["ok"]:
+            result["uncertain"] = True
+    return result
+
+
 _saved = {"hwnd": None, "pos": None, "t": 0.0}
+_giveback_lock = threading.Lock()
 
 
 def remember():
@@ -126,21 +337,28 @@ def touch():
 def _giveback():
     while True:
         time.sleep(0.3)
-        if (
-            _saved["hwnd"] and time.time() - _saved["t"] > 8
-        ):  # only after a real pause, not between every move
-            hw, p = _saved["hwnd"], _saved["pos"]
-            _saved["hwnd"] = None
-            try:
-                u.SetCursorPos(*p)
-                u.keybd_event(0x12, 0, 0, 0)
-                u.SetForegroundWindow(hw)
-                u.keybd_event(0x12, 0, 2, 0)
-            except Exception:
-                pass
+        with _giveback_lock:
+            if (
+                _saved["hwnd"] and time.time() - _saved["t"] > 8
+            ):  # only after a real pause, not between every move
+                hw, p = _saved["hwnd"], _saved["pos"]
+                _saved["hwnd"] = None
+                try:
+                    u.SetCursorPos(*p)
+                    u.keybd_event(0x12, 0, 0, 0)
+                    u.SetForegroundWindow(hw)
+                    u.keybd_event(0x12, 0, 2, 0)
+                except Exception:
+                    pass
 
 
-def handle(cmd):
+def _disarm_giveback():
+    # A recent foreground run may still have a delayed focus/cursor restore.
+    with _giveback_lock:
+        _saved["hwnd"] = None
+
+
+def handle(cmd, peer=None):
     op = cmd.get("op")
     if op == "frame":
         return shot(capture.find_window())
@@ -149,6 +367,11 @@ def handle(cmd):
         return dict(ok=True, fg=fg, box=box, pos=pos())
     if op == "quit":
         return dict(ok=True, quit=True)
+    if cmd.get("mode") == "background" and op in INPUT_OPS:
+        _disarm_giveback()
+        return bg_input(op, cmd, peer)
+    if cmd.get("mode", "front") != "front":
+        return dict(ok=False, err="invalid input mode")
     h, box, fg = game()
     if not fg:
         remember()
@@ -214,6 +437,31 @@ def handle(cmd):
     return dict(ok=n > 0, sent=n, target=(sx, sy), pos=pos())
 
 
+def request(c):
+    cmd = json.loads(c.recv(4096).decode())
+    if cmd == BG_HELLO:
+        _disarm_giveback()
+        c.sendall(BG_READY)
+        with c.makefile("rb") as stream:
+            line = stream.readline(4096)
+        if not line:  # The caller stopped or rejected this helper.
+            return dict(ok=False, err="后台输入请求已取消")
+        cmd = json.loads(line)
+        if cmd == {"op": "start", "mode": "background"}:
+            return dict(ok=True, mode="background", sent=0)
+        if cmd.get("mode") != "background" or cmd.get("op") not in INPUT_OPS:
+            return dict(ok=False, err="invalid background operation")
+        if "deadline" not in cmd:
+            return dict(ok=False, mode="background", sent=0, err="后台请求缺少时限")
+        if type(cmd.get("game_foreground")) is not bool:
+            return dict(ok=False, mode="background", sent=0, err="后台请求缺少有效的游戏焦点状态")
+        return handle(cmd, c)
+    if cmd.get("mode") == "background":
+        # An older campaign would retry even a result marked uncertain.
+        return dict(ok=False, err="后台点击需要配套的新版主程序")
+    return handle(cmd)
+
+
 def main():
     threading.Thread(target=_giveback, daemon=True).start()
     # Windows replaces a process's FIRST ShowWindow call with the show mode it was started with.
@@ -241,7 +489,7 @@ def main():
             with c:
                 c.settimeout(5)
                 try:
-                    r = handle(json.loads(c.recv(4096).decode()))
+                    r = request(c)
                 except (Exception, SystemExit) as e:
                     r = dict(ok=False, err=str(e) if isinstance(e, SystemExit) else repr(e))
                 data = r.pop("data", None)

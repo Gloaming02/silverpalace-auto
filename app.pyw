@@ -377,6 +377,7 @@ class App(tk.Tk):
         self.mode = tk.StringVar(value="daily")
         self.enhanced = tk.BooleanVar(value=False)
         self.verify_selection = tk.BooleanVar(value=True)
+        self.background = tk.BooleanVar(value=False)
         self.rewards = tk.BooleanVar(value=True)
         self.log_key = None
         self.demo = "--preview" in sys.argv
@@ -476,7 +477,15 @@ class App(tk.Tk):
             self.settings, text="选牌校验", variable=self.verify_selection,
             command=self.refresh,
         )
-        for c in [self.reward, self.smart, self.verify, *self.controls]:
+        self.input_row = tk.Frame(main, bg=BG)
+        self.bg_click = tk.Checkbutton(
+            self.input_row, text="后台点击", variable=self.background,
+            command=self.refresh,
+        )
+        self.bg_click.pack(side="left")
+        label(self.input_row, "不切前台，点击时会短暂移动鼠标", 14, MUTED).pack(side="left", padx=(8, 0))
+        self.options = [self.reward, self.smart, self.verify, self.bg_click, *self.controls]
+        for c in self.options:
             c.config(
                 bg=BG,
                 selectcolor=CARD,
@@ -597,7 +606,9 @@ class App(tk.Tk):
             self.coffee_hint.pack_forget()
             self.modes.pack_forget()
             self.strategy_row.pack(fill="x", pady=(6, 0), after=self.settings)
+            self.input_row.pack(fill="x", pady=(6, 0), after=self.strategy_row)
         else:
+            self.input_row.pack_forget()
             self.strategy_row.pack_forget()
             self.coffee_hint.pack(side="left")
             self.modes.pack(fill="x", pady=(10, 0), after=self.settings)
@@ -642,7 +653,7 @@ class App(tk.Tk):
             "已连接" if self.link else "开始竞秘时请求管理员权限"
         )
         info += "\n运行目录    " + ("可写" if self.valid else "请解压到可写目录")
-        info += "\n\n请使用简体中文，推荐窗口或无边框模式。\n推荐 1920×1080。若游戏没有此选项，可用 1280×720 等 16:9 分辨率。\n切换分辨率前请先停止任务。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n运行时请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘默认自动领奖，领奖会消耗行程，不自动补充。日常营业会消耗空闲行程领取奖励。\n第五关速刷做三杯，轻点加热。第七关速刷做五杯，控制精准火候。两种速刷都会退出领奖并重开。耗时为实测估算，受加载速度和帧率影响。峰值营业按当前选择领奖。消耗以游戏显示为准。\n循环模式在行程不足时停止，不自动补充。"
+        info += "\n\n请使用简体中文，推荐窗口或无边框模式。\n推荐 1920×1080。若游戏没有此选项，可用 1280×720 等 16:9 分辨率。\n切换分辨率前请先停止任务。\n竞秘请进入角色、选关或对局页面。咖啡请先打开对应营业页。\n\n默认模式请勿移动鼠标或最小化游戏。咖啡需要保持前台。按 F8 停止。\n竞秘勾选「后台点击」后，助手会等鼠标空闲再短暂移动光标。\n等待超过 5 秒或操作结果不确定时会停止，请核对画面后再启动。\n竞秘默认自动领奖，领奖会消耗行程，不自动补充。日常营业会消耗空闲行程领取奖励。\n第五关速刷做三杯，轻点加热。第七关速刷做五杯，控制精准火候。两种速刷都会退出领奖并重开。耗时为实测估算，受加载速度和帧率影响。峰值营业按当前选择领奖。消耗以游戏显示为准。\n循环模式在行程不足时停止，不自动补充。"
         messagebox.showinfo("环境检查与操作说明", info, parent=self)
 
     def lines(self):
@@ -819,6 +830,11 @@ class App(tk.Tk):
         args.append("--enhanced" if self.enhanced.get() else "--classic")
         if not self.verify_selection.get():
             args.append("--skip-selection-check")
+        if self.background.get():
+            # Clear only stale stops. A stop pressed while the child imports OCR
+            # must still be visible when its main loop starts.
+            (ROOT / "card.stop").unlink(missing_ok=True)
+            args.extend(["--input=background", "--stop-armed"])
         pos = self.log_size(CARD_LOG)
         with open(ROOT / "pilot_run.txt", "a", encoding="utf8") as out:
             self.proc = subprocess.Popen(
@@ -917,13 +933,14 @@ class App(tk.Tk):
                 "只读预览  ·  不会操作游戏"
                 if self.demo
                 else (
-                    "运行时请勿移动鼠标或最小化游戏"
+                    ("后台点击已开启，请勿最小化游戏"
+                     if card and self.background.get() else "运行时请勿移动鼠标或最小化游戏")
                     if ready
                     else "请使用简体中文和 16:9 画面，最低 1280×720"
                 )
             )
         )
-        for c in [self.reward, self.smart, self.verify, *self.controls]:
+        for c in self.options:
             c.config(state="disabled" if running or self.busy else "normal")
         for m in self.mode_cards:
             m.set(not (running or self.busy))
