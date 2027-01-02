@@ -6,6 +6,23 @@ from PIL import Image
 ctypes.windll.user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))  # per-monitor v2
 u = ctypes.windll.user32
 
+def session_id():
+    """当前进程所在的 Windows 会话号：主会话通常是 1，RDP 子会话是 3/9…"""
+    try:
+        k = ctypes.windll.kernel32
+        sid = wt.DWORD(0)
+        if k.ProcessIdToSessionId(k.GetCurrentProcessId(), ctypes.byref(sid)):
+            return int(sid.value)
+    except Exception:
+        pass
+    return 1
+
+def clicker_port():
+    """点击助手端口按 Windows 会话分开：47400 + 会话号（主会话 1 → 47401，子会话 3 → 47403…）。
+    不同会话的桌面互相看不到对方窗口，各用各的点击助手，主会话里残留的点击助手就不会被子会话脚本误连。"""
+    sid = session_id()
+    return 47400 + sid if 1 <= sid < 600 else 47401
+
 def find_window(title='SilverPalace'):
     hits = []
     @ctypes.WINFUNCTYPE(wt.BOOL, wt.HWND, wt.LPARAM)
@@ -30,7 +47,7 @@ def bg_shot(path):
     # Ask the elevated clicker for a PrintWindow capture: works while other windows cover the game.
     import json, os, socket
     try:
-        s = socket.create_connection(('127.0.0.1', 47321), timeout=5)
+        s = socket.create_connection(('127.0.0.1', clicker_port()), timeout=5)
         with s, s.makefile('rb') as stream:
             s.sendall(json.dumps({'op':'frame'}).encode())
             data = stream.read(36_000_000)
